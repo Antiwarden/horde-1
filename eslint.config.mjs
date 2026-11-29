@@ -29,6 +29,7 @@ export default [
       "@stylistic/space-unary-ops": ["error", { words: true, nonwords: false }],
       "@stylistic/arrow-spacing": "error",
       "@stylistic/space-before-blocks": "error",
+      "@stylistic/space-before-function-paren": ["error", { anonymous: "always", named: "always", asyncArrow: "always" }],
       "@stylistic/key-spacing": ["error", { mode: "strict", beforeColon: false, afterColon: true }],
       "@stylistic/no-tabs": "error",
       "@stylistic/no-mixed-spaces-and-tabs": "error",
