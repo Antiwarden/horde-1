@@ -1,1 +1,2 @@
-*.dbj linguist-language=js
+* text=auto eol=lf
+*.dbj text eol=lf linguist-language=js
