@@ -7,7 +7,7 @@ export default [
       "d2bs/kolbot/data/**",
       "d2bs/kolbot/logs/**",
       "d2bs/logs/**",
-      "d2bs/limedrop/**",
+      "limedrop/",
     ]
   },
   {
