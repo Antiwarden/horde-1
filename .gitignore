@@ -7,6 +7,9 @@
 !.gitattributes
 !.editorconfig
 
+# Do not track dependencies
+node_modules/
+
 # Do not track user generated data
 d2bs/kolbot/data/secure/*.txt
 d2bs/kolbot/data/*.json

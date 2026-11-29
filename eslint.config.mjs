@@ -1,0 +1,50 @@
+import stylistic from "@stylistic/eslint-plugin";
+
+export default [
+  {
+    ignores: [
+      "**/node_modules/**",
+      "d2bs/kolbot/data/**",
+      "d2bs/kolbot/logs/**",
+      "d2bs/logs/**",
+      "d2bs/limedrop/**",
+    ]
+  },
+  {
+    files: ["**/*.{js,dbj}"],
+
+    plugins: {
+      "@stylistic": stylistic
+    },
+
+    rules: {
+      "@stylistic/indent": ["warn", 2, { SwitchCase: 0 }],
+      "@stylistic/linebreak-style": ["off", "unix"],
+      "@stylistic/semi": ["error", "always"],
+      "@stylistic/comma-spacing": ["error", { before: false, after: true }],
+      "@stylistic/keyword-spacing": ["error", { before: true, after: true }],
+      "@stylistic/object-curly-spacing": ["error", "always"],
+      "@stylistic/brace-style": ["error", "1tbs", { allowSingleLine: true }],
+      "@stylistic/space-infix-ops": "error",
+      "@stylistic/space-unary-ops": ["error", { words: true, nonwords: false }],
+      "@stylistic/arrow-spacing": "error",
+      "@stylistic/space-before-blocks": "error",
+      "@stylistic/key-spacing": ["error", { mode: "strict", beforeColon: false, afterColon: true }],
+      "@stylistic/no-tabs": "error",
+      "@stylistic/no-mixed-spaces-and-tabs": "error",
+      "@stylistic/no-trailing-spaces": ["warn", { ignoreComments: true, skipBlankLines: true }],
+      "@stylistic/no-whitespace-before-property": "error",
+      "@stylistic/comma-style": ["error", "last"],
+      "@stylistic/eol-last": ["error", "always"],
+      "@stylistic/no-floating-decimal": "error",
+      "@stylistic/no-multi-spaces": ["error", { ignoreEOLComments: true }],
+      "@stylistic/quotes": ["warn", "double", { avoidEscape: true }],
+      "@stylistic/max-len": ["warn", {
+        code: 120,
+        ignoreComments: true,
+        ignoreUrls: true,
+        ignoreStrings: true
+      }]
+    }
+  }
+];
