@@ -27,275 +27,283 @@ include("common/Merc.js");
 include("MuleDispatcher.js");
 include("horde/includes.js");
 
-function main() {
-	D2Bot.init(); // Get D2Bot# handle
-	D2Bot.ingame();
+function main () {
+  D2Bot.init(); // Get D2Bot# handle
+  D2Bot.ingame();
 
-	// wait until game is ready
-	while (!me.gameReady) {
-		delay(50);
-	}
+  // wait until game is ready
+  while (!me.gameReady) {
+    delay(50);
+  }
 
-	if (!getScript("tools/heartbeat.js")) {
-		load("tools/heartbeat.js");
-	}
+  if (!getScript("tools/heartbeat.js")) {
+    load("tools/heartbeat.js");
+  }
 
-	if (getScript("d2botmap.dbj")) {
-		load("tools/mapthread.js");
-		load("tools/ToolsThread.js");
+  if (getScript("d2botmap.dbj")) {
+    load("tools/mapthread.js");
+    load("tools/ToolsThread.js");
 
-		while (true) {
-			delay(1000);
-		}
-	}
-	if (!!DataFile.getStats().QueueLength) {
-		var QueueInfo = JSON.parse(DataFile.getStats().QueueLength);
-		var qProfile = QueueInfo.LeadProfile;
+    while (true) {
+      delay(1000);
+    }
+  }
 
-		if (me.profile == qProfile){
-			if(!!QueueInfo.QueueStart){
-				var qStart = new Date(QueueInfo.QueueStart);
-				var qEnd = new Date();
-				var qWait = parseInt((qEnd - qStart) / 1000);
-				DataFile.updateStats("QueueLength", JSON.stringify({LeadProfile: me.profile, QueueStart: false, QueueWait: qWait, QueueCount :QueueInfo.QueueCount}));
-			}
-		}
-	}
-	// don't load default for mules
-	if (getScript("D2BotMule.dbj")) {
-		return true;
-	}
+  if (!!DataFile.getStats().QueueLength) {
+    var QueueInfo = JSON.parse(DataFile.getStats().QueueLength);
+    var qProfile = QueueInfo.LeadProfile;
 
-	// MuleLogger handler
-	if (MuleLogger.inGameCheck()) {
-		return true;
-	}
-	
-	// MuleDispatcher handler
-	if (MuleDispatcher.inGameCheck()) {
-		return true;
-	}
-	
-	var i, sojPause, stats, anni,
-		sojCounter = 0,
-		startTime = getTickCount();
+    if (me.profile == qProfile) {
+      if (!!QueueInfo.QueueStart) {
+        var qStart = new Date(QueueInfo.QueueStart);
+        var qEnd = new Date();
+        var qWait = parseInt((qEnd - qStart) / 1000);
 
-	this.itemEvent = function (gid, mode, code, global) {
-		if (gid > 0 && mode === 0) {
-			Pickit.gidList.push(gid);
-		}
-	};
+        DataFile.updateStats("QueueLength", JSON.stringify({
+          LeadProfile: me.profile,
+          QueueStart: false,
+          QueueWait: qWait,
+          QueueCount: QueueInfo.QueueCount
+        }));
+      }
+    }
+  }
+  
+  // don't load default for mules
+  if (getScript("D2BotMule.dbj")) {
+    return true;
+  }
 
-	this.scriptEvent = function (msg) {
-		switch (msg) {
-		case "soj":
-			sojPause = true;
-			sojCounter = 0;
+  // MuleLogger handler
+  if (MuleLogger.inGameCheck()) {
+    return true;
+  }
 
-			break;
-		}
-	};
+  // MuleDispatcher handler
+  if (MuleDispatcher.inGameCheck()) {
+    return true;
+  }
 
-	this.copyDataEvent = function (mode, msg) {
-		if (mode === 0 && msg === "mule") { // "Mule Profile" option from D2Bot#
-			if (AutoMule.getInfo() && AutoMule.getInfo().hasOwnProperty("muleInfo")) {
-				if (AutoMule.getMuleItems().length > 0) {
-					D2Bot.printToConsole("Mule triggered");
-					scriptBroadcast("mule");
-					scriptBroadcast("quit");
-				} else {
-					D2Bot.printToConsole("No items to mule.");
-				}
-			} else {
-				D2Bot.printToConsole("Profile not enabled for muling.");
-			}
-		}
+  var i, sojPause, stats, anni,
+    sojCounter = 0,
+    startTime = getTickCount();
 
-		if (mode === 1638) { // getProfile
-			msg = JSON.parse(msg);
+  this.itemEvent = function (gid, mode, code, global) {
+    if (gid > 0 && mode === 0) {
+      Pickit.gidList.push(gid);
+    }
+  };
 
-			if (msg.Tag) {
-				GameAction.init(msg.Tag);
-			}
-		}
-	};
-	
-	includeHorde();
-	HordeSystem.init();
-	
-	if (getScript("d2bothorde.dbj")) {
-		load("libs/horde/tools/overlaythread.js");
-	}
+  this.scriptEvent = function (msg) {
+    switch (msg) {
+    case "soj":
+      sojPause = true;
+      sojCounter = 0;
 
-	// Initialize libs - load config variables, build pickit list, attacks, containers and cubing and runeword recipes
-	Config.init(true);
-	Pickit.init(true);
-	Attack.init();
-	Storage.Init();
-	CraftingSystem.buildLists();
-	Runewords.init();
-	Cubing.init();
-	LocalChat.init();
+      break;
+    }
+  };
 
-	// Load events
-	addEventListener("scriptmsg", this.scriptEvent);
-	addEventListener("copydata", this.copyDataEvent);
+  this.copyDataEvent = function (mode, msg) {
+    if (mode === 0 && msg === "mule") { // "Mule Profile" option from D2Bot#
+      if (AutoMule.getInfo() && AutoMule.getInfo().hasOwnProperty("muleInfo")) {
+        if (AutoMule.getMuleItems().length > 0) {
+          D2Bot.printToConsole("Mule triggered");
+          scriptBroadcast("mule");
+          scriptBroadcast("quit");
+        } else {
+          D2Bot.printToConsole("No items to mule.");
+        }
+      } else {
+        D2Bot.printToConsole("Profile not enabled for muling.");
+      }
+    }
 
-	// GameAction handler
+    if (mode === 1638) { // getProfile
+      msg = JSON.parse(msg);
 
-	if (GameAction.inGameCheck()) {
-		return true;
-	}
+      if (msg.Tag) {
+        GameAction.init(msg.Tag);
+      }
+    }
+  };
 
-	// AutoMule handler
-	if (AutoMule.inGameCheck()) {
-		return true;
-	}
+  includeHorde();
+  HordeSystem.init();
 
-	// TorchSystem handler
-	if (TorchSystem.inGameCheck()) {
-		return true;
-	}
+  if (getScript("d2bothorde.dbj")) {
+    load("libs/horde/tools/overlaythread.js");
+  }
 
-	// Gambling System handler
-	if (Gambling.inGameCheck()) {
-		return true;
-	}
+  // Initialize libs - load config variables, build pickit list, attacks, containers and cubing and runeword recipes
+  Config.init(true);
+  Pickit.init(true);
+  Attack.init();
+  Storage.Init();
+  CraftingSystem.buildLists();
+  Runewords.init();
+  Cubing.init();
+  LocalChat.init();
 
-	// Crafting System handler
-	if (CraftingSystem.inGameCheck()) {
-		return true;
-	}
+  // Load events
+  addEventListener("scriptmsg", this.scriptEvent);
+  addEventListener("copydata", this.copyDataEvent);
 
-	me.maxgametime = Config.MaxGameTime * 1000;
-	stats = DataFile.getStats();
+  // GameAction handler
 
-	// Check for experience decrease -> log death. Skip report if life chicken is disabled.
-	if (stats.name === me.name && me.getStat(13) < stats.experience && Config.LifeChicken > 0) {
-		D2Bot.printToConsole("You died in last game (Area: " + Pather.getAreaName(me.area) + ")", 9); // 9 = sdk.colors.red ???
-		D2Bot.printToConsole("Experience decreased by " + (stats.experience - me.getStat(13)) + ".", 9); // 9 = sdk.colors.red ???
-		DataFile.updateStats("deaths");
-		D2Bot.updateDeaths();
-	}
+  if (GameAction.inGameCheck()) {
+    return true;
+  }
 
-	DataFile.updateStats(["experience", "name"]);
+  // AutoMule handler
+  if (AutoMule.inGameCheck()) {
+    return true;
+  }
 
-	// Load threads
-	load("tools/ToolsThread.js");
+  // TorchSystem handler
+  if (TorchSystem.inGameCheck()) {
+    return true;
+  }
 
-	if (Config.TownCheck || Config.TownHP || Config.TownMP) {
-		load("tools/TownChicken.js");
-	}
+  // Gambling System handler
+  if (Gambling.inGameCheck()) {
+    return true;
+  }
 
-	if (Config.PublicMode) {
-		load("tools/Party.js");
-	}
+  // Crafting System handler
+  if (CraftingSystem.inGameCheck()) {
+    return true;
+  }
 
-	if (Config.AntiHostile) {
-		load("tools/AntiHostile.js");
-	}
+  me.maxgametime = Config.MaxGameTime * 1000;
+  stats = DataFile.getStats();
 
-	if (Config.FastPick) {
-		print("ÿc2Fast pickit active.");
-		addEventListener("itemaction", this.itemEvent);
-	}
+  // Check for experience decrease -> log death. Skip report if life chicken is disabled.
+  if (stats.name === me.name && me.getStat(13) < stats.experience && Config.LifeChicken > 0) {
+    D2Bot.printToConsole("You died in last game (Area: " + Pather.getAreaName(me.area) + ")", 9); // 9 = sdk.colors.red ???
+    D2Bot.printToConsole("Experience decreased by " + (stats.experience - me.getStat(13)) + ".", 9); // 9 = sdk.colors.red ???
+    DataFile.updateStats("deaths");
+    D2Bot.updateDeaths();
+  }
 
-	// One time maintenance - get corpse, clear leftover items, pick items in case anything important was dropped
-	if (!Scripts.UserAddon && !Scripts.Test) {
-		Town.getCorpse();
-		/*Town.clearBelt();
-		Town.clearInventory();*/
-		Pickit.pickItems();
-	}
+  DataFile.updateStats(["experience", "name"]);
 
-	me.automap = Config.AutoMap;
+  // Load threads
+  load("tools/ToolsThread.js");
 
-	// Next game = drop keys
-	if (TorchSystem.keyCheck()) {
-		scriptBroadcast("torch");
-	}
+  if (Config.TownCheck || Config.TownHP || Config.TownMP) {
+    load("tools/TownChicken.js");
+  }
 
-	// Auto skill and stat
-	if (Config.AutoSkill.Enabled && include("common/AutoSkill.js")) {
-		AutoSkill.init(Config.AutoSkill.Build, Config.AutoSkill.Save);
-	}
+  if (Config.PublicMode) {
+    load("tools/Party.js");
+  }
 
-	if (Config.AutoStat.Enabled && include("common/AutoStat.js")) {
-		AutoStat.init(Config.AutoStat.Build, Config.AutoStat.Save, Config.AutoStat.BlockChance, Config.AutoStat.UseBulk);
-	}
+  if (Config.AntiHostile) {
+    load("tools/AntiHostile.js");
+  }
 
-	// Go
-	Loader.init();
+  if (Config.FastPick) {
+    print("ÿc2Fast pickit active.");
+    addEventListener("itemaction", this.itemEvent);
+  }
 
-	// Display left minGameTime overhead
-	if (Config.MinGameTime && getTickCount() - startTime < Config.MinGameTime * 1000) {
-		try {
-			Town.goToTown();
-			const quitTime = Math.round(((startTime + (Config.MinGameTime * 1000)) - getTickCount()) / 1000);
-			while (getTickCount() - startTime < Config.MinGameTime * 1000) {
-				me.overhead("Stalling for " + quitTime + " second" + (quitTime != 1 ? "s" : ""));
-				delay(1000);
-			}
-		} catch (e1) {
-			print(e1);
-		}
-	}
+  // One time maintenance - get corpse, clear leftover items, pick items in case anything important was dropped
+  if (!Scripts.UserAddon && !Scripts.Test) {
+    Town.getCorpse();
+    //Town.clearBelt();
+    //Town.clearInventory();
+    Pickit.pickItems();
+  }
 
-	DataFile.updateStats("gold");
+  me.automap = Config.AutoMap;
 
-	if (sojPause) {
-		try {
-			Town.goToTown();
-			Town.doChores();
+  // Next game = drop keys
+  if (TorchSystem.keyCheck()) {
+    scriptBroadcast("torch");
+  }
 
-			me.maxgametime = 0;
+  // Auto skill and stat
+  if (Config.AutoSkill.Enabled && include("common/AutoSkill.js")) {
+    AutoSkill.init(Config.AutoSkill.Build, Config.AutoSkill.Save);
+  }
 
-			while (sojCounter < Config.SoJWaitTime) {
-				me.overhead("Waiting for SoJ sales... " + (Config.SoJWaitTime - sojCounter) + " min");
-				delay(6e4);
+  if (Config.AutoStat.Enabled && include("common/AutoStat.js")) {
+    AutoStat.init(Config.AutoStat.Build, Config.AutoStat.Save, Config.AutoStat.BlockChance, Config.AutoStat.UseBulk);
+  }
 
-				sojCounter += 1;
-			}
-		} catch (e2) {
-			print(e2);
-		}
-	}
+  // Go
+  Loader.init();
 
-	if (Config.LastMessage) {
-		switch (typeof Config.LastMessage) {
-		case "string":
-			say(Config.LastMessage.replace("$nextgame", DataFile.getStats().nextGame, "i"));
+  // Display left minGameTime overhead
+  if (Config.MinGameTime && getTickCount() - startTime < Config.MinGameTime * 1000) {
+    try {
+      Town.goToTown();
+      const quitTime = Math.round(((startTime + (Config.MinGameTime * 1000)) - getTickCount()) / 1000);
+      while (getTickCount() - startTime < Config.MinGameTime * 1000) {
+        me.overhead("Stalling for " + quitTime + " second" + (quitTime != 1 ? "s" : ""));
+        delay(1000);
+      }
+    } catch (e1) {
+      print(e1);
+    }
+  }
 
-			break;
-		case "object":
-			for (i = 0; i < Config.LastMessage.length; i += 1) {
-				say(Config.LastMessage[i].replace("$nextgame", DataFile.getStats().nextGame, "i"));
-			}
+  DataFile.updateStats("gold");
 
-			break;
-		}
-	}
+  if (sojPause) {
+    try {
+      Town.goToTown();
+      Town.doChores();
 
-	if (AutoMule.muleCheck()) {
-		scriptBroadcast("mule");
-	}
+      me.maxgametime = 0;
 
-	// Anni handler. Mule Anni if it's in unlocked space and profile is set to mule torch/anni.
-	anni = me.findItem(603, 0, -1, 7);
+      while (sojCounter < Config.SoJWaitTime) {
+        me.overhead("Waiting for SoJ sales... " + (Config.SoJWaitTime - sojCounter) + " min");
+        delay(6e4);
 
-	if (anni && !Storage.Inventory.IsLocked(anni, Config.Inventory) && AutoMule.getInfo() && AutoMule.getInfo().hasOwnProperty("torchMuleInfo")) {
-		scriptBroadcast("muleAnni");
-	}
+        sojCounter += 1;
+      }
+    } catch (e2) {
+      print(e2);
+    }
+  }
 
-	if (CraftingSystem.checkFullSets()) {
-		scriptBroadcast("crafting");
-	}
+  if (Config.LastMessage) {
+    switch (typeof Config.LastMessage) {
+    case "string":
+      say(Config.LastMessage.replace("$nextgame", DataFile.getStats().nextGame, "i"));
 
-	if (TorchSystem.keyCheck()) {
-		scriptBroadcast("torch");
-	}
+      break;
+    case "object":
+      for (i = 0; i < Config.LastMessage.length; i += 1) {
+        say(Config.LastMessage[i].replace("$nextgame", DataFile.getStats().nextGame, "i"));
+      }
 
-	scriptBroadcast("quit");
+      break;
+    }
+  }
 
-	return true;
+  if (AutoMule.muleCheck()) {
+    scriptBroadcast("mule");
+  }
+
+  // Anni handler. Mule Anni if it's in unlocked space and profile is set to mule torch/anni.
+  anni = me.findItem(603, 0, -1, 7);
+
+  if (anni && !Storage.Inventory.IsLocked(anni, Config.Inventory) && AutoMule.getInfo() && AutoMule.getInfo().hasOwnProperty("torchMuleInfo")) {
+    scriptBroadcast("muleAnni");
+  }
+
+  if (CraftingSystem.checkFullSets()) {
+    scriptBroadcast("crafting");
+  }
+
+  if (TorchSystem.keyCheck()) {
+    scriptBroadcast("torch");
+  }
+
+  scriptBroadcast("quit");
+
+  return true;
 }
