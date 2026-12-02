@@ -1,9 +1,9 @@
 /**
-*	@filename	OverlayHelper.js
-*	@author		Adpist
-*	@desc		Helper for the horde overlay
-*	@credits	Adpist, Noah
-*/
+ * @filename  OverlayHelper.js
+ * @author    Adpist
+ * @desc      Helper for the horde overlay
+ * @credits   Adpist, Noah
+ */
 
 include("json2.js");
 include("NTItemParser.dbl");
@@ -27,64 +27,66 @@ include("common/Runewords.js");
 include("common/Storage.js");
 include("common/Town.js");
 
-function main() {
-	include("json2.js");
-	include("horde/includes.js");
-	includeHorde();
+function main () {
+  include("json2.js");
+  include("horde/includes.js");
+  includeHorde();
 
-	var obj, action,
-		overlayThread = getScript("libs/horde/tools/overlaythread.js");
+  var obj, action,
+    overlayThread = getScript("libs/horde/tools/overlaythread.js");
 
-	HordeSystem.init();
-	Config.init();
-	Pickit.init();
-	Storage.Init();
-	addEventListener("scriptmsg", function (msg) {
-		action = msg;
-	});
+  HordeSystem.init();
+  Config.init();
+  Pickit.init();
+  Storage.Init();
 
-	while (true) {
-		/*if (getUIFlag(0x09)) {
-			delay(100);
+  addEventListener("scriptmsg", function (msg) {
+    action = msg;
+  });
 
-			if (overlayThread.running) {
-				print("pause overlayThread");
-				overlayThread.pause();
-			}
-		} else {
-			if (!overlayThread.running) {
-				print("resume overlayThread");
-				overlayThread.resume();
-			}
-		}*/
+  while (true) {
+    /*
+    if (getUIFlag(0x09)) {
+      delay(100);
 
-		/*if (action) {
-			try {
-				obj = JSON.parse(action);
+      if (overlayThread.running) {
+        print("pause overlayThread");
+        overlayThread.pause();
+      }
+    } else {
+      if (!overlayThread.running) {
+        print("resume overlayThread");
+        overlayThread.resume();
+      }
+    }
 
-				if (obj) {
-					switch (obj.type) {
-					case "area":
-						Pather.moveToExit(obj.dest, true);
+    if (action) {
+      try {
+        obj = JSON.parse(action);
+        
+        if (obj) {
+          switch (obj.type) {
+          case "area":
+            Pather.moveToExit(obj.dest, true);
 
-						break;
-					case "unit":
-						Pather.moveToUnit(obj.dest, true);
+            break;
+          case "unit":
+            Pather.moveToUnit(obj.dest, true);
 
-						break;
-					case "wp":
-						Pather.getWP(me.area);
+            break;
+          case "wp":
+            Pather.getWP(me.area);
+            
+            break;
+          }
+        }
+      } catch (e) {
+        //
+      }
 
-						break;
-					}
-				}
-			} catch (e) {
+      action = false;
+    } */
 
-			}
-
-			action = false;
-		}*/
-
-		delay(100);
-	}
+    delay(100);
+  }
 }
