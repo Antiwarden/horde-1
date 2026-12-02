@@ -1469,7 +1469,8 @@ var Town = {
 			if (this.getItemsForRepair(Config.RepairPercent, true).length > 0) {
 				repairAction.push("repair");
 			}
-		} else {
+      // amazon and barb always check needRepair() with every doAttack() call
+		} else if (me.inTown && this.getItemsForRepair(Config.RepairPercent, true).length > 0) {
 			print("[ÿc:Town.jsÿc0] Can't afford repairs.");
 		}
 
