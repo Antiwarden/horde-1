@@ -1,191 +1,182 @@
 /**
-*	@filename	andy.js
-*	@author		Adpist
-*	@desc		Move to andy & kill her
-*	@credits	Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
-*/
+ * @filename  andy.js
+ * @author    Adpist
+ * @desc      Move to andy & kill her
+ * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ */
 
-function andy_requirements(mfRun) {
-	/***** REQUIREMENTS ******/
-	if (mfRun && (!me.getQuest(7, 0) || !getWaypoint(Pather.wpAreas.indexOf(35)))) {
-		return Sequencer.skip; // Skip: quest not completed or don't have WP
-	}
+function andy_requirements (mfRun) {
+  /***** REQUIREMENTS ******/
+  if (mfRun && (!me.getQuest(7, 0) || !getWaypoint(Pather.wpAreas.indexOf(35)))) {
+    return Sequencer.skip; // Skip: quest not completed or don't have WP
+  }
 
-	if (!mfRun && me.getQuest(7, 0)) {
-		return Sequencer.skip; // Skip: quest already completed
-	}
-	/***** END OF REQUIREMENTS ******/
+  if (!mfRun && me.getQuest(7, 0)) {
+    return Sequencer.skip; // Skip: quest already completed
+  }
 
-	return Sequencer.ok; // We can process sequence
+  /***** END OF REQUIREMENTS ******/
+
+  return Sequencer.ok; // We can process sequence
 }
 
-function andy(mfRun) {
-	var oldPickRange = Config.PickRange;
-	var bugAndy = false; // !mfRun && me.diff !== 0;
+function andy (mfRun) {
+  var oldPickRange = Config.PickRange;
+  var bugAndy = false; // !mfRun && me.diff !== 0;
 
-	Town.goToTown(1);
+  Town.goToTown(1);
 
-	Party.wholeTeamInGame();
+  Party.wholeTeamInGame();
 
-	if (!mfRun) {
-		// Move to act 2 if not an mf run
-		if (me.getQuest(6, 0) && !me.getQuest(7, 0)) {
-			Travel.changeAct(2);
-			
-			return Sequencer.done;
-		}
-	}
+  if (!mfRun) {
+    // Move to act 2 if not an mf run
+    if (me.getQuest(6, 0) && !me.getQuest(7, 0)) {
+      Travel.changeAct(2);
 
-	if (mfRun || !me.getQuest(6, 1)) {
-		if (!me.inTown) {
-			Role.backToTown();
-		}
+      return Sequencer.done;
+    }
+  }
 
-		if (Role.teleportingChar || me.diff === 0) {
+  if (mfRun || !me.getQuest(6, 1)) {
+    if (!me.inTown) {
+      Role.backToTown();
+    }
 
-			Travel.travel(1);
+    if (Role.teleportingChar || me.diff === 0) {
 
-			if (!mfRun && me.diff > 0) {
-				Buff.prebuffPoisonRes();
-			}
+      Travel.travel(1);
 
-			Pather.useWaypoint(35); // Catacombs Level 2
+      if (!mfRun && me.diff > 0) {
+        Buff.prebuffPoisonRes();
+      }
 
-			if (me.diff === 0) {
-				Party.waitForMembers(me.area, 36);
+      Pather.useWaypoint(35); // Catacombs Level 2
 
-				Precast.doPrecast(true);
+      if (me.diff === 0) {
+        Party.waitForMembers(me.area, 36);
+        Precast.doPrecast(true);
 
-				Pather.teleport = false;
+        Pather.teleport = false;
 
-				Travel.clearToExit(35, 36, true);
+        Travel.clearToExit(35, 36, true);
+        Party.waitForMembers(me.area, 37);
 
-				Party.waitForMembers(me.area, 37);
+        Travel.clearToExit(36, 37, true);
+        Party.waitForMembers();
+        Precast.doPrecast(true);
+      } else {
+        Pather.teleport = true;
 
-				Travel.clearToExit(36, 37, true);
+        Travel.clearToExit(35, 36, false);
+        Travel.clearToExit(36, 37, false);
 
-				Party.waitForMembers();
+        //Pather.moveTo(22568, 9582, 3, false); // Dark-f: Follower kill other monsters when the leader kills Andy
+        //Pather.moveTo(22549, 9520, 3, false); // Dark-f: this is from running Andy
 
-				Precast.doPrecast(true);
-			} else {
-				Pather.teleport = true;
+        if (mfRun) {
+          Pather.moveTo(22549, 9520); // Andy spot
+        }
 
-				Travel.clearToExit(35, 36, false);
+        Pather.makePortal();
+        delay(1100); // Save the sorc!
+      }
 
-				Travel.clearToExit(36, 37, false);
+      Party.wholeTeamInGame();
+    } else {
+      Town.goToTown(1);
+      Town.repair();
 
-				//Pather.moveTo(22568, 9582, 3, false); // Dark-f: Follower kill other monsters when the leader kills Andy
-				//Pather.moveTo(22549, 9520, 3, false); // Dark-f: this is from running Andy
+      if (!mfRun && me.diff > 0) {
+        Buff.prebuffPoisonRes();
+      }
 
-				if (mfRun) {
-					Pather.moveTo(22549, 9520); // Andy spot
-				}
+      Town.move("portalspot");
 
-				Pather.makePortal();
-				delay(1100); // Save the sorc!
-			}
+      var j = 0;
 
-			Party.wholeTeamInGame();
-		} else {
-			Town.goToTown(1);
-			Town.repair();
+      while (!Pather.usePortal(37, null)) {
+        delay(250);
 
-			if (!mfRun && me.diff > 0) {
-				Buff.prebuffPoisonRes();
-			}
+        if (j % 20 == 0) { // Check for team members every 5 seconds
+          Party.wholeTeamInGame();
+        }
 
-			Town.move("portalspot");
+        j += 1;
+      }
+    }
 
-			var j = 0;
+    if (mfRun) {
+      Buff.selfBo();
+    } else {
+      Precast.doPrecast(true);
+      Buff.Bo();
+    }
 
-			while (!Pather.usePortal(37, null)) {
-				delay(250);
+    if (bugAndy) {
+      Config.TownCheck = false;
+      Config.TownHP = 0;
+      Config.TownMP = 0;
+    }
 
-				if (j % 20 == 0) { // Check for team members every 5 seconds
-					Party.wholeTeamInGame();
-				}
+    if (me.diff === 0) {
+      Pather.moveTo(22594, 9641, 3, Config.ClearType);
+      Pather.moveTo(22564, 9629, 3, Config.ClearType);
+      Pather.moveTo(22533, 9641, 3, Config.ClearType);
 
-				j += 1;
-			}
-		}
+      Config.PickRange = 0;
 
-		if (mfRun) {
-			Buff.selfBo();
-		} else {
-			Precast.doPrecast(true);
-			Buff.Bo();
-		}
+      Party.secureWaitSynchro("andy_buff");
 
-		if (bugAndy) {
-			Config.TownCheck = false;
-			Config.TownHP = 0;
-			Config.TownMP = 0;
-		}
+      Buff.prebuffPoisonRes();
 
-		if (me.diff === 0) {
-			Pather.moveTo(22594, 9641, 3, Config.ClearType);
-			Pather.moveTo(22564, 9629, 3, Config.ClearType);
-			Pather.moveTo(22533, 9641, 3, Config.ClearType);
+      Pather.moveTo(22568, 9582, 3, Config.ClearType);
+      Pather.moveTo(22548, 9568, 3, false);
 
-			Config.PickRange = 0;
+      Attack.kill(156); // Andariel
+      Pickit.pickItems();
 
-			Party.secureWaitSynchro("andy_buff");
+      Config.PickRange = oldPickRange;
 
-			Buff.prebuffPoisonRes();
+      Attack.clear(35);
+    } else {
 
-			Pather.moveTo(22568, 9582, 3, Config.ClearType);
+      if (mfRun) {
+        Attack.clear(20);
+      } else {
+        Pather.teleport = false;
+        Attack.clearLevel(0);
+      }
 
-			Pather.moveTo(22548, 9568, 3, false);
+      try {
+        Attack.kill(156); // Andariel
+      } catch (e) {
+        Attack.clear(20);
+      }
+    }
 
-			Attack.kill(156); // Andariel
+    Pickit.pickItems();
+    delay(2000); // Wait for minions to die
 
-			Pickit.pickItems();
+    Pickit.pickItems();
+  }
 
-			Config.PickRange = oldPickRange;
+  if (!mfRun) {
+    if (bugAndy) {
+      delay(15000); // Wait for tp to spawn
+    }
 
-			Attack.clear(35);
-		} else {
+    Role.backToTown();
+    delay(3000);
+    
+    Travel.changeAct(2);
 
-			if (mfRun) {
-				Attack.clear(20);
-			}
-			else {
-				Pather.teleport = false;
+    if (bugAndy) {
+      HordeDebug.logScriptInfo("Andy", "Bugging Andy");
+      quit();
+    }
+  } else {
+    Role.backToTown();
+  }
 
-				Attack.clearLevel(0);
-			}
-
-			try {
-				Attack.kill(156); // Andariel
-			} catch (e) {
-				Attack.clear(20);
-			}
-		}
-
-		Pickit.pickItems();
-
-		delay(2000); // Wait for minions to die
-
-		Pickit.pickItems();
-	}
-
-	if (!mfRun) {
-		if (bugAndy) {
-			delay(15000); // Wait for tp to spawn
-		}
-
-		Role.backToTown();
-
-		delay(3000);
-		Travel.changeAct(2);
-
-		if (bugAndy) {
-			HordeDebug.logScriptInfo("Andy", "Bugging Andy");
-			quit();
-		}
-	} else {
-		Role.backToTown();
-	}
-
-	return Sequencer.done;
+  return Sequencer.done;
 }

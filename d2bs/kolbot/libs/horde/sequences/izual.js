@@ -1,107 +1,105 @@
 /**
-*	@filename	izual.js
-*	@author		Adpist
-*	@desc		Kill izual & complete quest
-*	@credits	Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
-*/
+ * @filename  izual.js
+ * @author    Adpist
+ * @desc      Kill izual & complete quest
+ * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ */
 
-function izual_requirements(mfRun) {
-	/***** REQUIREMENTS ******/
-	if (!me.getQuest(23,0)) {
-		if (!mfRun)
-			HordeDebug.logUserError("izual", "mephisto isn't dead");
-		return mfRun ? Sequencer.skip : Sequencer.stop; //Stop: Mephisto isn't dead
-	}
-	
-	if (mfRun && !me.getQuest(25, 0)) {
-		return Sequencer.skip; //Skip: mf run and izual quest isn't completed
-	}
-	
-	if ((!mfRun && me.getQuest(25, 0))) {
-		return Sequencer.skip;//Skip: quest already complete
-	}
-	/***** END OF REQUIREMENTS ******/
-	
-	return Sequencer.ok;//We can process sequence
+function izual_requirements (mfRun) {
+  /***** REQUIREMENTS ******/
+  if (!me.getQuest(23, 0)) {
+    if (!mfRun)
+      HordeDebug.logUserError("izual", "mephisto isn't dead");
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Mephisto isn't dead
+  }
+
+  if (mfRun && !me.getQuest(25, 0)) {
+    return Sequencer.skip; // Skip: mf run and izual quest isn't completed
+  }
+
+  if ((!mfRun && me.getQuest(25, 0))) {
+    return Sequencer.skip; // Skip: quest already complete
+  }
+  
+  /***** END OF REQUIREMENTS ******/
+
+  return Sequencer.ok;//We can process sequence
 }
 
-function izual(mfRun) {
-	var tyrael;
-	
-	Town.goToTown(4);
-	
-	if (Role.teleportingChar) {
-		Travel.travel(8);
-	}
-	
-	Party.wholeTeamInGame();
+function izual (mfRun) {
+  var tyrael;
 
-	if (mfRun || !me.getQuest(25, 1)) {
-		if (Role.teleportingChar) {
-			Pather.teleport = true;
+  Town.goToTown(4);
 
-			Town.goToTown(4);
+  if (Role.teleportingChar) {
+    Travel.travel(8);
+  }
 
-			Precast.doPrecast(true);
+  Party.wholeTeamInGame();
 
-			Config.ClearType = false;
+  if (mfRun || !me.getQuest(25, 1)) {
+    if (Role.teleportingChar) {
+      Pather.teleport = true;
 
-			Travel.clearToExit(103, 104, false); // Outer Steppes
+      Town.goToTown(4);
+      Precast.doPrecast(true);
 
-			Travel.clearToExit(104, 105, false); // Plains Of Despair
+      Config.ClearType = false;
 
-			//Pather.moveToPreset(105, 1, 256);
-			var presetUnit = getPresetUnit(105, 1, 256);
+      Travel.clearToExit(103, 104, false); // Outer Steppes
+      Travel.clearToExit(104, 105, false); // Plains Of Despair
 
-			if (!presetUnit) {
-				return Sequencer.fail;
-			}
+      //Pather.moveToPreset(105, 1, 256);
+      var presetUnit = getPresetUnit(105, 1, 256);
 
-			Pather.moveTo(presetUnit.roomx * 5 + presetUnit.x, presetUnit.roomy * 5 + presetUnit.y, 15, false);
+      if (!presetUnit) {
+        return Sequencer.fail;
+      }
 
-			if (me.diff === 0) { // Don't Teleport while killing Izual in Normal Difficulty.
-				Pather.teleport = false;
-			}
+      Pather.moveTo(presetUnit.roomx * 5 + presetUnit.x, presetUnit.roomy * 5 + presetUnit.y, 15, false);
 
-			Role.makeTeamJoinPortal();
-			
-		} else {
-			Town.goToTown(4);
+      if (me.diff === 0) { // Don't Teleport while killing Izual in Normal Difficulty.
+        Pather.teleport = false;
+      }
 
-			Town.move("portalspot");
+      Role.makeTeamJoinPortal();
+    } else {
+      Town.goToTown(4);
+      Town.move("portalspot");
 
-			var j = 0;
+      var j = 0;
 
-			while (!Pather.usePortal(105, null)) {
-				delay(250);
+      while (!Pather.usePortal(105, null)) {
+        delay(250);
 
-				if (j % 20 == 0) { // Check for Team Members every 5 seconds.
-					Party.wholeTeamInGame();
-				}
+        if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+          Party.wholeTeamInGame();
+        }
 
-				j += 1;
-			}
-		}
+        j += 1;
+      }
+    }
 
-		Party.wholeTeamInGame();
+    Party.wholeTeamInGame();
 
-		try {
-			if (!Attack.clear(15, 0, 256)) { // Izual
-				Attack.clear(20);
-			}
-		} catch (e) {
-			Attack.clear(20);
-		}
+    try {
+      if (!Attack.clear(15, 0, 256)) { // Izual
+        Attack.clear(20);
+      }
+    } catch (e) {
+      Attack.clear(20);
+    }
 
-		Role.backToTown();
-	}
+    Role.backToTown();
+  }
 
-	if (!mfRun) {
-		Town.move(NPC.Tyrael);
-		tyrael = getUnit(1, NPC.Tyrael);
-		tyrael.openMenu();
-		me.cancel();
-	}
+  if (!mfRun) {
+    Town.move(NPC.Tyrael);
+    tyrael = getUnit(1, NPC.Tyrael);
+    tyrael.openMenu();
+    
+    me.cancel();
+  }
 
-	return Sequencer.done;
+  return Sequencer.done;
 }

@@ -1,121 +1,118 @@
 /**
-*	@filename	ancienttunnels.js
-*	@author		M
-*	@desc		clear ancient tunnels
-*	@credits	Adpist, kolton
-*/
+ * @filename  ancienttunnels.js
+ * @author    M
+ * @desc      clear ancient tunnels
+ * @credits   Adpist, kolton
+ */
 
-function ancienttunnels_requirements(mfRun) {
-	/***** REQUIREMENTS ******/
-	if (!mfRun) {
-		HordeDebug.logUserError("ancientstunnels", "ancientstunnels isn't a questing run");
+function ancienttunnels_requirements (mfRun) {
+  /***** REQUIREMENTS ******/
+  if (!mfRun) {
+    HordeDebug.logUserError("ancientstunnels", "ancientstunnels isn't a questing run");
 
-		return Sequencer.skip;//Skip sequence, not a questing run
-	}
+    return Sequencer.skip; // Skip sequence, not a questing run
+  }
 
-	if (!me.getQuest(7, 0)) {
-		return Sequencer.skip;//Stop : still Act 1
-	}
-	/***** END OF REQUIREMENTS ******/
+  if (!me.getQuest(7, 0)) {
+    return Sequencer.skip; // Stop: still Act 1
+  }
 
-	return Sequencer.ok;//We can process sequence
+  /***** END OF REQUIREMENTS ******/
+
+  return Sequencer.ok; // We can process sequence
 }
 
-function ancienttunnels(mfRun) {
+function ancienttunnels (mfRun) {
+  if (Role.teleportingChar) {
+    Town.goToTown();
 
-	if (Role.teleportingChar) {
-		Town.goToTown();
+    if (!Pather.useWaypoint(44)) {
+      throw new Error();
+    }
 
-		if (!Pather.useWaypoint(44)) {
-			throw new Error();
-		}
+    if (me.diff != 0) {
+      Pather.teleport = true;
 
-		if (me.diff != 0) {
-			Pather.teleport = true;
+      if (!Pather.moveToExit(65, true)) {
+        throw new Error("Failed to move to Ancient Tunnels");
+      }
 
-			if (!Pather.moveToExit(65, true)) {
-				throw new Error("Failed to move to Ancient Tunnels");
-			}
+      Role.makeTeamJoinPortal();
+      delay(1750);
+    } else {
+      Role.makeTeamJoinPortal();
+    }
+  } else {
+    Town.goToTown(2);
 
-			Role.makeTeamJoinPortal();
-			delay(1750);
+    if (me.diff === 0) {
+      if (!getWaypoint(44)) {
+        Town.goToTown(2);
 
-		} else {
-			Role.makeTeamJoinPortal();
-		}
+        let cain;
 
-	} else {
-		Town.goToTown(2);
+        while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
+          Packet.flash(me.gid);
 
-		if (me.diff === 0) {
-			if (!getWaypoint(44)) {
-				Town.goToTown(2);
+          Town.move(NPC.Cain);
+          cain = getUnit(1, NPC.Cain);
+          delay(1000);
+        }
 
-				let cain;
+        me.cancel();
 
-				while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
-					Packet.flash(me.gid);
+        Town.move("portalspot");
+        print("Waiting for TP.");
 
-					Town.move(NPC.Cain);
-					cain = getUnit(1, NPC.Cain);
-					delay(1000);
-				}
+        let j = 0;
 
-				me.cancel();
+        while (!Pather.usePortal(44, null)) {
+          delay(250);
 
-				Town.move("portalspot");
-				print("Waiting for TP.");
+          if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+            Party.wholeTeamInGame();
+          }
 
-				let j = 0;
+          j += 1;
+        }
 
-				while (!Pather.usePortal(44, null)) {
-					delay(250);
+        Waypoint.clickWP();
+      } else {
+        Pather.useWaypoint(44);
+      }
+    } else {
+      Town.move("portalspot");
 
-					if (j % 20 == 0) { // Check for Team Members every 5 seconds.
-						Party.wholeTeamInGame();
-					}
+      let j = 0;
 
-					j += 1;
-				}
+      while (!Pather.usePortal(65, null)) {
+        delay(250);
 
-				Waypoint.clickWP();
-			} else {
-				Pather.useWaypoint(44);
-			}
+        if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+          Party.wholeTeamInGame();
+        }
 
-		} else {
-			Town.move("portalspot");
+        j += 1;
+      }
+    }
+  }
 
-			let j = 0;
+  if (HordeSystem.teamSize > 1 || me.diff === 0) {
+    Pather.teleport = HordeSystem.isEndGame();
+  }
 
-			while (!Pather.usePortal(65, null)) {
-				delay(250);
+  if (me.diff === 0) {
+    Pather.moveToExit(65, true, Config.ClearType); // Go in the tunnel.
+  }
 
-				if (j % 20 == 0) { // Check for Team Members every 5 seconds.
-					Party.wholeTeamInGame();
-				}
+  Party.waitForMembers();
+  Attack.clearLevel(Config.ClearType);
 
-				j += 1;
-			}
-		}
-	}
+  if (HordeSystem.teamSize > 1) {
+    Pather.teleport = true;
+  }
 
-	if (HordeSystem.teamSize > 1 || me.diff === 0) {
-		Pather.teleport = HordeSystem.isEndGame();
-	}
+  Role.backToTown();
 
-	if (me.diff === 0) {
-		Pather.moveToExit(65, true, Config.ClearType); // Go in the tunnel.
-	}
-
-	Party.waitForMembers();
-	Attack.clearLevel(Config.ClearType);
-
-	if (HordeSystem.teamSize > 1) {
-		Pather.teleport = true;
-	}
-
-	Role.backToTown();
-
-	return Sequencer.done;
+  return Sequencer.done;
 }

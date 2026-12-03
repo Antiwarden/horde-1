@@ -1,299 +1,303 @@
 /**
-*	@filename	duriel.js
-*	@author		Adpist
-*	@desc		Either complete duriel or mf run her
-*	@credits	Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
-*/
+ * @filename  duriel.js
+ * @author    Adpist
+ * @desc      Either complete duriel or mf run her
+ * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ */
 
-function duriel_requirements(mfRun) {
-	/***** REQUIREMENTS ******/
-	if (!me.getQuest(7, 0)) {
-		if (!mfRun) {
-			HordeDebug.logUserError("duriel", "andy isn't dead");
-		}
-		// Stop if still in Act 1
-		return mfRun ? Sequencer.skip : Sequencer.stop;
-	}
+function duriel_requirements (mfRun) {
+  /***** REQUIREMENTS ******/
+  if (!me.getQuest(7, 0)) {
+    if (!mfRun) {
+      HordeDebug.logUserError("duriel", "andy isn't dead");
+    }
 
-	if (!me.getQuest(13,0)) {
-		if (!mfRun) {
-			HordeDebug.logUserError("duriel", "summoner isn't dead");
-		}
-		// Stop if Summoner isn't done
-		return mfRun ? Sequencer.skip : Sequencer.stop;
-	}
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop if still in Act 1
+  }
 
-	if (!mfRun && me.getQuest(14, 0)) {
-		return Sequencer.skip;
-	}
-	if (mfRun &&!me.getQuest(15, 0)) {
-			// Need Duriel Quest before MF
-			return Sequencer.skip;
-	}
-	/***** END OF REQUIREMENTS ******/
+  if (!me.getQuest(13, 0)) {
+    if (!mfRun) {
+      HordeDebug.logUserError("duriel", "summoner isn't dead");
+    }
 
-	// We can process this sequence
-	return Sequencer.ok;
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop if Summoner isn't done
+  }
+
+  if (!mfRun && me.getQuest(14, 0)) {
+    return Sequencer.skip;
+  }
+
+  if (mfRun && !me.getQuest(15, 0)) {
+    return Sequencer.skip; // Need Duriel Quest before MF
+  }
+
+  /***** END OF REQUIREMENTS ******/
+
+  return Sequencer.ok; // We can process this sequence
 }
 
-function duriel(mfRun) {
-	var i, cain, orifice, hole, npc, unit;
+function duriel (mfRun) {
+  var i, cain, orifice, hole, npc, unit;
 
-	if (!mfRun && Role.isLeader) {
-		Quest.cubeStaff();
-	}
-	
-	Town.repair();
-	Party.wholeTeamInGame();
+  if (!mfRun && Role.isLeader) {
+    Quest.cubeStaff();
+  }
 
-	Pather.teleport = true;
+  Town.repair();
+  Party.wholeTeamInGame();
 
-	if (mfRun || (!me.getQuest(14, 1) && !me.getQuest(14, 3) && !me.getQuest(14, 4))) {
-		if (!me.inTown) {
-			Town.goToTown();
-		}
+  Pather.teleport = true;
 
-		if (Role.teleportingChar) {
-			if (!mfRun) {
-				// Travel to all WPs up to and including
-				// Canyon of the Magi if I don't have them
-				Travel.travel(5);
-			}
+  if (mfRun || (!me.getQuest(14, 1) && !me.getQuest(14, 3) && !me.getQuest(14, 4))) {
+    if (!me.inTown) {
+      Town.goToTown();
+    }
 
-			Pather.useWaypoint(46, true);
-			Precast.doPrecast(true);
+    if (Role.teleportingChar) {
+      if (!mfRun) {
+        // Travel to all WPs up to and including
+        // Canyon of the Magi if I don't have them
+        Travel.travel(5);
+      }
 
-			//MF Travelling
-			if (mfRun) {
-				Travel.moveToExit(46, getRoom().correcttomb, false);
+      Pather.useWaypoint(46, true);
+      Precast.doPrecast(true);
 
-				if (!Pather.moveToPreset(me.area, 2, 152, -11, 3)) {
-					return Sequencer.fail;
-				}
-				try {
-					delay(250);
-					unit = getUnit(2, 100);
-				} catch (e) {
-					 // Hole didn't appear, lets try again
-					delay(1000);
+      // MF Travelling
+      if (mfRun) {
+        Travel.moveToExit(46, getRoom().correcttomb, false);
 
-					try {
-						unit = getUnit(2, 100);
-					} catch (e) {
-						HordeDebug.logUserError("duriel", "hole not found");
-						quit();
-					}
-				}
+        if (!Pather.moveToPreset(me.area, 2, 152, -11, 3)) {
+          return Sequencer.fail;
+        }
 
-				if (unit) {
-					for (i = 0; i < 3; i += 1) {
-						if (me.area === unit.area) {
-							Skill.cast(43, 0, unit);
-						}
+        try {
+          delay(250);
+          unit = getUnit(2, 100);
+        } catch (e) {
+          // Hole didn't appear, lets try again
+          delay(1000);
 
-						if (me.area === 73) {
-							break;
-						}
-					}
-				}
+          try {
+            unit = getUnit(2, 100);
+          } catch (e) {
+            HordeDebug.logUserError("duriel", "hole not found");
+            quit();
+          }
+        }
 
-				if (me.area !== 73 && !Pather.useUnit(2, 100, 73)) {
-					Attack.clear(10);
-					Pather.useUnit(2, 100, 73);
-				}
+        if (unit) {
+          for (i = 0; i < 3; i += 1) {
+            if (me.area === unit.area) {
+              Skill.cast(43, 0, unit);
+            }
 
-				if (me.area !== 73)
-					return Sequencer.fail;
-			}
-			// Quest Travelling
-			else {
-				Travel.clearToExit(46, getRoom().correcttomb, false);
+            if (me.area === 73) {
+              break;
+            }
+          }
+        }
 
-				for (i = 0 ; i < 5 ; i += 1) {
-					orifice = getPresetUnit(getRoom().correcttomb, 2, 152);
+        if (me.area !== 73 && !Pather.useUnit(2, 100, 73)) {
+          Attack.clear(10);
+          Pather.useUnit(2, 100, 73);
+        }
 
-					if (orifice) {
-						break;
-					}
+        if (me.area !== 73) {
+          return Sequencer.fail;
+        }
 
-					delay(me.ping * 2 + 250);
-				}
+      } else { // Quest Travelling
+        Travel.clearToExit(46, getRoom().correcttomb, false);
 
-				while (getDistance(me.x, me.y, orifice.roomx * 5 + orifice.x, orifice.roomy * 5 + orifice.y) > 10) {
-					try {
-						Pather.moveToPreset(getRoom().correcttomb, 2, 152, 0, 0, false, false);
-					} catch (e) {
-						print(e);
-					}
-				}
+        for (i = 0 ; i < 5 ; i += 1) {
+          orifice = getPresetUnit(getRoom().correcttomb, 2, 152);
 
-				if (me.diff === 0) {
-					Pather.teleport = false;
-				}
+          if (orifice) {
+            break;
+          }
 
-				Role.makeTeamJoinPortal();
-				delay(me.ping * 2 + 250);
-				Communication.sendToList(HordeSystem.allTeamProfiles, "clear orifice");
+          delay(me.ping * 2 + 250);
+        }
 
-				for (i = 0 ; i < 3 ; i += 1) {
-					Attack.clear(25);
-					Pather.moveToPreset(me.area, 2, 152, 0, 0, true, false);
-				}
-				
-				// Horadric Staff
-				if (!me.getQuest(10, 0) && Role.isLeader) {
-					Quest.placeStaff();
-				}
+        while (getDistance(me.x, me.y, orifice.roomx * 5 + orifice.x, orifice.roomy * 5 + orifice.y) > 10) {
+          try {
+            Pather.moveToPreset(getRoom().correcttomb, 2, 152, 0, 0, false, false);
+          } catch (e) {
+            print(e);
+          }
+        }
 
-				for (i = 0 ; i < 30 ; i += 1) {
-					delay(1000);
-					hole =  getUnit(2, 100);
-					delay(1000);
-					Attack.clear(20);
+        if (me.diff === 0) {
+          Pather.teleport = false;
+        }
 
-					if (hole) {
-						break;
-					}
-				}
+        Role.makeTeamJoinPortal();
+        delay(me.ping * 2 + 250);
+        Communication.sendToList(HordeSystem.allTeamProfiles, "clear orifice");
 
-				Party.secureWaitSynchro("orifice_clear");
+        for (i = 0 ; i < 3 ; i += 1) {
+          Attack.clear(25);
+          Pather.moveToPreset(me.area, 2, 152, 0, 0, true, false);
+        }
 
-				if (hole) {
-					// Wait for BO
-					delay(me.ping*2 + 1000);
-					Precast.doPrecast(true);
-					delay(me.ping*2 + 1000);
-					Pather.useUnit(2, 100, 73);
-				}
-			}
+        // Horadric Staff
+        if (!me.getQuest(10, 0) && Role.isLeader) {
+          Quest.placeStaff();
+        }
 
-			Pather.makePortal();
-			delay(1500); // save the sorc!
-		} else {
-			Town.goToTown(2);
+        for (i = 0 ; i < 30 ; i += 1) {
+          delay(1000);
+          hole = getUnit(2, 100);
 
-			// Talk to Cain when doing the quest
-			if (!mfRun) {
-				// Try more than once to interact with Cain
-				while (!cain || !cain.openMenu()) { 
-					Packet.flash(me.gid);
-					Town.move(NPC.Cain);
-					cain = getUnit(1, NPC.Cain);
-					delay(1000);
-				}
+          delay(1000);
+          Attack.clear(20);
 
-				me.cancel();
-			}
+          if (hole) {
+            break;
+          }
+        }
 
-			Town.move("portalspot");
+        Party.secureWaitSynchro("orifice_clear");
 
-			if (!mfRun) {
-				print("Waiting for Orifice TP.");
+        if (hole) {
+          // Wait for BO
+          delay(me.ping * 2 + 1000);
+          Precast.doPrecast(true);
 
-				var j = 0;
+          delay(me.ping * 2 + 1000);
+          Pather.useUnit(2, 100, 73);
+        }
+      }
 
-				while (me.area === 40) {
-					delay(250);
-					// Check for Team Members every 5 seconds
-					if (j % 20 == 0) {
-						Party.wholeTeamInGame();
-					}
+      Pather.makePortal();
+      delay(1500); // save the sorc!
 
-					j += 1;
+    } else { // non teleporting chars
+      Town.goToTown(2);
 
-					if (Communication.Questing.clearOrifice) {
-						Pather.usePortal(getRoom().correcttomb, null)
-					}
-				}
+      // Talk to Cain when doing the quest
+      if (!mfRun) {
+        // Try more than once to interact with Cain
+        while (!cain || !cain.openMenu()) {
+          Packet.flash(me.gid);
+          Town.move(NPC.Cain);
+          cain = getUnit(1, NPC.Cain);
+          delay(1000);
+        }
 
-				for (i = 0 ; i < 2 ; i += 1) {
-					Attack.clear(25);
-					Pather.moveToPreset(me.area, 2, 152, 0, 0, true, false);
-				}
-				
-				// Horadric Staff
-				if (!me.getQuest(10, 0) && Role.isLeader) {
-					Quest.placeStaff();
-				}
+        me.cancel();
+      }
 
-				Party.secureWaitSynchro("orifice_clear");
-				Precast.doPrecast(true);
-				Role.backToTown();
-				print("Waiting for Duriel TP.");
-			}
+      Town.move("portalspot");
 
-			while (!Pather.usePortal(73, null)) {
-				delay(250);
-				// Check for Team Members every 5 seconds
-				if (j % 20 == 0) {
-					Party.wholeTeamInGame();
-				}
+      if (!mfRun) {
+        print("Waiting for Orifice TP.");
 
-				j += 1;
-			}
-		}
+        var j = 0;
 
-		Party.wholeTeamInGame();
-		Pather.teleport = true;
-		Attack.clear(35);
+        while (me.area === 40) {
+          delay(250);
+          // Check for Team Members every 5 seconds
+          if (j % 20 == 0) {
+            Party.wholeTeamInGame();
+          }
 
-		try {
-			Attack.kill(211);
-		} catch(e) {
-			print(e);
+          j += 1;
 
-			if (mfRun) {
-				Attack.clear(35);
-			}
-			else {
-				Attack.clearLevel();
-			}
-		}
+          if (Communication.Questing.clearOrifice) {
+            Pather.usePortal(getRoom().correcttomb, null);
+          }
+        }
 
-		Pickit.pickItems();
+        for (i = 0 ; i < 2 ; i += 1) {
+          Attack.clear(25);
+          Pather.moveToPreset(me.area, 2, 152, 0, 0, true, false);
+        }
 
-		if (mfRun) {
-			Role.backToTown();
-			Town.move("waypoint");
-			// Move off of waypoint so others can reach it
-			Pather.moveTo(me.x + rand(-5, 5), me.y + rand(-5, 5));
-		}
-		else {
-			Pather.teleport = false;
+        // Horadric Staff
+        if (!me.getQuest(10, 0) && Role.isLeader) {
+          Quest.placeStaff();
+        }
 
-			Pather.moveTo(22579, 15706);
-			Pather.moveTo(22577, 15649, 10);
-			Pather.moveTo(22577, 15609, 10);
+        Party.secureWaitSynchro("orifice_clear");
+        Precast.doPrecast(true);
+        Role.backToTown();
+        print("Waiting for Duriel TP.");
+      }
 
-			npc = getUnit(1, NPC.Tyrael);
+      while (!Pather.usePortal(73, null)) {
+        delay(250);
 
-			if (!npc) {
-				return Sequencer.fail;
-			}
+        // Check for Team Members every 5 seconds
+        if (j % 20 == 0) {
+          Party.wholeTeamInGame();
+        }
 
-			for (i = 0; i < 3; i += 1) {
-				if (getDistance(me, npc) > 3) {
-					Pather.moveToUnit(npc);
-				}
+        j += 1;
+      }
+    }
 
-				npc.interact();
-				delay(1000 + me.ping);
-				me.cancel();
+    Party.wholeTeamInGame();
+    Pather.teleport = true;
+    Attack.clear(35);
 
-				if (Pather.getPortal(null)) {
-					me.cancel();
+    try {
+      Attack.kill(211);
+    } catch (e) {
+      print(e);
 
-					break;
-				}
-			}
+      if (mfRun) {
+        Attack.clear(35);
+      } else {
+        Attack.clearLevel();
+      }
+    }
 
-			Role.backToTown();
-		}
-	}
+    Pickit.pickItems();
 
-	if (!mfRun) {
-		Travel.changeAct(3);
-	}
+    if (mfRun) {
+      Role.backToTown();
+      Town.move("waypoint");
+      // Move off of waypoint so others can reach it
+      Pather.moveTo(me.x + rand(-5, 5), me.y + rand(-5, 5));
+    } else {
+      Pather.teleport = false;
 
-	return Sequencer.done;
+      Pather.moveTo(22579, 15706);
+      Pather.moveTo(22577, 15649, 10);
+      Pather.moveTo(22577, 15609, 10);
+
+      npc = getUnit(1, NPC.Tyrael);
+
+      if (!npc) {
+        return Sequencer.fail;
+      }
+
+      for (i = 0; i < 3; i += 1) {
+        if (getDistance(me, npc) > 3) {
+          Pather.moveToUnit(npc);
+        }
+
+        npc.interact();
+        delay(1000 + me.ping);
+        
+        me.cancel();
+
+        if (Pather.getPortal(null)) {
+          me.cancel();
+
+          break;
+        }
+      }
+
+      Role.backToTown();
+    }
+  }
+
+  if (!mfRun) {
+    Travel.changeAct(3);
+  }
+
+  return Sequencer.done;
 }

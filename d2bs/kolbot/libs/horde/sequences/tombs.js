@@ -1,174 +1,171 @@
 /**
-*	@filename	tombs.js
-*	@author		Adpist
-*	@desc		Teleporting Sorc shares Canyon of The Magi waypoint with the others and they each clear to the chest in all of the tombs.
-*	@credits	Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
-*/
+ * @filename  tombs.js
+ * @author    Adpist
+ * @desc      Teleporting Sorc shares Canyon of The Magi waypoint with the others and they each clear to the chest in all of the tombs.
+ * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ */
 
-function tombs_requirements(mfRun) {
-	/***** REQUIREMENTS ******/
-	if(!me.getQuest(7, 0) || !me.getQuest(13,0)) {
-		if (!mfRun)
-			HordeDebug.logUserError("tombs", "andy isn't dead");
-		return mfRun ? Sequencer.skip : Sequencer.stop;//Stop : still Act 1 or summoner isn't done
-	}
-	
-	if (!mfRun){
-		HordeDebug.logUserError("tombs", "tombs is a mf run");
-		return Sequencer.skip;//Skip: questing run
-	}
-	
-	if (me.diff !== 0){
-		HordeDebug.logUserError("tombs", "skipped in nightmare and hell");
-		return Sequencer.skip;//Skip: Normal only
-	}
-	
-	if (!getWaypoint(Pather.wpAreas.indexOf(46))){
-		return Sequencer.skip;//Skip: No wp
-	}
-	/***** END OF REQUIREMENTS ******/
-	
-	return Sequencer.ok;//We can process sequence
+function tombs_requirements (mfRun) {
+  /***** REQUIREMENTS ******/
+  if (!me.getQuest(7, 0) || !me.getQuest(13, 0)) {
+    if (!mfRun) {
+      HordeDebug.logUserError("tombs", "andy isn't dead");
+    }
+
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 1 or summoner isn't done
+  }
+
+  if (!mfRun) {
+    HordeDebug.logUserError("tombs", "tombs is a mf run");
+    return Sequencer.skip; // Skip: questing run
+  }
+
+  if (me.diff !== 0) {
+    HordeDebug.logUserError("tombs", "skipped in nightmare and hell");
+    return Sequencer.skip; // Skip: Normal only
+  }
+
+  if (!getWaypoint(Pather.wpAreas.indexOf(46))) {
+    return Sequencer.skip; // Skip: No wp
+  }
+
+  /***** END OF REQUIREMENTS ******/
+
+  return Sequencer.ok; // We can process sequence
 }
 
-function tombs(mfRun) {
-	var i, j, chest;
-	var clearAreas = true;
-	
-	if (!mfRun && Role.teleportingChar) {
-		Travel.travel(4);
-	}
-	
-	Pather.teleport = false;
+function tombs (mfRun) {
+  var i, j, chest;
+  var clearAreas = true;
 
-	if (me.act !== 2) {
-		Town.goToTown(2);
-	}
+  if (!mfRun && Role.teleportingChar) {
+    Travel.travel(4);
+  }
 
-	Config.ClearType = 0;
+  Pather.teleport = false;
 
-	if (Role.teleportingChar) {
-		if (me.area !== 46) {
-			Pather.useWaypoint(46);
-		}
+  if (me.act !== 2) {
+    Town.goToTown(2);
+  }
 
-		Role.makeTeamJoinPortal();
-	} else {
-		if (!getWaypoint(17)) { // Canyon Of The Magi
-			var cain;
+  Config.ClearType = 0;
 
-			Town.goToTown(2);
+  if (Role.teleportingChar) {
+    if (me.area !== 46) {
+      Pather.useWaypoint(46);
+    }
 
-			while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
-				Packet.flash(me.gid);
+    Role.makeTeamJoinPortal();
+  } else {
+    if (!getWaypoint(17)) { // Canyon Of The Magi
+      var cain;
 
-				Town.move(NPC.Cain);
-				cain = getUnit(1, NPC.Cain);
+      Town.goToTown(2);
 
-				delay(1000);
-			}
+      while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
+        Packet.flash(me.gid);
 
-			me.cancel();
+        Town.move(NPC.Cain);
+        cain = getUnit(1, NPC.Cain);
 
-			Town.move("portalspot");
+        delay(1000);
+      }
 
-			print("Waiting for Canyon Of The Magi TP.");
+      me.cancel();
 
-			j = 0;
+      Town.move("portalspot");
 
-			while (!Pather.usePortal(46, null)) { // Canyon Of The Magi
-				delay(250);
+      print("Waiting for Canyon Of The Magi TP.");
 
-				if (j % 20 == 0) { // Check for Team Members every 5 seconds.
-					Party.wholeTeamInGame();
-				}
+      j = 0;
 
-				j += 1;
-			}
+      while (!Pather.usePortal(46, null)) { // Canyon Of The Magi
+        delay(250);
 
-			Waypoint.clickWP();
-		} else {
-			Pather.useWaypoint(46);
-		}
-	}
+        if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+          Party.wholeTeamInGame();
+        }
 
-	Party.waitForMembers();
-	Buff.Bo();
-	Precast.doPrecast(true);
+        j += 1;
+      }
 
-	for (i = 66; i <= 72; i += 1) {
-		if (i !== getRoom().correcttomb) {
-			Party.wholeTeamInGame();
+      Waypoint.clickWP();
+    } else {
+      Pather.useWaypoint(46);
+    }
+  }
 
-			while (me.area === 46) {
-				Pather.moveToExit(i, false, Config.ClearType); // Move to tomb, don't go in.
+  Party.waitForMembers();
+  Buff.Bo();
+  Precast.doPrecast(true);
 
-				Role.makeTeamJoinPortal(); // Make a portal outside of the tomb.
+  for (i = 66; i <= 72; i += 1) {
+    if (i !== getRoom().correcttomb) {
+      Party.wholeTeamInGame();
 
-				Pather.moveToExit(i, true, Config.ClearType); // Go in the tomb.
-			}
+      while (me.area === 46) {
+        Pather.moveToExit(i, false, Config.ClearType); // Move to tomb, don't go in.
+        Role.makeTeamJoinPortal(); // Make a portal outside of the tomb.
 
-			Party.waitForMembers();
-			Buff.Bo();
-			if (clearAreas) {
-				Attack.clearLevel(0);
-			}
+        Pather.moveToExit(i, true, Config.ClearType); // Go in the tomb.
+      }
 
-			chest = getPresetUnit(me.area, 2, 397);
+      Party.waitForMembers();
+      Buff.Bo();
 
-			for (j = 0 ; j < 5 ; j += 1) {
-				chest = getPresetUnit(me.area, 2, 397);
+      if (clearAreas) {
+        Attack.clearLevel(0);
+      }
 
-				if (chest) {
-					break;
-				}
+      chest = getPresetUnit(me.area, 2, 397);
 
-				delay(me.ping * 2 + 250);
-			}
+      for (j = 0 ; j < 5 ; j += 1) {
+        chest = getPresetUnit(me.area, 2, 397);
 
-			if (chest) {
-				while (getDistance(me.x, me.y, chest.roomx * 5 + chest.x, chest.roomy * 5 + chest.y) > 10) {
-					try {
-						Pather.moveToPreset(me.area, 2, 397, 0, 0, true, false);
-					} catch (e) {
-						print("Caught Error.");
+        if (chest) {
+          break;
+        }
 
-						print(e);
-					}
+        delay(me.ping * 2 + 250);
+      }
 
-					delay(me.ping * 2 + 250);
+      if (chest) {
+        while (getDistance(me.x, me.y, chest.roomx * 5 + chest.x, chest.roomy * 5 + chest.y) > 10) {
+          try {
+            Pather.moveToPreset(me.area, 2, 397, 0, 0, true, false);
+          } catch (e) {
+            print(e);
+          }
 
-					Packet.flash(me.gid);
-				}
+          delay(me.ping * 2 + 250);
 
-				chest = getUnit(2, "chest");
+          Packet.flash(me.gid);
+        }
 
-				Misc.openChest(chest);
-				
-				delay(me.ping * 2 + 250);
+        chest = getUnit(2, "chest");
+        Misc.openChest(chest);
+        delay(me.ping * 2 + 250);
 
-				Pickit.pickItems();
-			}
+        Pickit.pickItems();
+      }
 
-			Role.backToTown();
-			
-			HordeTown.doChores();
+      Role.backToTown();
+      HordeTown.doChores();
 
-			delay(me.ping * 2 + 250);
+      delay(me.ping * 2 + 250);
 
-			if (!Pather.usePortal(46, null)) {
-				Town.move("waypoint");
+      if (!Pather.usePortal(46, null)) {
+        Town.move("waypoint");
+        Pather.useWaypoint(46);
+      }
+    }
 
-				Pather.useWaypoint(46);
-			}
-		}
-		
-		if (Sequencer.shouldSkipCurrentSequence()) {
-			break;
-		}
-	}
-	
-	Role.backToTown();
+    if (Sequencer.shouldSkipCurrentSequence()) {
+      break;
+    }
+  }
 
-	return Sequencer.done;
+  Role.backToTown();
+
+  return Sequencer.done;
 }

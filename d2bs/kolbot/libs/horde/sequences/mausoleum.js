@@ -1,74 +1,77 @@
 /**
-*	@filename	mausoleum.js
-*	@author		Adpist
-*	@desc		clear mausoleum
-*	@credits	Adpist, kolton
-*/
+ * @filename  mausoleum.js
+ * @author    Adpist
+ * @desc      clear mausoleum
+ * @credits   Adpist, kolton
+ */
 
-function mausoleum_requirements(mfRun) {
-	/***** REQUIREMENTS ******/
-	if (!mfRun)	{
-		HordeDebug.logUserError("mausoleum", "mausoleum isn't a questing run");
-		return Sequencer.skip;//Skip sequence, not a questing run
-	}
+function mausoleum_requirements (mfRun) {
+  /***** REQUIREMENTS ******/
+  if (!mfRun) {
+    HordeDebug.logUserError("mausoleum", "mausoleum isn't a questing run");
+    return Sequencer.skip; // Skip sequence, not a questing run
+  }
 
-	if (me.diff === 0){
-		HordeDebug.logUserError("mausoleum", "mausoleum isn't normal difficulty friendly");
-		return Sequencer.skip;//Skip sequence, not a questing run
-	}
-	/***** END OF REQUIREMENTS ******/
+  if (me.diff === 0) {
+    HordeDebug.logUserError("mausoleum", "mausoleum isn't normal difficulty friendly");
+    return Sequencer.skip; // Skip sequence, not a questing run
+  }
 
-	return Sequencer.ok;//We can process sequence
+  /***** END OF REQUIREMENTS ******/
+
+  return Sequencer.ok; // We can process sequence
 }
 
-function mausoleum(mfRun) {
+function mausoleum (mfRun) {
 
-	if (Role.teleportingChar) {
-		Town.goToTown(1);
-		if (!Pather.useWaypoint(3)) {
-			throw new Error();
-		}
+  if (Role.teleportingChar) {
+    Town.goToTown(1);
 
-		Pather.teleport = true;
-		if (!Pather.moveToExit(17, true)) {
-			throw new Error("Failed to move to burial grounds");
-		}
-		
-		if (!Pather.moveToExit(19, true)) {
-			throw new Error("Failed to move to Mausoleum");
-		}
-		Role.makeTeamJoinPortal();
-		delay(1750);
-		
-	} else {
-		Town.goToTown(1);
+    if (!Pather.useWaypoint(3)) {
+      throw new Error();
+    }
 
-		Town.move("portalspot");
+    Pather.teleport = true;
 
-		var j = 0;
-		while(!Pather.usePortal(19, null)) {
-			delay(250);
+    if (!Pather.moveToExit(17, true)) {
+      throw new Error("Failed to move to burial grounds");
+    }
 
-			if (j % 20 == 0) { // Check for Team Members every 5 seconds.
-				Party.wholeTeamInGame();
-			}
+    if (!Pather.moveToExit(19, true)) {
+      throw new Error("Failed to move to Mausoleum");
+    }
 
-			j += 1;
-		}
-	}
+    Role.makeTeamJoinPortal();
+    delay(1750);
+  } else {
+    Town.goToTown(1);
+    Town.move("portalspot");
 
-	if (HordeSystem.teamSize > 1 || me.diff === 0) {
-		Pather.teleport = HordeSystem.isEndGame();
-	}
+    var j = 0;
+    
+    while (!Pather.usePortal(19, null)) {
+      delay(250);
 
-	Party.waitForMembers();
-	Attack.clearLevel(Config.ClearType);
+      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+        Party.wholeTeamInGame();
+      }
 
-	if (HordeSystem.teamSize > 1) {
-		Pather.teleport = true;
-	}
+      j += 1;
+    }
+  }
 
-	Role.backToTown();
+  if (HordeSystem.teamSize > 1 || me.diff === 0) {
+    Pather.teleport = HordeSystem.isEndGame();
+  }
 
-	return Sequencer.done;
+  Party.waitForMembers();
+  Attack.clearLevel(Config.ClearType);
+
+  if (HordeSystem.teamSize > 1) {
+    Pather.teleport = true;
+  }
+
+  Role.backToTown();
+
+  return Sequencer.done;
 }

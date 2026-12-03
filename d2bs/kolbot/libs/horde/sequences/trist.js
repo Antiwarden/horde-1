@@ -1,69 +1,71 @@
 /**
-*	@filename	trist.js
-*	@author		Adpist
-*	@desc		Clear tristram
-*	@credits	Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
-*/
+ * @filename  trist.js
+ * @author    Adpist
+ * @desc      Clear tristram
+ * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ */
 
+function trist_requirements (mfRun) {
+  /***** REQUIREMENTS ******/
+  if (!mfRun) {
+    HordeDebug.logUserError("trist", "trist is a mf run");
+    return Sequencer.skip; // Skip: questing run not supported
+  }
 
-function trist_requirements(mfRun) {
-	/***** REQUIREMENTS ******/
-	if (!mfRun) {
-		HordeDebug.logUserError("trist", "trist is a mf run");
-		return Sequencer.skip;//Skip: questing run not supported
-	}
-	
-	if (!me.getQuest(4,0)) {
-		return Sequencer.skip;//Skip: cain quest isn't done
-	}
-	/***** END OF REQUIREMENTS ******/
-	
-	return Sequencer.ok;//We can process sequence
+  if (!me.getQuest(4, 0)) {
+    return Sequencer.skip; // Skip: cain quest isn't done
+  }
+
+  /***** END OF REQUIREMENTS ******/
+
+  return Sequencer.ok; // We can process sequence
 }
 
-function trist(mfRun) {
-	var coord, i, wasTeleporting,
-		xx = [ 25175, 25147, 25149, 25127, 25128, 25150, 25081, 25115],
-		yy = [ 5187,  5201,  5172,  5188,  5144,  5123,  5137, 5070];
-	
-	wasTeleporting = Pather.teleport;
-	Pather.teleport = false;
-	
-	Pather.useWaypoint(4);
+function trist (mfRun) {
+  var coord, i, wasTeleporting,
+    xx = [ 25175, 25147, 25149, 25127, 25128, 25150, 25081, 25115],
+    yy = [ 5187, 5201, 5172, 5188, 5144, 5123, 5137, 5070];
 
-	Party.waitForMembers();
+  wasTeleporting = Pather.teleport;
+  Pather.teleport = false;
 
-	Precast.doPrecast(true);
-	Buff.Bo();
-	Pather.moveToPreset(me.area, 1, 737, 0, 0, true, true);
+  Pather.useWaypoint(4);
+  Party.waitForMembers();
+  Precast.doPrecast(true);
 
-	try{
-		Attack.clear(20, 0, getLocaleString(2872)); // Rakanishu
-	} catch (e) {
-		Attack.clear(25);
-	}
+  Buff.Bo();
 
-	Pather.moveToPreset(me.area, 1, 737, 0, 0, true, false); // Move back to stones after clearing.
+  Pather.moveToPreset(me.area, 1, 737, 0, 0, true, true);
 
-	for (i = 0; i < 5; i += 1) {
-		if (Pather.usePortal(38)) {
-			break;
-		}
+  try {
+    Attack.clear(20, 0, getLocaleString(2872)); // Rakanishu
+  } catch (e) {
+    Attack.clear(25);
+  }
 
-		delay(1000);
-	}
+  Pather.moveToPreset(me.area, 1, 737, 0, 0, true, false); // Move back to stones after clearing.
 
-	Party.waitForMembers();
-	Precast.doPrecast(true);
-	Buff.Bo();
-	for (coord = 0; coord < xx.length; coord += 1) {
-		Pather.moveTo(xx[coord], yy[coord], 3, true);
-		Party.secureWaitSynchro("clear_trist_"+coord);
-	}
-	
-	Pather.teleport = wasTeleporting;
-	
-	Role.backToTown();
+  for (i = 0; i < 5; i += 1) {
+    if (Pather.usePortal(38)) {
+      break;
+    }
 
-	return Sequencer.done;
+    delay(1000);
+  }
+
+  Party.waitForMembers();
+  Precast.doPrecast(true);
+  
+  Buff.Bo();
+  
+  for (coord = 0; coord < xx.length; coord += 1) {
+    Pather.moveTo(xx[coord], yy[coord], 3, true);
+    Party.secureWaitSynchro("clear_trist_" + coord);
+  }
+
+  Pather.teleport = wasTeleporting;
+
+  Role.backToTown();
+  
+  return Sequencer.done;
 }

@@ -1,555 +1,561 @@
 /**
-*	@filename	baal.js
-*	@author		Adpist
-*	@desc		baalrun
-*	@credits	Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
-*/
+ * @filename  baal.js
+ * @author    Adpist
+ * @desc      baalrun
+ * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ */
 
-function baal_requirements(mfRun) {
-	/***** REQUIREMENTS ******/
-	if (me.gametype !== 1) {
-		HordeDebug.logUserError("baal",  "not supported as classic run");
+function baal_requirements (mfRun) {
+  /***** REQUIREMENTS ******/
+  if (me.gametype !== 1) {
+    HordeDebug.logUserError("baal", "not supported as classic run");
 
-		return Sequencer.stop; // Stop: Classic
-	}
+    return Sequencer.stop; // Stop: Classic
+  }
 
-	if (!me.getQuest(28, 0)) {
-		if (!mfRun) {
-			HordeDebug.logUserError("baal",  "diablo is not dead");
-		}
+  if (!me.getQuest(28, 0)) {
+    if (!mfRun) {
+      HordeDebug.logUserError("baal", "diablo is not dead");
+    }
 
-		return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Diablo isn't done
-	}
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Diablo isn't done
+  }
 
-	if (mfRun && !me.getQuest(40, 0)) {
-		return Sequencer.skip; // Skip: Mf and quest isn't completed
-	}
+  if (mfRun && !me.getQuest(40, 0)) {
+    return Sequencer.skip; // Skip: Mf and quest isn't completed
+  }
 
-	if (!mfRun && me.getQuest(40,0)) {
-		return Sequencer.skip; // Skip: Quest is done
-	}
-	/***** END OF REQUIREMENTS ******/
+  if (!mfRun && me.getQuest(40, 0)) {
+    return Sequencer.skip; // Skip: Quest is done
+  }
 
-	return Sequencer.ok; // We can process sequence
+  /***** END OF REQUIREMENTS ******/
+
+  return Sequencer.ok; // We can process sequence
 }
 
-function baal(mfRun) {
-	if (Role.teleportingChar && !getWaypoint(38)) {
-		Pather.getWP(129, false);
-	}
+function baal (mfRun) {
+  if (Role.teleportingChar && !getWaypoint(38)) {
+    Pather.getWP(129, false);
+  }
 
-	Party.wholeTeamInGame();
+  Party.wholeTeamInGame();
 
-	let tick;
-	let quest = false;
+  let tick;
+  let quest = false;
 
-	Town.goToTown(5);
-	
-	this.monsterChickenCheck = function(){
-		let quitOnDolls = me.diff === 2 && me.playertype;
-		let quitOnSouls = me.diff === 2 && me.playerType;
-			
-		if (quitOnDolls && getUnit(1, 691)) {
-			HordeDebug.logScriptInfo("Baal", "Dolls found, leaving");
+  Town.goToTown(5);
 
-			quit();
-			return true;
-		}
+  this.monsterChickenCheck = function () {
+    let quitOnDolls = me.diff === 2 && me.playertype;
+    let quitOnSouls = me.diff === 2 && me.playerType;
 
-		if (quitOnSouls && getUnit(1, 641)) {
-			HordeDebug.logScriptInfo("Baal", "Souls found, leaving");
+    if (quitOnDolls && getUnit(1, 691)) {
+      HordeDebug.logScriptInfo("Baal", "Dolls found, leaving");
 
-			quit();
-			return true;
-		}
-		
-		return false;
-	};
-	
-	this.preattack = function () {
-		switch (me.classid) {
-		case 1: // Sorceress
-			switch (Config.AttackSkill[1]) {
-			case 49: // Lightening
-			case 53: // Chain Lightening
-			case 56: // Meteor
-			case 59: // Blizzard
-			case 64: // Frozen Orb
-				if (me.getState(121)) {
-					while (me.getState(121)) {
-						delay(100);
-					}
-				} else {
-					return Skill.cast(Config.AttackSkill[1], 0, 15090 + rand(-5, 5), 5026);
-				}
+      quit();
+      return true;
+    }
 
-				break;
-			}
+    if (quitOnSouls && getUnit(1, 641)) {
+      HordeDebug.logScriptInfo("Baal", "Souls found, leaving");
 
-			break;
-		case 3: // Paladin
-			if (Config.AttackSkill[3] === 112) { // 112	Blessed Hammer
-				if (Config.AttackSkill[4] > 0) {
-					Skill.setSkill(Config.AttackSkill[4], 0);
-				}
+      quit();
+      return true;
+    }
 
-				return Skill.cast(Config.AttackSkill[3], 1);
-			}
+    return false;
+  };
 
-			break;
-		case 5: // Druid
-			if (Config.AttackSkill[3] === 245) {
-				return Skill.cast(Config.AttackSkill[3], 0, 15094 + rand(-1, 1), 5028);
-			}
+  this.preattack = function () {
+    switch (me.classid) {
+    case 1: // Sorceress
+      switch (Config.AttackSkill[1]) {
+      case 49: // Lightening
+      case 53: // Chain Lightening
+      case 56: // Meteor
+      case 59: // Blizzard
+      case 64: // Frozen Orb
+        if (me.getState(121)) {
+          while (me.getState(121)) {
+            delay(100);
+          }
+        } else {
+          return Skill.cast(Config.AttackSkill[1], 0, 15090 + rand(-5, 5), 5026);
+        }
 
-			break;
-		case 6: // Assassin
-			if (Config.UseTraps) {
-				let check = ClassAttack.checkTraps({ x: 15094, y: 5028 });
+        break;
+      }
 
-				if (check) {
-					return ClassAttack.placeTraps({ x: 15094, y: 5028 }, 5);
-				}
-			}
+      break;
+    case 3: // Paladin
+      if (Config.AttackSkill[3] === 112) { // 112 Blessed Hammer
+        if (Config.AttackSkill[4] > 0) {
+          Skill.setSkill(Config.AttackSkill[4], 0);
+        }
 
-			if (Config.AttackSkill[3] === 256) { // Shock Web
-				return Skill.cast(Config.AttackSkill[3], 0, 15094, 5028);
-			}
+        return Skill.cast(Config.AttackSkill[3], 1);
+      }
 
-			break;
-		}
+      break;
+    case 5: // Druid
+      if (Config.AttackSkill[3] === 245) {
+        return Skill.cast(Config.AttackSkill[3], 0, 15094 + rand(-1, 1), 5028);
+      }
 
-		return false;
-	};
+      break;
+    case 6: // Assassin
+      if (Config.UseTraps) {
+        let check = ClassAttack.checkTraps({ x: 15094, y: 5028 });
 
-	this.checkThrone = function () {
-		let monster = getUnit(1);
+        if (check) {
+          return ClassAttack.placeTraps({ x: 15094, y: 5028 }, 5);
+        }
+      }
 
-		if (monster) {
-			do {
-				if (Attack.checkMonster(monster) && monster.x >= 15072 && monster.x <= 15118 && monster.y < 5080) {
-					switch (monster.classid) {
-					case 23:
-					case 62:
-						return 1;
-					case 105:
-					case 381:
-						return 2;
-					case 557:
-						return 3;
-					case 558:
-						return 4;
-					case 571:
-						return 5;
-					default:
-						Attack.getIntoPosition(monster, 10, 0x4);
-						Attack.clear(15);
+      if (Config.AttackSkill[3] === 256) { // Shock Web
+        return Skill.cast(Config.AttackSkill[3], 0, 15094, 5028);
+      }
 
-						return false;
-					}
-				}
-			} while (monster.getNext());
-		}
+      break;
+    }
 
-		return false;
-	};
+    return false;
+  };
 
-	this.clearThrone = function () {
-		let monList = [];
-		let pos = [15094, 5022, 15094, 5041, 15094, 5060, 15094, 5041, 15094, 5022];
+  this.checkThrone = function () {
+    let monster = getUnit(1);
 
-		// Avoid dolls
-		let monster = getUnit(1, 691);
+    if (monster) {
+      do {
+        if (Attack.checkMonster(monster) && monster.x >= 15072 && monster.x <= 15118 && monster.y < 5080) {
+          switch (monster.classid) {
+          case 23:
+          case 62:
+            return 1;
+          case 105:
+          case 381:
+            return 2;
+          case 557:
+            return 3;
+          case 558:
+            return 4;
+          case 571:
+            return 5;
+          default:
+            Attack.getIntoPosition(monster, 10, 0x4);
+            Attack.clear(15);
 
-		if (monster) {
-			do {
-				if (monster.x >= 15072 && monster.x <= 15118 && monster.y >= 5002 && monster.y <= 5079 && Attack.checkMonster(monster) && Attack.skipCheck(monster)) {
-					monList.push(copyUnit(monster));
-				}
-			} while (monster.getNext());
-		}
+            return false;
+          }
+        }
+      } while (monster.getNext());
+    }
 
-		if (monList.length) {
-			Attack.clearList(monList);
-		}
+    return false;
+  };
 
-		for (let i = 0; i < pos.length; i += 2) {
-			Pather.moveTo(pos[i], pos[i + 1]);
-			Attack.clear(25);
-		}
-	};
+  this.clearThrone = function () {
+    let monList = [];
+    let pos = [15094, 5022, 15094, 5041, 15094, 5060, 15094, 5041, 15094, 5022];
 
-	this.checkHydra = function () {
-		let monster = getUnit(1, "hydra");
+    // Avoid dolls
+    let monster = getUnit(1, 691);
 
-		if (monster) {
-			do {
-				if (monster.mode !== 12 && monster.getStat(172) !== 2) {
-					if (me.classid === 1) { // I'm a sorceress, dodge Hydras if
-						Pather.moveTo(15072, 5002);
-					} else {
-						Pather.moveTo(15118, 5002);
-					}
+    if (monster) {
+      do {
+        if (monster.x >= 15072
+          && monster.x <= 15118
+          && monster.y >= 5002
+          && monster.y <= 5079
+          && Attack.checkMonster(monster)
+          && Attack.skipCheck(monster)
+        ) {
+          monList.push(copyUnit(monster));
+        }
+      } while (monster.getNext());
+    }
 
-					while (monster.mode !== 12) {
-						delay(500);
+    if (monList.length) {
+      Attack.clearList(monList);
+    }
 
-						if (!copyUnit(monster).x) {
-							break;
-						}
-					}
+    for (let i = 0; i < pos.length; i += 2) {
+      Pather.moveTo(pos[i], pos[i + 1]);
+      Attack.clear(25);
+    }
+  };
 
-					break;
-				}
-			} while (monster.getNext());
-		}
+  this.checkHydra = function () {
+    let monster = getUnit(1, "hydra");
 
-		return true;
-	};
+    if (monster) {
+      do {
+        if (monster.mode !== 12 && monster.getStat(172) !== 2) {
+          if (me.classid === 1) { // I'm a sorceress, dodge Hydras if
+            Pather.moveTo(15072, 5002);
+          } else {
+            Pather.moveTo(15118, 5002);
+          }
 
-	for (let questTry = 0; questTry < 10; questTry += 1) {
-		if (me.getQuest(40, 0)) {
-			quest = true;
+          while (monster.mode !== 12) {
+            delay(500);
 
-			break;
-		}
+            if (!copyUnit(monster).x) {
+              break;
+            }
+          }
 
-		delay(100);
-	}
+          break;
+        }
+      } while (monster.getNext());
+    }
 
-	Pather.teleport = true;
+    return true;
+  };
 
-	if (Role.teleportingChar) {
-		try {
-			Pather.useWaypoint(129);
-		} catch(e) {
-			print(e);
+  for (let questTry = 0; questTry < 10; questTry += 1) {
+    if (me.getQuest(40, 0)) {
+      quest = true;
 
-			Town.goToTown();
+      break;
+    }
 
-			for (let baalfail = 0; baalfail < 10; baalfail =+1) {
-				if (!Pather.usePortal(131, null)) {
-					delay(1000);
-				}
+    delay(100);
+  }
 
-				if (!Pather.usePortal(129, null)) {
-					delay(1000);
-				}
+  Pather.teleport = true;
 
-				if (me.area === 131) {
-					Pather.moveToExit([130, 129], true, false); // Needs work!
-					Waypoint.clickWP();
+  if (Role.teleportingChar) {
+    try {
+      Pather.useWaypoint(129);
+    } catch (e) {
+      print(e);
 
-					break;
-				}
+      Town.goToTown();
 
-				if (me.area === 129) {
-					Waypoint.clickWP();
+      for (let baalfail = 0; baalfail < 10; baalfail = +1) {
+        if (!Pather.usePortal(131, null)) {
+          delay(1000);
+        }
 
-					break;
-				}
+        if (!Pather.usePortal(129, null)) {
+          delay(1000);
+        }
 
-				delay(10000);
-				
-				if (baalfail === 8) {
-					HordeDebug.logScriptError("baal", "I'm broken :/");
-				}
-			}
+        if (me.area === 131) {
+          Pather.moveToExit([130, 129], true, false); // Needs work!
+          Waypoint.clickWP();
 
-		}
+          break;
+        }
 
-		if (!Party.hasReachedLevel(28)) {
-			Role.makeTeamJoinPortal();
-		}
+        if (me.area === 129) {
+          Waypoint.clickWP();
 
-	} else {
-		Town.goToTown(5);
-		Town.move("portalspot");
+          break;
+        }
 
-		if (Party.hasReachedLevel(28)) {
-			while(!Pather.usePortal(131, null)) {
-				delay(500);
-			}
-		} else {
-			while(!Pather.usePortal(129, null)) {
-				delay(500);
-			}
-		}
-	}
+        delay(10000);
 
-	// Teleporting
-	if (Role.teleportingChar && Party.hasReachedLevel(28)) {
-		Pather.moveToExit(130, true, false);
-		//Pather.moveTo(15121, 5237);
+        if (baalfail === 8) {
+          HordeDebug.logScriptError("baal", "I'm broken :/");
+        }
+      }
+    }
+
+    if (!Party.hasReachedLevel(28)) {
+      Role.makeTeamJoinPortal();
+    }
+
+  } else {
+    Town.goToTown(5);
+    Town.move("portalspot");
+
+    if (Party.hasReachedLevel(28)) {
+      while (!Pather.usePortal(131, null)) {
+        delay(500);
+      }
+    } else {
+      while (!Pather.usePortal(129, null)) {
+        delay(500);
+      }
+    }
+  }
+
+  // Teleporting
+  if (Role.teleportingChar && Party.hasReachedLevel(28)) {
+    Pather.moveToExit(130, true, false);
+    //Pather.moveTo(15121, 5237);
 
     Pather.moveToExit(131, true, false);
-		if (this.monsterChickenCheck()) {
-			return Sequencer.skip;
-		}
+    if (this.monsterChickenCheck()) {
+      return Sequencer.skip;
+    }
 
-		Pather.moveTo(15095, 5029);
+    Pather.moveTo(15095, 5029);
 
-		if (this.monsterChickenCheck()) {
-			return Sequencer.skip;
-		}
+    if (this.monsterChickenCheck()) {
+      return Sequencer.skip;
+    }
 
-		Pather.moveTo(15118, 5002);
+    Pather.moveTo(15118, 5002);
 
-		if (this.monsterChickenCheck()) {
-			return Sequencer.skip;
-		}
+    if (this.monsterChickenCheck()) {
+      return Sequencer.skip;
+    }
 
-		Pather.makePortal();
-	}
+    Pather.makePortal();
+  }
 
-	// Walking
-	if (!Party.hasReachedLevel(28)) {
-		Pather.teleport = false;
-		Precast.doPrecast(true);
+  // Walking
+  if (!Party.hasReachedLevel(28)) {
+    Pather.teleport = false;
+    Precast.doPrecast(true);
 
-		try {
-			Pather.moveToExit(130, true, Config.ClearType);
+    try {
+      Pather.moveToExit(130, true, Config.ClearType);
 
-			if (me.area !== 130) {
-				Pather.teleport = true;
-				Pather.moveToExit(130, true);
-				Pather.teleport = false;
-			}
+      if (me.area !== 130) {
+        Pather.teleport = true;
+        Pather.moveToExit(130, true);
+        Pather.teleport = false;
+      }
 
-			Pather.moveToExit(131, true, Config.ClearType);
+      Pather.moveToExit(131, true, Config.ClearType);
 
-			if (me.area !== 131) {
-				Pather.teleport = true;
-				Pather.moveToExit(131, true);
-				Pather.teleport = false;
-			}
+      if (me.area !== 131) {
+        Pather.teleport = true;
+        Pather.moveToExit(131, true);
+        Pather.teleport = false;
+      }
 
-		} catch(e) {			
-				if (Role.teleportingChar) {
-					Pather.teleport = true;
+    } catch (e) {
+      if (Role.teleportingChar) {
+        Pather.teleport = true;
 
-					Town.goToTown();
+        Town.goToTown();
+        Pather.useWaypoint(129);
 
-					Pather.useWaypoint(129);
-					Precast.doPrecast(true);
-					Travel.moveToExit(130, 131, true, false);
+        Precast.doPrecast(true);
+        Travel.moveToExit(130, 131, true, false);
 
-					Pather.teleport = false;
-				} else {
-					Town.goToTown();
-					Town.move("portalspot");
+        Pather.teleport = false;
+      } else {
+        Town.goToTown();
+        Town.move("portalspot");
 
-					while(!Pather.usePortal(131, null)) {
-						delay(1000);
-					}
-				}
-		}
+        while (!Pather.usePortal(131, null)) {
+          delay(1000);
+        }
+      }
+    }
 
-		Pather.moveTo(15095, 5029, 5, Config.ClearType);
-	}
+    Pather.moveTo(15095, 5029, 5, Config.ClearType);
+  }
 
-	let ogFindItem = Config.FindItem;
+  let ogFindItem = Config.FindItem;
 
-	if (me.classid === 4) {
-		Config.FindItem = true;
-	}
+  if (me.classid === 4) {
+    Config.FindItem = true;
+  }
 
-	Pather.teleport = true;
+  Pather.teleport = true;
 
-	Attack.clear(15);
-	this.clearThrone();
+  Attack.clear(15);
+  this.clearThrone();
 
-	tick = getTickCount();
+  tick = getTickCount();
 
-	if (HordeSystem.team.walkThroneRoomNorm && me.diff === 0) {
-		Pather.teleport = false;
-	}
-	
-	Precast.doPrecast(true);
-	
-	BaalLoop:
-	while (true) {
-	  //if (getDistance(me, 15094, me.classid === 3 ? 5029 : 5038) > 3) {
-	  //    Pather.moveTo(15094, me.classid === 3 ? 5029 : 5038);
-	  //}
+  if (HordeSystem.team.walkThroneRoomNorm && me.diff === 0) {
+    Pather.teleport = false;
+  }
 
-		if (me.classid === 3 || me.classid === 4) {
-			Pather.moveTo(15094, 5029);
-			Buff.Bo();
-		} else {
-			Pather.moveTo(15094, 5038);
-		}
-		
+  Precast.doPrecast(true);
 
-		if (!getUnit(1, 543)) {
-			break BaalLoop;
-		}
+  BaalLoop:
+  while (true) {
+    /*
+    if (getDistance(me, 15094, me.classid === 3 ? 5029 : 5038) > 3) {
+      Pather.moveTo(15094, me.classid === 3 ? 5029 : 5038);
+    } */
 
-		switch (this.checkThrone()) {
-		case 1:
-			Attack.clear(40);
-			tick = getTickCount();
-			Precast.doPrecast(true);
+    if (me.classid === 3 || me.classid === 4) {
+      Pather.moveTo(15094, 5029);
+      Buff.Bo();
+    } else {
+      Pather.moveTo(15094, 5038);
+    }
 
-			break;
-		case 2:
-			Attack.clear(40);
-			tick = getTickCount();
+    if (!getUnit(1, 543)) {
+      break BaalLoop;
+    }
 
-			break;
-		case 3:
-			Attack.clear(40);
-			this.checkHydra();
-			tick = getTickCount();
+    switch (this.checkThrone()) {
+    case 1:
+      Attack.clear(40);
+      tick = getTickCount();
+      Precast.doPrecast(true);
 
-			break;
-		case 4:
-			Attack.clear(40);
-			tick = getTickCount();
+      break;
+    case 2:
+      Attack.clear(40);
+      tick = getTickCount();
 
-			break;
-		case 5:
-			Attack.clear(40);
+      break;
+    case 3:
+      Attack.clear(40);
+      this.checkHydra();
+      tick = getTickCount();
 
-			break BaalLoop;
-		default:
-			if (getTickCount() - tick < 7e3) {
-				if (me.getState(2)) {
-					Skill.setSkill(109, 0);
-				}
+      break;
+    case 4:
+      Attack.clear(40);
+      tick = getTickCount();
 
-				break;
-			}
+      break;
+    case 5:
+      Attack.clear(40);
 
-			if (!this.preattack()) {
-				delay(100);
-			}
+      break BaalLoop;
+    default:
+      if (getTickCount() - tick < 7e3) {
+        if (me.getState(2)) {
+          Skill.setSkill(109, 0);
+        }
 
-			break;
-		}
+        break;
+      }
 
-		delay(10);
-	}
+      if (!this.preattack()) {
+        delay(100);
+      }
 
-	if (me.classid === 1) {
-		Pather.teleport = true;
-	}
+      break;
+    }
 
-	if (me.classid === 4) {
-		Config.FindItem = ogFindItem;
-	}
+    delay(10);
+  }
 
-	sendPacket(1, 0x40);
-	delay(me.ping * 2 + 250);
+  if (me.classid === 1) {
+    Pather.teleport = true;
+  }
 
-	if (!HordeSystem.shouldKillBaal()) {
-		print("Don't kill baal");
-		return Sequencer.done;
-	}
+  if (me.classid === 4) {
+    Config.FindItem = ogFindItem;
+  }
 
-	Party.wholeTeamInGame();
-	
-	let hasQuestDropProfile = me.diff === 2 && HordeSystem.questDropProfile !== "";
+  sendPacket(1, 0x40);
+  delay(me.ping * 2 + 250);
 
-	if (!Role.questDropChar || !hasQuestDropProfile) {
-		for (let questTry = 0; questTry < 10; questTry += 1) {
-			if (me.getQuest(40,0)) {
-				quest = true;
+  if (!HordeSystem.shouldKillBaal()) {
+    print("Don't kill baal");
+    return Sequencer.done;
+  }
 
-				break;
-			}
+  Party.wholeTeamInGame();
 
-			delay(100);
-		}
+  let hasQuestDropProfile = me.diff === 2 && HordeSystem.questDropProfile !== "";
 
-		if (!quest) {
-			Config.QuitList = [];
-		}
+  if (!Role.questDropChar || !hasQuestDropProfile) {
+    for (let questTry = 0; questTry < 10; questTry += 1) {
+      if (me.getQuest(40, 0)) {
+        quest = true;
 
-		Pather.moveTo(15090, 5008); //, 5, Config.ClearType);
-		delay(5000);
+        break;
+      }
 
-		Precast.doPrecast(true);
-		Buff.Bo();
+      delay(100);
+    }
 
-		while (getUnit(1, 543)) {
-			delay(500);
-		}
+    if (!quest) {
+      Config.QuitList = [];
+    }
 
-		let portal = getUnit(2, 563);
+    Pather.moveTo(15090, 5008); //, 5, Config.ClearType);
+    delay(5000);
 
-		if (portal) {
-			Pather.usePortal(null, null, portal);
-		} else {
-			throw new Error("Baal: Couldn't find portal.");
-		}
-		
-		for (let time = 0; time < 200; time += 1) {
-			if (time > 30) {
-				quit();
-			}
+    Precast.doPrecast(true);
+    Buff.Bo();
 
-			if (Party.allPlayersInArea(me.area, hasQuestDropProfile ? HordeSystem.teamSize - 1 : HordeSystem.teamSize)) {
-				break;
-			}
+    while (getUnit(1, 543)) {
+      delay(500);
+    }
 
-			delay(1000);
-		}
+    let portal = getUnit(2, 563);
 
-		Pather.moveTo(15134, 5923);
+    if (portal) {
+      Pather.usePortal(null, null, portal);
+    } else {
+      throw new Error("Baal: Couldn't find portal.");
+    }
 
-		let baalded = false;
-		let baalloop = getTickCount() + 3 * 6e4;
+    for (let time = 0; time < 200; time += 1) {
+      if (time > 30) {
+        quit();
+      }
 
-		while (!baalded && getTickCount() < baalloop) {
-			try {
-				if (Attack.kill(544)) {
-					baalded = true;
-				}
-			} catch(e) {
-				delay(1e4);
-				print(e);
-			}
-		}
+      if (Party.allPlayersInArea(me.area, hasQuestDropProfile ? HordeSystem.teamSize - 1 : HordeSystem.teamSize)) {
+        break;
+      }
 
-		delay(me.ping*2);
+      delay(1000);
+    }
 
-		Pickit.pickItems();
-		delay(2e3);
+    Pather.moveTo(15134, 5923);
 
-		if (!quest) {
-			Communication.sendToList(HordeSystem.allTeamProfiles, "avoiding congrats screen");
+    let baalded = false;
+    let baalloop = getTickCount() + 3 * 6e4;
 
-			delay(20 * me.ping); // Wait 2-4 seconds for others to pause ToolsThread.js before leaving.
-			delay(rand(2e3, 1e4));
+    while (!baalded && getTickCount() < baalloop) {
+      try {
+        if (Attack.kill(544)) {
+          baalded = true;
+        }
+      } catch (e) {
+        delay(1000);
+        print(e);
+      }
+    }
 
-			D2Bot.restart(); // Avoid congrats screen.
-		}
+    delay(me.ping * 2);
 
-		Pather.teleport = true;
-		
-		Role.backToTown();
-		
-		if (HordeSystem.questDropProfile !== "") {
-			Party.inviteTeammate(HordeSystem.questDropProfile);
-			Party.waitSynchro("baal_quest_drop");
-		}
-		
-	} else { // Quest drop char
-		Party.leaveParty();
-		Town.goToTown();
-		Party.waitSynchro("baal_quest_drop");
+    Pickit.pickItems();
+    delay(200);
 
-		for (let i = 0; i < 3; i += 1) {
-			if (Party.joinHordeParty()) {
-				break;
-			}
+    if (!quest) {
+      Communication.sendToList(HordeSystem.allTeamProfiles, "avoiding congrats screen");
 
-			if (i === 2) {
-				throw new Error("Failed to rejoin party after hellforge");
-			}
-		}
-	}
+      delay(20 * me.ping); // Wait 2-4 seconds for others to pause ToolsThread.js before leaving.
+      delay(rand(2e3, 1e4));
 
-	return Sequencer.done;
+      D2Bot.restart(); // Avoid congrats screen.
+    }
+
+    Pather.teleport = true;
+
+    Role.backToTown();
+
+    if (HordeSystem.questDropProfile !== "") {
+      Party.inviteTeammate(HordeSystem.questDropProfile);
+      Party.waitSynchro("baal_quest_drop");
+    }
+    
+  } else { // Quest drop char
+    Party.leaveParty();
+    Town.goToTown();
+    Party.waitSynchro("baal_quest_drop");
+
+    for (let i = 0; i < 3; i += 1) {
+      if (Party.joinHordeParty()) {
+        break;
+      }
+
+      if (i === 2) {
+        throw new Error("Failed to rejoin party after hellforge");
+      }
+    }
+  }
+
+  return Sequencer.done;
 }

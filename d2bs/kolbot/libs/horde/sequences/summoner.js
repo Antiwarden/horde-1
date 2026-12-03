@@ -1,209 +1,205 @@
 /**
-*	@filename	summoner.js
-*	@author		Adpist
-*	@desc		Move to & Kill summoner
-*	@credits	Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
-*	@todo		Followers syncro
-*/
+ * @filename  summoner.js
+ * @author    Adpist
+ * @desc      Move to & Kill summoner
+ * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @todo      Followers syncro
+ */
 
-function summoner_requirements(mfRun) {
-	/***** REQUIREMENTS ******/
-	if(!me.getQuest(7, 0)) {
-		if (!mfRun)
-			HordeDebug.logUserError("summoner", "andy isn't dead");
-		return mfRun ? Sequencer.skip : Sequencer.stop;//Stop : still Act 1
-	}
-	
-	if (mfRun && !me.getQuest(13,0)) {
-		return Sequencer.skip;//Skip: mf run and summoner is not done
-	}
-	
-	if (!mfRun && me.getQuest(13,0) && getWaypoint(Pather.wpAreas.indexOf(46))) {
-		return Sequencer.skip;//Skip: questing run and summoner is done
-	}
-	/***** END OF REQUIREMENTS ******/
-	
-	return Sequencer.ok;//We can process sequence
+function summoner_requirements (mfRun) {
+  /***** REQUIREMENTS ******/
+  if (!me.getQuest(7, 0)) {
+    if (!mfRun) {
+      HordeDebug.logUserError("summoner", "andy isn't dead");
+    }
+
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 1
+  }
+
+  if (mfRun && !me.getQuest(13, 0)) {
+    return Sequencer.skip; // Skip: mf run and summoner is not done
+  }
+
+  if (!mfRun && me.getQuest(13, 0) && getWaypoint(Pather.wpAreas.indexOf(46))) {
+    return Sequencer.skip; // Skip: questing run and summoner is done
+  }
+
+  /***** END OF REQUIREMENTS ******/
+
+  return Sequencer.ok; // We can process sequence
 }
 
 // Teleporting Sorc will be at least level 18 as required by MAIN to reach this stage.
 // TODO : no guarantee anymore
-function summoner(mfRun) {
-	var i, journal;
-	
-	Town.goToTown(2);
-	
-	if (!mfRun) {
-		var drognan, cain;
-		while (!drognan || !drognan.openMenu()) { // Try more than once to interact with Drognan.
-			Packet.flash(me.gid);
+function summoner (mfRun) {
+  var i, journal;
 
-			Town.move(NPC.Drognan);
+  Town.goToTown(2);
 
-			drognan = getUnit(1, NPC.Drognan);
+  if (!mfRun) {
+    var drognan, cain;
 
-			delay(1000);
-		}
-	}
-	
-	if (!mfRun && Role.teleportingChar) {
-		Travel.travel(4);
-	}
-	
-	
-	if (!me.inTown) {
-		Town.goToTown();
-	}
-	
-	if (!mfRun) {
-		Town.repair();
-		Town.buyPotions();
-		Party.wholeTeamInGame();
-	}
+    while (!drognan || !drognan.openMenu()) { // Try more than once to interact with Drognan.
+      Packet.flash(me.gid);
 
-	if (Role.teleportingChar) {
-	
-		if (mfRun) {
-			Pather.useWaypoint(74, true);
-		}
-		else {
-			Pather.teleport = true;
-			
-			if (me.area !== 74) {
-				if (!me.inTown) {
-					Town.goToTown();
-				}
+      Town.move(NPC.Drognan);
+      drognan = getUnit(1, NPC.Drognan);
+      delay(1000);
+    }
+  }
 
-				Town.move("waypoint");
+  if (!mfRun && Role.teleportingChar) {
+    Travel.travel(4);
+  }
 
-				Pather.useWaypoint(74, true);
-			}
-		}
+  if (!me.inTown) {
+    Town.goToTown();
+  }
 
-		Precast.doPrecast(true);
+  if (!mfRun) {
+    Town.repair();
+    Town.buyPotions();
+    Party.wholeTeamInGame();
+  }
 
-		journal = getPresetUnit(74, 2, 357);
+  if (Role.teleportingChar) {
+    if (mfRun) {
+      Pather.useWaypoint(74, true);
+    } else {
+      Pather.teleport = true;
 
-		if (!journal) {
-			throw new Error("HordeSystem.summoner: No preset unit in Arcane Sanctuary.");
-		}
+      if (me.area !== 74) {
+        if (!me.inTown) {
+          Town.goToTown();
+        }
 
-		while (getDistance(me.x, me.y, journal.roomx * 5 + journal.x - 3, journal.roomy * 5 + journal.y - 3) > 10) {
-			try {
-				Pather.moveToPreset(74, 2, 357, -3, -3, false, false);
-			} catch (e) {
-				print("Caught Error.");
+        Town.move("waypoint");
+        Pather.useWaypoint(74, true);
+      }
+    }
 
-				print(e);
-			}
-		}
+    Precast.doPrecast(true);
 
-		Pather.makePortal();
-	} else {
-		Town.goToTown(2);
-		
-		Town.move("portalspot");
+    journal = getPresetUnit(74, 2, 357);
 
-		var j = 0;
+    if (!journal) {
+      throw new Error("HordeSystem.summoner: No preset unit in Arcane Sanctuary.");
+    }
 
-		while (!Pather.usePortal(74, null)) {
-			delay(250);
+    while (getDistance(me.x, me.y, journal.roomx * 5 + journal.x - 3, journal.roomy * 5 + journal.y - 3) > 10) {
+      try {
+        Pather.moveToPreset(74, 2, 357, -3, -3, false, false);
+      } catch (e) {
+        print(e);
+      }
+    }
 
-			if (j % 20 == 0) { // Check for Team Members every 5 seconds.
-				Party.wholeTeamInGame();
-			}
+    Pather.makePortal();
 
-			j += 1;
-		}
-	}
+  } else { // non-teleporting char
+    Town.goToTown(2);
+    Town.move("portalspot");
 
-	Party.wholeTeamInGame();
+    var j = 0;
 
-	try {
-		Attack.kill(250);
-	} catch (e) {
-	
-	}
-	
-	Pather.moveToPreset(74, 2, 357, -3, -3, true);
-	
-	Attack.clear(20);
+    while (!Pather.usePortal(74, null)) {
+      delay(250);
 
-	Pickit.pickItems();
+      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+        Party.wholeTeamInGame();
+      }
 
-	Pather.moveToPreset(74, 2, 357, -3, -3, true);
-	
-	Party.secureWaitSynchro("after_summoner");
+      j += 1;
+    }
+  }
 
-	journal = getUnit(2, 357);
+  Party.wholeTeamInGame();
 
-	for (i = 0; i < 5; i += 1) {
-		if (journal) {
-			sendPacket(1, 0x13, 4, journal.type, 4, journal.gid);
+  try {
+    Attack.kill(250);
+  } catch (e) {
+    //
+  }
 
-			delay(1000);
+  Pather.moveToPreset(74, 2, 357, -3, -3, true);
 
-			me.cancel();
-		}
-		if(i>1){
-			if(i===2){
-				sendPacket(1, 0x40); // Refresh quest status
-				delay(1000);
-			}
-			if(me.getQuest(13, 0)){
-				i=5;
-				break;
-			}
-		}
-		if (Pather.getPortal(46)) {
-			break;
-		}
-	}
+  Attack.clear(20);
+  Pickit.pickItems();
 
+  Pather.moveToPreset(74, 2, 357, -3, -3, true);
+  Party.secureWaitSynchro("after_summoner");
 
-	if (i === 5) {
-		if(me.getQuest(13, 0)){
-			for (i = 0; i < 5; i += 1) {
-				Town.goToTown();				
-				delay(1500);
-				Town.move("portalspot");				
-				delay(1500);
-				if(Pather.getPortal(46)){
-					break;
-				}
-				delay(1500);
-			}
-		}
-		if (i === 5) {
-			throw new Error("summoner failed");
-		}
-	}
+  journal = getUnit(2, 357);
 
-	while(me.area !== 46) {
-		try{
-			Pather.usePortal(46);
-		} catch (e) {
-			Attack.clear(20);
-		}
-		
-	}
+  for (i = 0; i < 5; i += 1) {
+    if (journal) {
+      sendPacket(1, 0x13, 4, journal.type, 4, journal.gid);
+      delay(1000);
 
-	if (mfRun) {
-		Pather.useWaypoint(1);
-	}
-	else {
-		Waypoint.clickWP();
-	}
-	
-	Role.backToTown();
-	
-	Town.move(NPC.Cain);
-	
-	var cain = getUnit(1, NPC.Cain);
+      me.cancel();
+    }
 
-	if (cain && cain.openMenu()) {
-		me.cancel();
-	}
+    if (i > 1) {
+      if (i === 2) {
+        sendPacket(1, 0x40); // Refresh quest status
+        delay(1000);
+      }
 
-	return Sequencer.done;
+      if (me.getQuest(13, 0)) {
+        i = 5;
+        break;
+      }
+    }
+
+    if (Pather.getPortal(46)) {
+      break;
+    }
+  }
+
+  if (i === 5) {
+    if (me.getQuest(13, 0)) {
+      for (i = 0; i < 5; i += 1) {
+        Town.goToTown();
+        delay(1500);
+
+        Town.move("portalspot");
+        delay(1500);
+
+        if (Pather.getPortal(46)) {
+          break;
+        }
+
+        delay(1500);
+      }
+    }
+
+    if (i === 5) {
+      throw new Error("summoner failed");
+    }
+  }
+
+  while (me.area !== 46) {
+    try {
+      Pather.usePortal(46);
+    } catch (e) {
+      Attack.clear(20);
+    }
+  }
+
+  if (mfRun) {
+    Pather.useWaypoint(1);
+  } else {
+    Waypoint.clickWP();
+  }
+
+  Role.backToTown();
+  Town.move(NPC.Cain);
+  
+  var cain = getUnit(1, NPC.Cain);
+
+  if (cain && cain.openMenu()) {
+    me.cancel();
+  }
+
+  return Sequencer.done;
 }
