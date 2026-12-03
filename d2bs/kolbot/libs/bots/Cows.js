@@ -1,234 +1,236 @@
 /**
-*	@filename	Cows.js
-*	@author		kolton
-*	@desc		clear the Moo Moo Farm without killing the Cow King
-*/
+ * @filename  Cows.js
+ * @author    kolton
+ * @desc      Clear the Moo Moo Farm without killing the Cow King
+ */
 
-function Cows() {
-	this.buildCowRooms = function () {
-		var i, j, room, kingPreset, badRooms, badRooms2,
-			finalRooms = [],
-			indexes = [];
+function Cows () {
+  this.buildCowRooms = function () {
+    var i, j, room, kingPreset, badRooms, badRooms2,
+      finalRooms = [],
+      indexes = [];
 
-		kingPreset = getPresetUnit(me.area, 1, 773);
-		badRooms = getRoom(kingPreset.roomx * 5 + kingPreset.x, kingPreset.roomy * 5 + kingPreset.y).getNearby();
+    kingPreset = getPresetUnit(me.area, 1, 773);
+    badRooms = getRoom(kingPreset.roomx * 5 + kingPreset.x, kingPreset.roomy * 5 + kingPreset.y).getNearby();
 
-		for (i = 0; i < badRooms.length; i += 1) {
-			badRooms2 = badRooms[i].getNearby();
+    for (i = 0; i < badRooms.length; i += 1) {
+      badRooms2 = badRooms[i].getNearby();
 
-			for (j = 0; j < badRooms2.length; j += 1) {
-				if (indexes.indexOf(badRooms2[j].x + "" + badRooms2[j].y) === -1) {
-					indexes.push(badRooms2[j].x + "" + badRooms2[j].y);
-				}
-			}
-		}
+      for (j = 0; j < badRooms2.length; j += 1) {
+        if (indexes.indexOf(badRooms2[j].x + "" + badRooms2[j].y) === -1) {
+          indexes.push(badRooms2[j].x + "" + badRooms2[j].y);
+        }
+      }
+    }
 
-		room = getRoom();
+    room = getRoom();
 
-		do {
-			if (indexes.indexOf(room.x + "" + room.y) === -1) {
-				finalRooms.push([room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2]);
-			}
-		} while (room.getNext());
+    do {
+      if (indexes.indexOf(room.x + "" + room.y) === -1) {
+        finalRooms.push([room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2]);
+      }
+    } while (room.getNext());
 
-		return finalRooms;
-	};
+    return finalRooms;
+  };
 
-	this.clearCowLevel = function () {
-		if (Config.MFLeader) {
-			Pather.makePortal();
-			say("cows");
-		}
+  this.clearCowLevel = function () {
+    if (Config.MFLeader) {
+      Pather.makePortal();
+      say("cows");
+    }
 
-		var room, result, myRoom,
-			rooms = this.buildCowRooms();
+    var room, result, myRoom,
+      rooms = this.buildCowRooms();
 
-		function RoomSort(a, b) {
-			return getDistance(myRoom[0], myRoom[1], a[0], a[1]) - getDistance(myRoom[0], myRoom[1], b[0], b[1]);
-		}
+    function RoomSort (a, b) {
+      return getDistance(myRoom[0], myRoom[1], a[0], a[1]) - getDistance(myRoom[0], myRoom[1], b[0], b[1]);
+    }
 
-		while (rooms.length > 0) {
-			// get the first room + initialize myRoom var
-			if (!myRoom) {
-				room = getRoom(me.x, me.y);
-			}
+    while (rooms.length > 0) {
+      // get the first room + initialize myRoom var
+      if (!myRoom) {
+        room = getRoom(me.x, me.y);
+      }
 
-			if (room) {
-				if (room instanceof Array) { // use previous room to calculate distance
-					myRoom = [room[0], room[1]];
-				} else { // create a new room to calculate distance (first room, done only once)
-					myRoom = [room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2];
-				}
-			}
+      if (room) {
+        if (room instanceof Array) { // use previous room to calculate distance
+          myRoom = [room[0], room[1]];
+        } else { // create a new room to calculate distance (first room, done only once)
+          myRoom = [room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2];
+        }
+      }
 
-			rooms.sort(RoomSort);
-			room = rooms.shift();
+      rooms.sort(RoomSort);
+      room = rooms.shift();
 
-			result = Pather.getNearestWalkable(room[0], room[1], 10, 2);
+      result = Pather.getNearestWalkable(room[0], room[1], 10, 2);
 
-			if (result) {
-				Pather.moveTo(result[0], result[1], 3);
+      if (result) {
+        Pather.moveTo(result[0], result[1], 3);
 
-				if (!Attack.clear(30)) {
-					return false;
-				}
-			}
-		}
+        if (!Attack.clear(30)) {
+          return false;
+        }
+      }
+    }
 
-		return true;
-	};
+    return true;
+  };
 
-	this.getLeg = function () {
-		var i, portal, wirt, leg, gid;
+  this.getLeg = function () {
+    var i, portal, wirt, leg, gid;
 
-		if (me.getItem(88)) {
-			return me.getItem(88);
-		}
+    if (me.getItem(88)) {
+      return me.getItem(88);
+    }
 
-		Pather.useWaypoint(4);
-		Precast.doPrecast(true);
-		Pather.moveToPreset(me.area, 1, 737, 8, 8);
+    Pather.useWaypoint(4);
+    Precast.doPrecast(true);
 
-		for (i = 0; i < 6; i += 1) {
-			portal = Pather.getPortal(38);
+    Pather.moveToPreset(me.area, 1, 737, 8, 8);
 
-			if (portal) {
-				Pather.usePortal(null, null, portal);
+    for (i = 0; i < 6; i += 1) {
+      portal = Pather.getPortal(38);
 
-				break;
-			}
+      if (portal) {
+        Pather.usePortal(null, null, portal);
 
-			delay(500);
-		}
+        break;
+      }
 
-		if (!portal) {
-			throw new Error("Tristram portal not found");
-		}
+      delay(500);
+    }
 
-		Pather.moveTo(25048, 5177);
+    if (!portal) {
+      throw new Error("Tristram portal not found");
+    }
 
-		wirt = getUnit(2, 268);
+    Pather.moveTo(25048, 5177);
 
-		for (i = 0; i < 8; i += 1) {
-			wirt.interact();
-			delay(500);
+    wirt = getUnit(2, 268);
 
-			leg = getUnit(4, 88);
+    for (i = 0; i < 8; i += 1) {
+      wirt.interact();
+      delay(500);
 
-			if (leg) {
-				gid = leg.gid;
+      leg = getUnit(4, 88);
 
-				Pickit.pickItem(leg);
-				Town.goToTown();
+      if (leg) {
+        gid = leg.gid;
 
-				return me.getItem(-1, -1, gid);
-			}
-		}
+        Pickit.pickItem(leg);
+        Town.goToTown();
 
-		throw new Error("Failed to get the leg");
-	};
+        return me.getItem(-1, -1, gid);
+      }
+    }
 
-	this.getTome = function () {
-		var tome,
-			myTome = me.findItem("tbk", 0, 3),
-			akara = Town.initNPC("Shop");
+    throw new Error("Failed to get the leg");
+  };
 
-		tome = me.getItem("tbk");
+  this.getTome = function () {
+    var tome,
+      myTome = me.findItem("tbk", 0, 3),
+      akara = Town.initNPC("Shop");
 
-		if (tome) {
-			do {
-				if (!myTome || tome.gid !== myTome.gid) {
-					return copyUnit(tome);
-				}
-			} while (tome.getNext());
-		}
+    tome = me.getItem("tbk");
 
-		if (!akara) {
-			throw new Error("Failed to buy tome");
-		}
+    if (tome) {
+      do {
+        if (!myTome || tome.gid !== myTome.gid) {
+          return copyUnit(tome);
+        }
+      } while (tome.getNext());
+    }
 
-		tome = akara.getItem("tbk");
+    if (!akara) {
+      throw new Error("Failed to buy tome");
+    }
 
-		if (tome.buy()) {
-			tome = me.getItem("tbk");
+    tome = akara.getItem("tbk");
 
-			if (tome) {
-				do {
-					if (!myTome || tome.gid !== myTome.gid) {
-						return copyUnit(tome);
-					}
-				} while (tome.getNext());
-			}
-		}
+    if (tome.buy()) {
+      tome = me.getItem("tbk");
 
-		throw new Error("Failed to buy tome");
-	};
+      if (tome) {
+        do {
+          if (!myTome || tome.gid !== myTome.gid) {
+            return copyUnit(tome);
+          }
+        } while (tome.getNext());
+      }
+    }
 
-	this.openPortal = function (leg, tome) {
-		var i;
+    throw new Error("Failed to buy tome");
+  };
 
-		if (!Town.openStash()) {
-			throw new Error("Failed to open stash");
-		}
+  this.openPortal = function (leg, tome) {
+    var i;
 
-		if (!Cubing.emptyCube()) {
-			throw new Error("Failed to empty cube");
-		}
+    if (!Town.openStash()) {
+      throw new Error("Failed to open stash");
+    }
 
-		if (!Storage.Cube.MoveTo(leg) || !Storage.Cube.MoveTo(tome) || !Cubing.openCube()) {
-			throw new Error("Failed to cube leg and tome");
-		}
+    if (!Cubing.emptyCube()) {
+      throw new Error("Failed to empty cube");
+    }
 
-		transmute();
-		delay(500);
+    if (!Storage.Cube.MoveTo(leg) || !Storage.Cube.MoveTo(tome) || !Cubing.openCube()) {
+      throw new Error("Failed to cube leg and tome");
+    }
 
-		for (i = 0; i < 10; i += 1) {
-			if (Pather.getPortal(39)) {
-				return true;
-			}
+    transmute();
+    delay(500);
 
-			delay(200);
-		}
+    for (i = 0; i < 10; i += 1) {
+      if (Pather.getPortal(39)) {
+        return true;
+      }
 
-		throw new Error("Portal not found");
-	};
+      delay(200);
+    }
 
-	var leg, tome;
+    throw new Error("Portal not found");
+  };
 
-	// we can begin now
-	if (me.getQuest(4, 10)) { // king dead or cain not saved
-		throw new Error("Already killed the Cow King.");
-	}
+  var leg, tome;
 
-	if (!me.getQuest(4, 0)) {
-		throw new Error("Cain quest incomplete");
-	}
+  // we can begin now
+  if (me.getQuest(4, 10)) { // king dead or cain not saved
+    throw new Error("Already killed the Cow King.");
+  }
 
-	switch (me.gametype) {
-	case 0: // classic
-		if (!me.getQuest(26, 0)) { // diablo not completed
-			throw new Error("Diablo quest incomplete.");
-		}
+  if (!me.getQuest(4, 0)) {
+    throw new Error("Cain quest incomplete");
+  }
 
-		break;
-	case 1: // expansion
-		if (!me.getQuest(40, 0)) { // baal not completed
-			throw new Error("Baal quest incomplete.");
-		}
+  switch (me.gametype) {
+  case 0: // classic
+    if (!me.getQuest(26, 0)) { // diablo not completed
+      throw new Error("Diablo quest incomplete.");
+    }
 
-		break;
-	}
+    break;
+  case 1: // expansion
+    if (!me.getQuest(40, 0)) { // baal not completed
+      throw new Error("Baal quest incomplete.");
+    }
 
-	Town.goToTown(1);
-	Town.doChores();
+    break;
+  }
 
-	leg = this.getLeg();
-	tome = this.getTome();
+  Town.goToTown(1);
+  Town.doChores();
 
-	this.openPortal(leg, tome);
-	Pather.usePortal(39);
-	Precast.doPrecast(false);
-	this.clearCowLevel();
+  leg = this.getLeg();
+  tome = this.getTome();
 
-	return true;
+  this.openPortal(leg, tome);
+  Pather.usePortal(39);
+  Precast.doPrecast(false);
+  
+  this.clearCowLevel();
+
+  return true;
 }

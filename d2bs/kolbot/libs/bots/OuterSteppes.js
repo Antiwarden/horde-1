@@ -1,13 +1,18 @@
-function OuterSteppes() {
-	Town.goToTown(4);
-	Town.doChores();
+/**
+ * @filename  OuterSteppes.js
+ * @desc      Clear Mausoleum
+ */
 
-	if (!Pather.moveToExit(104, true)) {
-		throw new Error("Failed to move to Outer Steppes");
-	}
+function OuterSteppes () {
+  Town.goToTown(4);
+  Town.doChores();
 
-	Precast.doPrecast(true);
-	Attack.clearLevel(Config.ClearType);
+  if (!Pather.moveToExit(104, true)) {
+    throw new Error("Failed to move to Outer Steppes");
+  }
 
-	return true;
+  Precast.doPrecast(true);
+  Attack.clearLevel(Config.ClearType);
+
+  return true;
 }

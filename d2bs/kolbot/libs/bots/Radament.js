@@ -1,21 +1,22 @@
 /**
-*	@filename	Radament.js
-*	@author		kolton
-*	@desc		kill Radament
-*/
+ * @filename  Radament.js
+ * @author    kolton
+ * @desc      Kill Radament
+ */
 
-function Radament() {
-	Town.doChores();
-	Pather.useWaypoint(48);
-	Precast.doPrecast(true);
+function Radament () {
+  Town.doChores();
+  
+  Pather.useWaypoint(48);
+  Precast.doPrecast(true);
 
-	if (!Pather.moveToExit(49, true) || !Pather.moveToPreset(me.area, 2, 355)) {
-		throw new Error("Failed to move to Radament");
-	}
+  if (!Pather.moveToExit(49, true) || !Pather.moveToPreset(me.area, 2, 355)) {
+    throw new Error("Failed to move to Radament");
+  }
 
-	Attack.kill(229); // Radament
-	Pickit.pickItems();
-	Attack.openChests(20);
+  Attack.kill(229); // Radament
+  Pickit.pickItems();
+  Attack.openChests(20);
 
-	return true;
+  return true;
 }

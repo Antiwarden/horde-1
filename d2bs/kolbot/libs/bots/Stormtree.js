@@ -1,19 +1,20 @@
 /**
-*	@filename	Stormtree.js
-*	@author		kolton
-*	@desc		kill Stormtree
-*/
+ * @filename  Stormtree.js
+ * @author    kolton
+ * @desc      Kill Stormtree
+ */
 
-function Stormtree() {
-	Town.doChores();
-	Pather.useWaypoint(79);
-	Precast.doPrecast(true);
+function Stormtree () {
+  Town.doChores();
+  
+  Pather.useWaypoint(79);
+  Precast.doPrecast(true);
 
-	if (!Pather.moveToExit(78, true)) {
-		throw new Error("Failed to move to Stormtree");
-	}
+  if (!Pather.moveToExit(78, true)) {
+    throw new Error("Failed to move to Stormtree");
+  }
 
-	Attack.clear(15, 0, getLocaleString(2866)); // Stormtree
+  Attack.clear(15, 0, getLocaleString(2866)); // Stormtree
 
-	return true;
+  return true;
 }

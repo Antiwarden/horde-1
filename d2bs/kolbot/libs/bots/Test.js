@@ -1,34 +1,33 @@
-function Test() {
-	print("ÿc8TESTING");
+function Test () {
+  print("ÿc8TESTING");
 
-	var c;
+  var c;
 
-	function KeyDown(key) {
-		if (key === 45) {
-			c = true;
-		}
-	}
+  function KeyDown (key) {
+    if (key === 45) {
+      c = true;
+    }
+  }
 
-	addEventListener("keydown", KeyDown);
+  addEventListener("keydown", KeyDown);
 
-	while (true) {
-		if (c) {
-			try {
-				test();
-			} catch (qq) {
-				print('faile');
-				print(qq + " " + qq.fileName + " " + qq.lineNumber);
-			}
+  while (true) {
+    if (c) {
+      try {
+        test();
+      } catch (qq) {
+        print("faile");
+        print(qq + " " + qq.fileName + " " + qq.lineNumber);
+      }
 
-			c = false;
-		}
+      c = false;
+    }
 
-		delay(10);
-	}
+    delay(10);
+  }
 }
 
-function test() {
-	print("test");
-
-	print("done");
+function test () {
+  print("test");
+  print("done");
 }

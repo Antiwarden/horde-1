@@ -1,31 +1,32 @@
 /**
-*	@filename	Tombs.js
-*	@author		kolton
-*	@desc		clear Tal Rasha's Tombs
-*/
+ * @filename  Tombs.js
+ * @author    kolton
+ * @desc      Clear Tal Rasha's Tombs
+ */
 
-function Tombs() {
-	var i;
+function Tombs () {
+  Town.doChores();
 
-	Town.doChores();
-	Pather.useWaypoint(46);
-	Precast.doPrecast(true);
+  Pather.useWaypoint(46);
+  Precast.doPrecast(true);
 
-	for (i = 66; i <= 72; i += 1) {
-		if (!Pather.moveToExit(i, true)) {
-			throw new Error("Failed to move to tomb");
-		}
+  var i;
 
-		Attack.clearLevel(Config.ClearType);
+  for (i = 66; i <= 72; i += 1) {
+    if (!Pather.moveToExit(i, true)) {
+      throw new Error("Failed to move to tomb");
+    }
 
-		if (i === 69) {
-			Precast.doPrecast(true);
-		}
+    Attack.clearLevel(Config.ClearType);
 
-		if (!Pather.moveToExit(46, true)) {
-			throw new Error("Failed to move to Canyon");
-		}
-	}
+    if (i === 69) {
+      Precast.doPrecast(true);
+    }
 
-	return true;
+    if (!Pather.moveToExit(46, true)) {
+      throw new Error("Failed to move to Canyon");
+    }
+  }
+
+  return true;
 }

@@ -1,270 +1,280 @@
 /**
-*	@filename	Questing.js
-*	@author		kolton
-*	@desc		Do quests, only most popular ones for now
-*/
+ * @filename  Questing.js
+ * @author    kolton
+ * @desc      Do quests, only most popular ones for now
+ */
 
-function Questing() {
-	var i, j,
-		quests = [
-			[1, "clearDen"],
-			[9, "killRadament"],
-			[17, "lamEssen"],
-			[25, "killIzual"],
-			[35, "killShenk"],
-			[37, "freeAnya"]
-		];
+function Questing () {
+  var i, j,
+    quests = [
+      [1, "clearDen"],
+      [9, "killRadament"],
+      [17, "lamEssen"],
+      [25, "killIzual"],
+      [35, "killShenk"],
+      [37, "freeAnya"]
+    ];
 
-	this.checkQuest = function (id, state) {
-		sendPacket(1, 0x40);
-		delay(500);
+  this.checkQuest = function (id, state) {
+    sendPacket(1, 0x40);
+    delay(500);
 
-		return me.getQuest(id, state);
-	};
+    return me.getQuest(id, state);
+  };
 
-	this.clearDen = function () {
-		print("starting den");
+  this.clearDen = function () {
+    print("starting den");
 
-		var akara;
+    var akara;
 
-		if (!Town.goToTown(1) || !Pather.moveToExit([2, 8], true)) {
-			throw new Error();
-		}
+    if (!Town.goToTown(1) || !Pather.moveToExit([2, 8], true)) {
+      throw new Error();
+    }
 
-		Precast.doPrecast(true);
-		Attack.clearLevel();
-		Town.goToTown();
-		Town.move(NPC.Akara);
+    Precast.doPrecast(true);
+    Attack.clearLevel();
 
-		akara = getUnit(1, NPC.Akara);
+    Town.goToTown();
 
-		akara.openMenu();
-		me.cancel();
+    Town.move(NPC.Akara);
+    akara = getUnit(1, NPC.Akara);
+    akara.openMenu();
 
-		return true;
-	};
+    me.cancel();
 
-	this.killRadament = function () {
-		if (!Pather.accessToAct(2)) {
-			return false;
-		}
+    return true;
+  };
 
-		print("starting radament");
+  this.killRadament = function () {
+    if (!Pather.accessToAct(2)) {
+      return false;
+    }
 
-		var book, atma;
+    print("starting radament");
 
-		if (!Town.goToTown() || !Pather.useWaypoint(48, true)) {
-			throw new Error();
-		}
+    var book, atma;
 
-		Precast.doPrecast(true);
+    if (!Town.goToTown() || !Pather.useWaypoint(48, true)) {
+      throw new Error();
+    }
 
-		if (!Pather.moveToExit(49, true) || !Pather.moveToPreset(me.area, 2, 355)) {
-			throw new Error();
-		}
+    Precast.doPrecast(true);
 
-		Attack.kill(229); // Radament
+    if (!Pather.moveToExit(49, true) || !Pather.moveToPreset(me.area, 2, 355)) {
+      throw new Error();
+    }
 
-		book = getUnit(4, 552);
+    Attack.kill(229); // Radament
 
-		if (book) {
-			Pickit.pickItem(book);
-			delay(300);
-			clickItem(1, book);
-		}
+    book = getUnit(4, 552);
 
-		Town.goToTown();
-		Town.move(NPC.Atma);
+    if (book) {
+      Pickit.pickItem(book);
+      delay(300);
+      clickItem(1, book);
+    }
 
-		atma = getUnit(1, NPC.Atma);
+    Town.goToTown();
 
-		atma.openMenu();
-		me.cancel();
+    Town.move(NPC.Atma);
+    atma = getUnit(1, NPC.Atma);
+    atma.openMenu();
 
-		return true;
-	};
+    me.cancel();
 
-	this.killIzual = function () {
-		if (!Pather.accessToAct(4)) {
-			return false;
-		}
+    return true;
+  };
 
-		print("starting izual");
+  this.killIzual = function () {
+    if (!Pather.accessToAct(4)) {
+      return false;
+    }
 
-		var tyrael;
+    print("starting izual");
 
-		if (!Town.goToTown() || !Pather.useWaypoint(106, true)) {
-			throw new Error();
-		}
+    var tyrael;
 
-		Precast.doPrecast(true);
+    if (!Town.goToTown() || !Pather.useWaypoint(106, true)) {
+      throw new Error();
+    }
 
-		if (!Pather.moveToPreset(105, 1, 256)) {
-			return false;
-		}
+    Precast.doPrecast(true);
 
-		Attack.kill(256); // Izual
-		Town.goToTown();
-		Town.move(NPC.Tyrael);
+    if (!Pather.moveToPreset(105, 1, 256)) {
+      return false;
+    }
 
-		tyrael = getUnit(1, NPC.Tyrael);
+    Attack.kill(256); // Izual
 
-		tyrael.openMenu();
-		me.cancel();
+    Town.goToTown();
 
-		if (getUnit(2, 566)) {
-			Pather.useUnit(2, 566, 109);
-		}
+    Town.move(NPC.Tyrael);
+    tyrael = getUnit(1, NPC.Tyrael);
+    tyrael.openMenu();
 
-		return true;
-	};
+    me.cancel();
 
-	this.lamEssen = function () {
-		if (!Pather.accessToAct(3)) {
-			return false;
-		}
+    if (getUnit(2, 566)) {
+      Pather.useUnit(2, 566, 109);
+    }
 
-		print("starting lam essen");
+    return true;
+  };
 
-		var stand, book, alkor;
+  this.lamEssen = function () {
+    if (!Pather.accessToAct(3)) {
+      return false;
+    }
 
-		if (!Town.goToTown() || !Pather.useWaypoint(80, true)) {
-			throw new Error();
-		}
+    print("starting lam essen");
 
-		Precast.doPrecast(true);
+    var stand, book, alkor;
 
-		if (!Pather.moveToExit(94, true) || !Pather.moveToPreset(me.area, 2, 193)) {
-			throw new Error();
-		}
+    if (!Town.goToTown() || !Pather.useWaypoint(80, true)) {
+      throw new Error();
+    }
 
-		stand = getUnit(2, 193);
+    Precast.doPrecast(true);
 
-		Misc.openChest(stand);
-		delay(300);
+    if (!Pather.moveToExit(94, true) || !Pather.moveToPreset(me.area, 2, 193)) {
+      throw new Error();
+    }
 
-		book = getUnit(4, 548);
+    stand = getUnit(2, 193);
+    Misc.openChest(stand);
+    delay(300);
 
-		Pickit.pickItem(book);
-		Town.goToTown();
-		Town.move(NPC.Alkor);
+    book = getUnit(4, 548);
+    Pickit.pickItem(book);
 
-		alkor = getUnit(1, NPC.Alkor);
+    Town.goToTown();
 
-		alkor.openMenu();
-		me.cancel();
+    Town.move(NPC.Alkor);
+    alkor = getUnit(1, NPC.Alkor);
+    alkor.openMenu();
 
-		return true;
-	};
+    me.cancel();
 
-	this.killShenk = function () {
-		if (!Pather.accessToAct(5)) {
-			return false;
-		}
+    return true;
+  };
 
-		if (this.checkQuest(35, 1)) {
-			return true;
-		}
+  this.killShenk = function () {
+    if (!Pather.accessToAct(5)) {
+      return false;
+    }
 
-		print("starting shenk");
+    if (this.checkQuest(35, 1)) {
+      return true;
+    }
 
-		if (!Town.goToTown() || !Pather.useWaypoint(111, true)) {
-			throw new Error();
-		}
+    print("starting shenk");
 
-		Precast.doPrecast(true);
-		Pather.moveTo(3883, 5113);
-		Attack.kill(getLocaleString(22435)); // Shenk the Overseer
-		Town.goToTown();
+    if (!Town.goToTown() || !Pather.useWaypoint(111, true)) {
+      throw new Error();
+    }
 
-		return true;
-	};
+    Precast.doPrecast(true);
+    Pather.moveTo(3883, 5113);
 
-	this.freeAnya = function () {
-		if (!Pather.accessToAct(5)) {
-			return false;
-		}
+    Attack.kill(getLocaleString(22435)); // Shenk the Overseer
 
-		if (this.checkQuest(37, 1)) {
-			return true;
-		}
+    Town.goToTown();
 
-		print("starting anya");
+    return true;
+  };
 
-		var anya, malah, scroll;
+  this.freeAnya = function () {
+    if (!Pather.accessToAct(5)) {
+      return false;
+    }
 
-		if (!Town.goToTown() || !Pather.useWaypoint(113, true)) {
-			throw new Error();
-		}
+    if (this.checkQuest(37, 1)) {
+      return true;
+    }
 
-		Precast.doPrecast(true);
+    print("starting anya");
 
-		if (!Pather.moveToExit(114, true) || !Pather.moveToPreset(me.area, 2, 460)) {
-			throw new Error();
-		}
+    var anya, malah, scroll;
 
-		delay(1000);
+    if (!Town.goToTown() || !Pather.useWaypoint(113, true)) {
+      throw new Error();
+    }
 
-		anya = getUnit(2, 558);
+    Precast.doPrecast(true);
 
-		Pather.moveToUnit(anya);
-		//anya.interact();
-		sendPacket(1, 0x13, 4, 0x2, 4, anya.gid);
-		delay(300);
-		me.cancel();
-		Town.goToTown();
-		Town.move(NPC.Malah);
+    if (!Pather.moveToExit(114, true) || !Pather.moveToPreset(me.area, 2, 460)) {
+      throw new Error();
+    }
 
-		malah = getUnit(1, NPC.Malah);
+    delay(1000);
 
-		malah.openMenu();
-		me.cancel();
-		Town.move("portalspot");
-		Pather.usePortal(114, me.name);
-		anya.interact();
-		delay(300);
-		me.cancel();
-		Town.goToTown();
-		Town.move(NPC.Malah);
-		malah.openMenu();
-		me.cancel();
-		delay(500);
+    anya = getUnit(2, 558);
+    Pather.moveToUnit(anya);
+    //anya.interact();
+    sendPacket(1, 0x13, 4, 0x2, 4, anya.gid);
+    delay(300);
 
-		scroll = me.getItem(646);
+    me.cancel();
 
-		if (scroll) {
-			clickItem(1, scroll);
-		}
+    Town.goToTown();
 
-		return true;
-	};
+    Town.move(NPC.Malah);
+    malah = getUnit(1, NPC.Malah);
+    malah.openMenu();
 
-	for (i = 0; i < quests.length; i += 1) {
-		if (me.inTown) {
-			Town.doChores();
-		}
+    me.cancel();
 
-		for (j = 0; j < 3; j += 1) {
-			if (!this.checkQuest(quests[i][0], 0)) {
-				try {
-					if (this[quests[i][1]]()) {
-						break;
-					}
-				} catch (e) {
+    Town.move("portalspot");
+    Pather.usePortal(114, me.name);
 
-				}
-			} else {
-				break;
-			}
-		}
+    anya.interact();
+    delay(300);
 
-		if (j === 3) {
-			D2Bot.printToConsole("Quest " + quests[i][1] + " failed.");
-		}
-	}
+    me.cancel();
 
-	D2Bot.printToConsole("All quests done. Stopping profile.");
-	D2Bot.stop();
+    Town.goToTown();
 
-	return true;
+    Town.move(NPC.Malah);
+    malah.openMenu();
+
+    me.cancel();
+    delay(500);
+
+    scroll = me.getItem(646);
+
+    if (scroll) {
+      clickItem(1, scroll);
+    }
+
+    return true;
+  };
+
+  for (i = 0; i < quests.length; i += 1) {
+    if (me.inTown) {
+      Town.doChores();
+    }
+
+    for (j = 0; j < 3; j += 1) {
+      if (!this.checkQuest(quests[i][0], 0)) {
+        try {
+          if (this[quests[i][1]]()) {
+            break;
+          }
+        } catch (e) {
+          //
+        }
+      } else {
+        break;
+      }
+    }
+
+    if (j === 3) {
+      D2Bot.printToConsole("Quest " + quests[i][1] + " failed.");
+    }
+  }
+
+  D2Bot.printToConsole("All quests done. Stopping profile.");
+  D2Bot.stop();
+
+  return true;
 }

@@ -1,20 +1,21 @@
 /**
-*	@filename	ThreshSocket.js
-*	@author		kolton
-*	@desc		kill Thresh Socket
-*/
+ * @filename  ThreshSocket.js
+ * @author    kolton
+ * @desc      Kill Thresh Socket
+ */
 
-function ThreshSocket() {
-	Town.doChores();
-	Pather.useWaypoint(112);
-	Precast.doPrecast(true);
+function ThreshSocket () {
+  Town.doChores();
+  
+  Pather.useWaypoint(112);
+  Precast.doPrecast(true);
 
-	if (!Pather.moveToExit(113, false)) {
-		throw new Error("Failed to move to Thresh Socket");
-	}
+  if (!Pather.moveToExit(113, false)) {
+    throw new Error("Failed to move to Thresh Socket");
+  }
 
-	Attack.kill(getLocaleString(22498)); // Thresh Socket
-	Pickit.pickItems();
+  Attack.kill(getLocaleString(22498)); // Thresh Socket
+  Pickit.pickItems();
 
-	return true;
+  return true;
 }

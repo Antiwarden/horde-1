@@ -1,56 +1,57 @@
 /**
-*	@filename	Vizier.js
-*	@author		kolton
-*	@desc		kill Grand Vizier of Chaos
-*/
+ * @filename  Vizier.js
+ * @author    kolton
+ * @desc      Kill Grand Vizier of Chaos
+ */
 
-function Vizier() {
-	var i, tick, seal;
+function Vizier () {
+  var i, tick, seal;
 
-	this.openSeal = function (id) {
-		Pather.moveToPreset(108, 2, id, 4);
+  this.openSeal = function (id) {
+    Pather.moveToPreset(108, 2, id, 4);
 
-		seal = getUnit(2, id);
+    seal = getUnit(2, id);
 
-		if (seal) {
-			for (i = 0; i < 3; i += 1) {
-				seal.interact();
+    if (seal) {
+      for (i = 0; i < 3; i += 1) {
+        seal.interact();
 
-				tick = getTickCount();
+        tick = getTickCount();
 
-				while (getTickCount() - tick < 500) {
-					if (seal.mode) {
-						return true;
-					}
+        while (getTickCount() - tick < 500) {
+          if (seal.mode) {
+            return true;
+          }
 
-					delay(10);
-				}
-			}
-		}
+          delay(10);
+        }
+      }
+    }
 
-		return false;
-	};
+    return false;
+  };
 
-	Town.doChores();
-	Pather.useWaypoint(107);
-	Precast.doPrecast(true);
+  Town.doChores();
+  
+  Pather.useWaypoint(107);
+  Precast.doPrecast(true);
 
-	if (!this.openSeal(396) || !this.openSeal(395)) {
-		throw new Error("Failed to open seals");
-	}
+  if (!this.openSeal(396) || !this.openSeal(395)) {
+    throw new Error("Failed to open seals");
+  }
 
-	Pather.moveToPreset(108, 2, 396, 4);
+  Pather.moveToPreset(108, 2, 396, 4);
 
-	for (i = 0; i < 10; i += 1) {
-		if (getUnit(1, getLocaleString(2851))) {
-			break;
-		}
+  for (i = 0; i < 10; i += 1) {
+    if (getUnit(1, getLocaleString(2851))) {
+      break;
+    }
 
-		delay(250);
-	}
+    delay(250);
+  }
 
-	Attack.kill(getLocaleString(2851)); // Grand Vizier of Chaos
-	Pickit.pickItems();
+  Attack.kill(getLocaleString(2851)); // Grand Vizier of Chaos
+  Pickit.pickItems();
 
-	return true;
+  return true;
 }

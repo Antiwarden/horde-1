@@ -1,20 +1,21 @@
 /**
-*	@filename	Hephasto.js
-*	@author		kolton
-*	@desc		kill Hephasto the Armorer
-*/
+ * @filename  Hephasto.js
+ * @author    kolton
+ * @desc      Kill Hephasto the Armorer
+ */
 
-function Hephasto() {
-	Town.doChores();
-	Pather.useWaypoint(107);
-	Precast.doPrecast(true);
+function Hephasto () {
+  Town.doChores();
+  
+  Pather.useWaypoint(107);
+  Precast.doPrecast(true);
 
-	if (!Pather.moveToPreset(me.area, 2, 376)) {
-		throw new Error("Failed to move to Hephasto");
-	}
+  if (!Pather.moveToPreset(me.area, 2, 376)) {
+    throw new Error("Failed to move to Hephasto");
+  }
 
-	Attack.kill(getLocaleString(1067)); // Hephasto The Armorer
-	Pickit.pickItems();
+  Attack.kill(getLocaleString(1067)); // Hephasto The Armorer
+  Pickit.pickItems();
 
-	return true;
+  return true;
 }
