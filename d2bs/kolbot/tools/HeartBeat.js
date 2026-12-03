@@ -1,54 +1,54 @@
 /**
-*	@filename	HeartBeat.js
-*	@author		kolton
-*	@desc		Keep a link with d2bot#. If it's lost, the d2 window is killed
-*/
+ * @filename  HeartBeat.js
+ * @author    kolton
+ * @desc      Keep a link with d2bot#. If it's lost, the d2 window is killed
+ */
 
-function main() {
-	include("oog.js");
-	include("json2.js");
-	include("common/misc.js");
-	D2Bot.init();
-	print("Heartbeat loaded");
+function main () {
+  include("oog.js");
+  include("json2.js");
+  include("common/misc.js");
+  D2Bot.init();
+  print("Heartbeat loaded");
 
-	function togglePause() {
-		var script = getScript();
+  function togglePause () {
+    var script = getScript();
 
-		if (script) {
-			do {
-				if (script.name.indexOf(".dbj") > -1) {
-					if (script.running) {
-						print("ÿc1Pausing ÿc0" + script.name);
-						script.pause();
-					} else {
-						print("ÿc2Resuming ÿc0" + script.name);
-						script.resume();
-					}
-				}
-			} while (script.getNext());
-		}
+    if (script) {
+      do {
+        if (script.name.indexOf(".dbj") > -1) {
+          if (script.running) {
+            print("ÿc1Pausing ÿc0" + script.name);
+            script.pause();
+          } else {
+            print("ÿc2Resuming ÿc0" + script.name);
+            script.resume();
+          }
+        }
+      } while (script.getNext());
+    }
 
-		return true;
-	}
+    return true;
+  }
 
-	// Event functions
-	function KeyEvent(key) {
-		switch (key) {
-		case 19:
-			if (me.ingame) {
-				break;
-			}
+  // Event functions
+  function KeyEvent (key) {
+    switch (key) {
+    case 19:
+      if (me.ingame) {
+        break;
+      }
 
-			togglePause();
+      togglePause();
 
-			break;
-		}
-	}
+      break;
+    }
+  }
 
-	addEventListener("keyup", KeyEvent);
+  addEventListener("keyup", KeyEvent);
 
-	while (true) {
-		D2Bot.heartBeat();
-		delay(1000);
-	}
+  while (true) {
+    D2Bot.heartBeat();
+    delay(1000);
+  }
 }

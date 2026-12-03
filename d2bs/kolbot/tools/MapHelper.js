@@ -1,3 +1,4 @@
+// system libs
 include("json2.js");
 include("NTItemParser.dbl");
 include("OOG.js");
@@ -19,66 +20,67 @@ include("common/Runewords.js");
 include("common/Storage.js");
 include("common/Town.js");
 
-function main() {
-	include("json2.js");
+function main () {
+  include("json2.js");
 
-	var obj, action,
-		mapThread = getScript("tools/mapthread.js");
+  var obj, action, mapThread = getScript("tools/mapthread.js");
 
-	Config.init();
-	Pickit.init();
-	Storage.Init();
-	addEventListener("scriptmsg", function (msg) {
-		action = msg;
-	});
+  Config.init();
+  Pickit.init();
+  Storage.Init();
 
-	while (true) {
-		if (getUIFlag(0x09)) {
-			delay(100);
+  addEventListener("scriptmsg", function (msg) {
+    action = msg;
+  });
 
-			if (mapThread.running) {
-				print("pause mapthread");
-				mapThread.pause();
-			}
-		} else {
-			if (!mapThread.running) {
-				print("resume mapthread");
-				mapThread.resume();
-			}
-		}
+  while (true) {
+    if (getUIFlag(0x09)) {
+      delay(100);
 
-		if (action) {
-			try {
-				obj = JSON.parse(action);
+      if (mapThread.running) {
+        print("pause mapthread");
+        mapThread.pause();
+      }
 
-				if (obj) {
-					switch (obj.type) {
-					case "area":
-						if ([133,134,135,136].indexOf(obj.dest) !== -1) {
-							print("use portal to " + obj.dest);
-							Pather.usePortal(obj.dest);
-						} else {
-							Pather.moveToExit(obj.dest, true);
-						}
+    } else {
+      if (!mapThread.running) {
+        print("resume mapthread");
+        mapThread.resume();
+      }
+    }
 
-						break;
-					case "unit":
-						Pather.moveToUnit(obj.dest, true);
+    if (action) {
+      try {
+        obj = JSON.parse(action);
 
-						break;
-					case "wp":
-						Pather.getWP(me.area);
+        if (obj) {
+          switch (obj.type) {
+          case "area":
+            if ([133, 134, 135, 136].indexOf(obj.dest) !== -1) {
+              print("use portal to " + obj.dest);
+              Pather.usePortal(obj.dest);
+            } else {
+              Pather.moveToExit(obj.dest, true);
+            }
 
-						break;
-					}
-				}
-			} catch (e) {
+            break;
+          case "unit":
+            Pather.moveToUnit(obj.dest, true);
 
-			}
+            break;
+          case "wp":
+            Pather.getWP(me.area);
 
-			action = false;
-		}
+            break;
+          }
+        }
+      } catch (e) {
+        //
+      }
 
-		delay(20);
-	}
+      action = false;
+    }
+
+    delay(20);
+  }
 }
