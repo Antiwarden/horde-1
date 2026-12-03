@@ -1,8 +1,7 @@
 /**
- * @title Paladin.HammerConcentration.js
- * @desc  Loads character configuration settings based on the
- *        character's current level at the beginning of each run.
- * @see   ...\libs\config\Paladin.HordeTemplate.js
+ * @filename  Paladin.HammerConcentration.js
+ * @desc      Loads character configuration settings based on the
+ *            character's current level at the beginning of each run.
  */
 js_strict(true);
 
@@ -10,11 +9,18 @@ if (!isIncluded("common/Cubing.js")) include("common/Cubing.js");
 if (!isIncluded("common/Prototypes.js")) include("common/Prototypes.js");
 if (!isIncluded("common/Runewords.js")) include("common/Runewords.js");
 
+/**
+ * Character config for each level.
+ * Multiple entries are separated by a comma.
+ * @see d2bs\kolbot\sdk\skills.txt for all skill IDs.
+ * @see d2bs\kolbot\libs\config\Paladin.js for all configuration options.
+ */
 var AutoBuildTemplate = {};
 
 AutoBuildTemplate[1] = {
   //SkillPoints: [-1], // We don't have skill points to spend at lvl 1.
   //StatPoints: [-1,-1,-1,-1,-1], // We don't have stat points to spend at lvl 1.
+
   Update: function () {
     // Town settings
     Config.TownCheck = false; // Don't go to town for more potions
@@ -85,9 +91,10 @@ AutoBuildTemplate[1] = {
 AutoBuildTemplate[2] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
-    Config.AttackSkill = [-1, 0, 98, 0, 98, -1, -1]; // Use Might
-    Config.LowManaSkill = [0, 98]; // Use Might while hitting stuff
+    Config.AttackSkill = [-1, 0, 98, 0, 98, -1, -1]; // Might Aura
+    Config.LowManaSkill = [0, 98]; // Might Aura
 
     Config.BeltColumn = ["hp", "hp", "mp", "mp"];
   }
@@ -96,22 +103,24 @@ AutoBuildTemplate[2] = {
 AutoBuildTemplate[6] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
-  Update: function () {
-    Config.AttackSkill = [-1, 0, 98, 0, 98, 101, 98]; // Holy Bolt and Might for Secondary Skill/Aura
 
-    Config.MinColumn = [1, 0, 1, 0]; // Should have a belt by now
+  Update: function () {
+    Config.AttackSkill = [-1, 0, 98, 0, 98, 101, 98]; // Holy Bolt + Might
+
+    Config.MinColumn = [1, 0, 1, 0];
 
     Config.RejuvBuffer = 2;
-		Config.HPBuffer = 4;
+    Config.HPBuffer = 4;
     Config.MPBuffer = 0;
 
-    Config.StashGold = 1000; // Minimum amount of gold to stash
+    Config.StashGold = 1000;
   }
 };
 
 AutoBuildTemplate[10] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
     Config.LowGold = 5000;
   }
@@ -120,35 +129,39 @@ AutoBuildTemplate[10] = {
 AutoBuildTemplate[12] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
-    Config.AttackSkill = [-1, 0, 108, 0, 108, 101, 108]; // Use Blessed Aim
-    Config.LowManaSkill = [0, 108]; // Use Blessed Aim while hitting stuff.
+    Config.AttackSkill = [-1, 0, 108, 0, 108, 101, 108]; // Holy Bolt + Blessed Aim
+    Config.LowManaSkill = [0, 108]; // Blessed Aim
   }
 };
 
 AutoBuildTemplate[16] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
-    Config.TownCheck = true; // Go to town for more potions
+    Config.TownCheck = true;
   }
 };
 
 AutoBuildTemplate[18] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
-  Update: function () {
-    Config.AttackSkill = [-1, 112, 113, 112, 113, 101, 113]; // Blessed Hammer and Concentration!
-    Config.LowManaSkill = [0, 113]; // Use Concentration while hitting stuff.
 
-    Config.Vigor = true; // Swith to Vigor when running
-    Config.Charge = false; // Don't waste mana on charging while walking
+  Update: function () {
+    Config.AttackSkill = [-1, 112, 113, 112, 113, 101, 113]; // Blessed Hammer + Concentration
+    Config.LowManaSkill = [0, 113]; // Concentration
+
+    Config.Vigor = true;
+    Config.Charge = false;
   }
 };
 
 AutoBuildTemplate[20] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
     Config.LowGold = 10000;
     Config.StashGold = 5000;
@@ -160,7 +173,7 @@ AutoBuildTemplate[20] = {
     Config.MinColumn = [1, 1, 1, 0];
 
     Config.RejuvBuffer = 4;
-		Config.HPBuffer = 2;
+    Config.HPBuffer = 2;
     Config.MPBuffer = 2;
 
     Config.UseHP = 60;
@@ -175,9 +188,10 @@ AutoBuildTemplate[20] = {
 AutoBuildTemplate[24] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
-    Config.AttackSkill = [-1, 112, 113, 112, 113, 101, 120]; // Holy Bolt and Meditation for Secondary Skill/Aura.
-    Config.LowManaSkill = [0, 120]; // Use Meditation while hitting stuff.
+    Config.AttackSkill = [-1, 112, 113, 112, 113, 101, 120]; // BH + Concentration (Holy Bolt + Meditation)
+    Config.LowManaSkill = [0, 120]; // Meditation
 
     Config.LowGold = 15000;
   }
@@ -186,8 +200,9 @@ AutoBuildTemplate[24] = {
 AutoBuildTemplate[30] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
-    Config.AttackSkill = [-1, 112, 113, 112, 113, 97, 120]; // Holy Bolt and Meditation for Secondary Skill/Aura.
+    Config.AttackSkill = [-1, 112, 113, 112, 113, 97, 120]; // BH + Concentration (Smite + Meditation)
     Config.LowManaSkill = [0, 120]; // Meditation
 
     Config.LowGold = 20000;
@@ -199,7 +214,7 @@ AutoBuildTemplate[30] = {
     Config.MinColumn = [1, 1, 1, 0];
 
     Config.RejuvBuffer = 4;
-		Config.HPBuffer = 2;
+    Config.HPBuffer = 2;
     Config.MPBuffer = 2;
 
     Config.UseHP = 65;
@@ -213,6 +228,7 @@ AutoBuildTemplate[30] = {
 AutoBuildTemplate[35] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
     Config.LowGold = 30000;
     Config.StashGold = 10000;
@@ -222,13 +238,16 @@ AutoBuildTemplate[35] = {
 AutoBuildTemplate[37] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
+    //
   }
 };
 
 AutoBuildTemplate[40] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
     Config.LowGold = 35000;
 
@@ -249,6 +268,7 @@ AutoBuildTemplate[40] = {
 AutoBuildTemplate[45] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
     Config.LowGold = 40000;
   }
@@ -257,6 +277,7 @@ AutoBuildTemplate[45] = {
 AutoBuildTemplate[50] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
     Config.LowGold = 45000;
     Config.StashGold = 25000;
@@ -268,7 +289,7 @@ AutoBuildTemplate[50] = {
     Config.MinColumn = [1, 1, 0, 0];
 
     Config.RejuvBuffer = 2;
-		Config.HPBuffer = 4;
+    Config.HPBuffer = 4;
     Config.MPBuffer = 2;
 
     Config.UseHP = 75;
@@ -284,6 +305,7 @@ AutoBuildTemplate[50] = {
 AutoBuildTemplate[55] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
     Config.LowGold = 50000;
     Config.CainID.MinGold = 50000;
@@ -295,6 +317,7 @@ AutoBuildTemplate[55] = {
 AutoBuildTemplate[60] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
     Config.LowGold = 55000;
 
@@ -305,7 +328,7 @@ AutoBuildTemplate[60] = {
     Config.MinColumn = [1, 1, 0, 0];
 
     Config.RejuvBuffer = 4;
-		Config.HPBuffer = 4;
+    Config.HPBuffer = 4;
     Config.MPBuffer = 4;
 
     Config.UseHP = 85;
@@ -319,6 +342,7 @@ AutoBuildTemplate[60] = {
 AutoBuildTemplate[65] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
     Config.LowGold = 60000;
   }
@@ -327,6 +351,7 @@ AutoBuildTemplate[65] = {
 AutoBuildTemplate[70] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+
   Update: function () {
     Config.LowGold = 100000;
     
@@ -337,7 +362,7 @@ AutoBuildTemplate[70] = {
     Config.MinColumn = [1, 1, 0, 0];
 
     Config.RejuvBuffer = 4;
-		Config.HPBuffer = 4;
+    Config.HPBuffer = 4;
     Config.MPBuffer = 4;
 
     Config.UseHP = 90;
@@ -351,6 +376,7 @@ AutoBuildTemplate[70] = {
 AutoBuildTemplate[80] = {
   SkillPoints: [-1],
   StatPoints: [-1, -1, -1, -1, -1],
+  
   Update: function () {
     Config.LowGold = 250000;
 
@@ -361,7 +387,7 @@ AutoBuildTemplate[80] = {
     Config.MinColumn = [1, 1, 0, 0];
 
     Config.RejuvBuffer = 4;
-		Config.HPBuffer = 4;
+    Config.HPBuffer = 4;
     Config.MPBuffer = 4;
 
     Config.UseHP = 92;
