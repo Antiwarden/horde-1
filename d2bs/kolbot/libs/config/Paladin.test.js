@@ -1,6 +1,14 @@
 // Paladin config file
-function LoadConfig() {
-  //Horde settings
+
+/* Brief instructions:
+ * Notepad++ is HIGHLY recommended to use for editing these files. Visit http://notepad-plus-plus.org/
+ * To comment out something, put // in front of that line
+ * !!!Never comment out something you're not sure about, set it to false or disable as noted in description if you don't want to use it.
+ * true and false are case sensitive. Good: Config.SomeVar = true; Bad: Config.SomeVar = True;
+ */
+
+function LoadConfig () {
+  // Horde settings
   Config.Horde.Team = "Reset"; // Team of this character
 
   // Town settings
@@ -76,11 +84,11 @@ function LoadConfig() {
    * List can either be set as string in pickit format and/or as number referring to item classids. Each entries are separated by commas.
    * Example :
    *  Config.AutoMule.Trigger = [639, 640, "[type] == ring && [quality] == unique # [maxmana] == 20"];
-   *  	This will initiate muling when your character finds Ber, Jah, or SOJ.
+   *    This will initiate muling when your character finds Ber, Jah, or SOJ.
    *  Config.AutoMule.Force = [561, 566, 571, 576, 581, 586, 601];
-   *  	This will mule perfect gems/skull during muling.
+   *    This will mule perfect gems/skull during muling.
    *  Config.AutoMule.Exclude = ["[name] >= talrune && [name] <= solrune", "[name] >= 654 && [name] <= 657"];
-   *  	This will exclude muling of runes from tal through sol, and any essences.
+   *    This will exclude muling of runes from tal through sol, and any essences.
    */
   Config.AutoMule.Trigger = [];
   Config.AutoMule.Force = [];
@@ -95,7 +103,7 @@ function LoadConfig() {
   Config.CainID.MinGold = 2500000; // Minimum gold (stash + character) to have in order to use Cain.
   Config.CainID.MinUnids = 3; // Minimum number of unid items in order to use Cain.
   Config.FieldID = false; // Identify items in the field instead of going to town.
-  Config.DroppedItemsAnnounce.Enable = false;	// Announce Dropped Items to in-game newbs
+  Config.DroppedItemsAnnounce.Enable = false; // Announce Dropped Items to in-game newbs
   Config.DroppedItemsAnnounce.Quality = []; // Quality of item to announce. See NTItemAlias.dbl for values. Example: Config.DroppedItemsAnnounce.Quality = [6, 7, 8];
 
   // Manager Item Log Screen
@@ -286,8 +294,8 @@ function LoadConfig() {
   Config.LowManaSkill[1] = -1; // Low mana aura.
 
   /* Advanced Attack config. Allows custom skills to be used on custom monsters.
-   *	Format: "Monster Name": [attack skill id, aura skill id]
-   *	Multiple entries are separated by commas
+   *  Format: "Monster Name": [attack skill id, aura skill id]
+   *  Multiple entries are separated by commas
    */
   Config.CustomAttack = {
     //"Monster Name": [-1, -1]
