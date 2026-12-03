@@ -4,6 +4,7 @@ export default [
   {
     ignores: [
       "**/node_modules/**",
+      "d2bs/kolbot/libs/json2.js",
       "d2bs/kolbot/data/**",
       "d2bs/kolbot/logs/**",
       "d2bs/logs/**",
