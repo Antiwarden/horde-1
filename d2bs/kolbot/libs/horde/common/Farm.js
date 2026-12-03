@@ -1,104 +1,102 @@
 /**
-*	@filename	Farm.js
-*	@author		Adpist
-*	@desc			Farming tools
-*	@credits	Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
-*/
+ * @filename  Farm.js
+ * @author    Adpist
+ * @desc      Farming tools
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ */
 
 var Farm = {
-	mfSync: function () {
-		print("[ÿc2Start doPrecastÿc0] :: Start Battle Orders");
+  mfSync: function () {
+    print("[ÿc2Start doPrecastÿc0] :: Start Battle Orders");
 
-		if (HordeSystem.teamSize == 1) {
-			return;
-		}
+    if (HordeSystem.teamSize == 1) {
+      return;
+    }
 
-		if (!me.getQuest(7, 0) && !getWaypoint(Pather.wpAreas.indexOf(35))) {
-			return; // Right now not supported before andy
-		}
+    if (!me.getQuest(7, 0) && !getWaypoint(Pather.wpAreas.indexOf(35))) {
+      return; // Right now not supported before andy
+    }
 
-		if (!me.inTown) {
-			Town.goToTown();
-		}
+    if (!me.inTown) {
+      Town.goToTown();
+    }
 
-		Pather.useWaypoint(35);
+    Pather.useWaypoint(35);
 
-		var waypoint;
+    var waypoint;
 
-		while (!waypoint) {
-			waypoint = getUnit(2, "waypoint");
+    while (!waypoint) {
+      waypoint = getUnit(2, "waypoint");
+      delay(250);
+    }
 
-			delay(250);
-		}
+    Party.waitForMembers();
 
-		Party.waitForMembers();
+    // Be sure to move off the waypoint.
+    while (getDistance(me, waypoint) < 5) {
+      Pather.walkTo(me.x + rand(5, 15), me.y);
+      delay(me.ping * 2 + 500);
 
-		while (getDistance(me, waypoint) < 5) { // Be sure to move off the waypoint.
-			Pather.walkTo(me.x + rand(5, 15), me.y);
+      Packet.flash(me.gid);
+      delay(me.ping * 2 + 500);
+    }
 
-			delay(me.ping * 2 + 500);
+    Precast.doPrecast(true);
 
-			Packet.flash(me.gid);
+    if (!Role.boChar) {
+      print("Got bo");
+      delay(5000);
+    } else {
+      print("Bo-ed");
+    }
 
-			delay(me.ping * 2 + 500);
-		}
+    print("[ÿc1End doPrecastÿc0] :: Battle Orders done");
+    Pather.useWaypoint(1);
+  },
 
-		Precast.doPrecast(true);
+  areasLevelling: function (areas, targetLevel) {
+    print("areas levelling");
 
-		if (!Role.boChar) {
-			print("Got bo");
-			delay(5000);
-		} else {
-			print("Bo-ed")
-		}
+    if (areas.length == 0) {
+      return Party.hasReachedLevel(targetLevel);
+    }
 
-		print("[ÿc1End doPrecastÿc0] :: Battle Orders done");
-		Pather.useWaypoint(1);
-	},
+    if (!me.inTown) {
+      Town.goToTown();
+    }
 
-	areasLevelling: function (areas, targetLevel) {
-		print("areas levelling");
+    for (let i = 0; i < areas.length; i++) {
+      if (Party.hasReachedLevel(targetLevel)) {
+        return true;
+      }
 
-		if (areas.length == 0) {
-			return Party.hasReachedLevel(targetLevel);
-		}
+      HordeTown.doChores();
 
-		if (!me.inTown) {
-			Town.goToTown();
-		}
+      // Minus 30 for almost completed run
+      if (getTickCount() - me.gamestarttime >= (Config.MinGameTime - 30) * 1e3) {
+        print("[ÿc2Farm.jsÿc0] ÿc2Quitting at duration ÿc8" + (getTickCount() - me.gamestarttime));
+        quit();
 
-		for (let i = 0; i < areas.length; i++) {
-			if (Party.hasReachedLevel(targetLevel)) {
-				return true;
-			}
+        return Party.hasReachedLevel(targetLevel);
+      }
 
-			HordeTown.doChores();
+      while (me.area !== areas[i]) {
+        Pather.journeyTo(areas[i]);
+        delay(500);
+      }
 
-			// Minus 30 for almost completed run
-			if (getTickCount() - me.gamestarttime >= (Config.MinGameTime - 30) * 1e3) {
-				print("[ÿc2Farm.jsÿc0] ÿc2Quitting at duration ÿc8" + (getTickCount() - me.gamestarttime));
-				quit();
+      Party.waitForMembers();
 
-				return Party.hasReachedLevel(targetLevel);
-			}
+      Pather.teleport = false;
 
-			while (me.area !== areas[i]) {
-				Pather.journeyTo(areas[i]);
-				delay(500);
-			}
+      Precast.doPrecast(true);
+      delay(2000);
 
-			Party.waitForMembers();
+      Attack.clearLevel(0);
 
-			Pather.teleport = false;
+      Pather.teleport = true;
+    }
 
-			Precast.doPrecast(true);
-			delay(2000);
-
-			Attack.clearLevel(0);
-
-			Pather.teleport = true;
-		}
-
-		return Party.hasReachedLevel(targetLevel);
-	}
+    return Party.hasReachedLevel(targetLevel);
+  }
 };

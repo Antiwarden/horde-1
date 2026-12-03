@@ -1,364 +1,367 @@
 /**
-*	@filename	Town.js
-*	@author		Adpist
-*	@desc		Town functionnalities
-*	@credits	Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
-*/
+ * @filename  Town.js
+ * @author    Adpist
+ * @desc      Town functionnalities
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ */
 
 var HordeTown = {
-	needUpdateLowestAct: false,
-	lastTownWpPosition: { x: 0, y: 0 },
-
-	goToTownWp: function () {
-		if (!me.inTown) {
-			Role.backToTown();
-		}
-
-		if (this.lastTownWpPosition.x !== me.x || this.lastTownWpPosition.y !== me.y) {
-			if (me.act === 5) {
-				Town.move("stash");
-			}
-
-			Town.move("waypoint");
-			Pather.moveTo(me.x + rand(-5, 5), me.y + rand(-5, 5)); // Move off of waypoint so others can reach it.
-
-			delay(me.ping * 2 + 50);
-			this.lastTownWpPosition.x = me.x;
-			this.lastTownWpPosition.y = me.y;
-		}
-	},
-
-	clearStash: function () {
-		let item = me.getItem(-1, 0);
-
-		do {
-			if (item.location == 7) {
-				let checkResult = NTIP.CheckItem(item, NTIP_CheckListNoTier, true);
-				let result = (checkResult.result > 0 && checkResult.result < 4) || Cubing.keepItem(item) || Runewords.keepItem(item) || CraftingSystem.keepItem(item) || HordeStorage.questItems.indexOf(item.classid) !== -1;
-
-				print("Item check result: " + JSON.stringify(checkResult));
-				print(Pickit.itemColor(item) + item.name.trim() + " result " + result);
-			}
-		} while (item.getNext());
-	},
-
-	lightChores: function () {
-		if (!me.inTown) {
-			Role.backToTown();
-		}
+  needUpdateLowestAct: false,
+  lastTownWpPosition: { x: 0, y: 0 },
+
+  goToTownWp: function () {
+    if (!me.inTown) {
+      Role.backToTown();
+    }
+
+    if (this.lastTownWpPosition.x !== me.x || this.lastTownWpPosition.y !== me.y) {
+      if (me.act === 5) {
+        Town.move("stash");
+      }
+
+      Town.move("waypoint");
+      Pather.moveTo(me.x + rand(-5, 5), me.y + rand(-5, 5)); // Move off of waypoint so others can reach it.
+
+      delay(me.ping * 2 + 50);
+      this.lastTownWpPosition.x = me.x;
+      this.lastTownWpPosition.y = me.y;
+    }
+  },
+
+  clearStash: function () {
+    let item = me.getItem(-1, 0);
+
+    do {
+      if (item.location == 7) {
+        let checkResult = NTIP.CheckItem(item, NTIP_CheckListNoTier, true);
+        let result = (checkResult.result > 0 && checkResult.result < 4)
+          || Cubing.keepItem(item)
+          || Runewords.keepItem(item)
+          || CraftingSystem.keepItem(item)
+          || HordeStorage.questItems.indexOf(item.classid) !== -1;
+
+        print("Item check result: " + JSON.stringify(checkResult));
+        print(Pickit.itemColor(item) + item.name.trim() + " result " + result);
+      }
+    } while (item.getNext());
+  },
+
+  lightChores: function () {
+    if (!me.inTown) {
+      Role.backToTown();
+    }
+
+    Quest.checkAndUseConsumable();
+    HordeStorage.stashQuestItems();
+
+    Town.heal();
+    Town.fillTome(518);
+
+    if (Config.FieldID) {
+      Town.fillTome(519);
+    }
+
+    Town.buyPotions();
+    Town.buyKeys();
+
+    if (me.gametype !== 0) {
+      Town.reviveMerc();
+    }
+
+    this.goToTownWp();
+
+    if (!Party.waitSynchro("light_chores_done")) {
+      HordeDebug.logCriticalError("light chores", "light_chores_done synchro failed");
+      quit();
+    }
+  },
+
+  doChores: function (repair = false) {
+    if (!me.inTown) {
+      Role.backToTown();
+    }
+
+    let cancelFlags = [0x01, 0x02, 0x04, 0x08, 0x14, 0x16, 0x0c, 0x0f, 0x19, 0x1a];
+    let startTick = getTickCount();
+
+    if (HordeSettings.Debug.Verbose.chores) {
+      print("[ÿc5Debugÿc0] Start Town chores");
+    }
+
+    TeamData.save();
+
+    if (HordeSettings.Debug.Verbose.chores) {
+      print("[ÿc5Debugÿc0] Town chores prepare for sharing");
+    }
+
+    Attack.weaponSwitch(Attack.getPrimarySlot());
+
+    if (Sharing.isGearSharingEnabled()) {
+      this.doSharingChores(repair);
+    } else {
+      this.doNoSharingChores(repair);
+    }
+
+    if (Config.SortInventory) {
+      Town.sortInventory();
+    }
+
+    if (me.gametype !== 0) {
+      Role.mercCheck();
+    }
 
-		Quest.checkAndUseConsumable();
-		HordeStorage.stashQuestItems();
-		Town.heal();
-		Town.fillTome(518);
+    for (let i = 0; i < cancelFlags.length; i += 1) {
+      if (getUIFlag(cancelFlags[i])) {
+        delay(500);
+        me.cancel();
 
-		if (Config.FieldID) {
-			Town.fillTome(519);
-		}
+        break;
+      }
+    }
 
-		Town.buyPotions();
-		Town.buyKeys();
+    me.cancel();
 
-		if (me.gametype !== 0) {
-			Town.reviveMerc();
-		}
+    Town.goToTown(Party.lowestAct);
+    this.goToTownWp();
+
+    if (HordeSettings.logChar) {
+      MuleLogger.logChar();
+    }
 
-		this.goToTownWp();
-
-		if (!Party.waitSynchro("light_chores_done")) {
-			HordeDebug.logCriticalError("light chores", "light_chores_done synchro failed");
-			quit();
-		}
-	},
+    if (HordeSettings.Debug.Verbose.chores) {
+      print("[ÿc5Debugÿc0] Town chores wait all done");
+    }
 
-	doChores: function (repair = false) {
-		if (!me.inTown) {
-			Role.backToTown();
-		}
-
-		let cancelFlags = [0x01, 0x02, 0x04, 0x08, 0x14, 0x16, 0x0c, 0x0f, 0x19, 0x1a];
-		let startTick = getTickCount()
+    if (!Party.waitSynchro("chores_done")) {
+      HordeDebug.logCriticalError("town chores", "chores_done synchro failed");
+      quit();
+    }
 
-		if (HordeSettings.Debug.Verbose.chores) {
-			print("[ÿc5Debugÿc0] Start Town chores");
-		}
+    if (HordeSettings.Debug.Verbose.chores) {
+      if (Role.isLeader) {
+        HordeDebug.logScriptInfo("TownChores", "town chores total time: " + (getTickCount() - startTick) + " ms");
+      }
 
-		TeamData.save();
+      print("[ÿc5Debugÿc0] Town chores done");
+    }
 
-		if (HordeSettings.Debug.Verbose.chores) {
-			print("[ÿc5Debugÿc0] Town chores prepare for sharing");
-		}
+    return true;
+  },
 
-		Attack.weaponSwitch(Attack.getPrimarySlot());
+  doSharingChores: function (repair = false) {
+    let prepareTick = getTickCount();
 
-		if (Sharing.isGearSharingEnabled()) {
-			this.doSharingChores(repair);
-		} else {
-			this.doNoSharingChores(repair);
-		}
+    if (HordeSettings.Debug.Verbose.chores) {
+      print("[ÿc5Debugÿc0] Town chores with sharing");
+    }
 
-		if (Config.SortInventory) {
-			Town.sortInventory();
-		}
+    // Restore status, id items & craft
+    Quest.checkAndUseConsumable();
+    HordeStorage.stashQuestItems();
 
-		if (me.gametype !== 0) {
-			Role.mercCheck();
-		}
+    Town.heal();
+    Town.identify(Sharing.isGearSharingEnabled());
+    Town.buyPotions();
+    Town.buyKeys();
+    Town.fillTome(518);
+    Town.repair(repair);
 
-		for (let i = 0; i < cancelFlags.length; i += 1) {
-			if (getUIFlag(cancelFlags[i])) {
-				delay(500);
-				me.cancel();
+    if (me.gametype !== 0) {
+      Town.reviveMerc();
+    }
 
-				break;
-			}
-		}
+    Cubing.doCubing();
+    Runewords.makeRunewords();
+    //this.clearStash();
 
-		me.cancel();
+    this.goToTownWp();
 
-		Town.goToTown(Party.lowestAct);
-		this.goToTownWp();
+    if (HordeSettings.Debug.Verbose.chores) {
+      print("[ÿc5Debugÿc0] Town chores wait all prepared");
+    }
 
-		if (HordeSettings.logChar) {
-			MuleLogger.logChar();
-		}
+    if (!Party.waitSynchro("begin_gearing")) {
+      HordeDebug.logCriticalError("town chores", "begin_gearing synchro failed");
+      quit();
+    }
 
-		if (HordeSettings.Debug.Verbose.chores) {
-			print("[ÿc5Debugÿc0] Town chores wait all done");
-		}
+    if (HordeSettings.Debug.Verbose.chores) {
+      if (Role.isLeader) {
+        print("[ÿc5Debugÿc0] Prepare sharing time: " + (getTickCount() - prepareTick) + " ms");
+      }
 
-		if (!Party.waitSynchro("chores_done")) {
-			HordeDebug.logCriticalError("town chores", "chores_done synchro failed");
-			quit();
-		}
+      print("[ÿc5Debugÿc0] Town chores gear sharing");
+    }
 
-		if (HordeSettings.Debug.Verbose.chores) {
-			if (Role.isLeader) {
-				HordeDebug.logScriptInfo("TownChores", "town chores total time: " + (getTickCount() - startTick) + " ms");
-			}
+    // Share gear & try auto equip
+    let gearTick = getTickCount();
+
+    Sharing.shareGear();
+    Pickit.pickItems();
+    Item.autoEquip();
 
-			print("[ÿc5Debugÿc0] Town chores done");
-		}
+    if (me.gametype !== 0) {
+      Item.autoEquipMerc();
+    }
 
-		return true;
-	},
+    if (HordeSettings.Debug.Verbose.chores && Role.isLeader) {
+      HordeDebug.logScriptInfo("TownChores", "gear sharing time: " + (getTickCount() - gearTick) + " ms");
+    }
 
-	doSharingChores: function (repair = false) {
+    // Update highest town
+    if (this.needUpdateLowestAct) {
+      if (HordeSettings.Debug.Verbose.chores) {
+        print("[ÿc5Debugÿc0] Town chores update lowest act");
+      }
 
-		let prepareTick = getTickCount();
+      let lowestActTick = getTickCount();
 
-		if (HordeSettings.Debug.Verbose.chores) {
-			print("[ÿc5Debugÿc0] Town chores with sharing");
-		}
+      Quest.goToHighestTown();
+      Party.updateLowestAct();
 
-		//Restaure status, id items & craft
-		Quest.checkAndUseConsumable();
-		HordeStorage.stashQuestItems();
+      if (HordeSettings.Debug.Verbose.chores) {
+        if (Role.isLeader) {
+          print("[ÿc5Debugÿc0] Update lowest act: " + (getTickCount() - lowestActTick) + " ms");
+        }
 
-		Town.heal();
-		Town.identify(Sharing.isGearSharingEnabled());
-		Town.buyPotions();
-		Town.buyKeys();
-		Town.fillTome(518);
-		Town.repair(repair);
+        print("[ÿc5Debugÿc0] Town chores wait all ready selling");
+      }
 
-		if (me.gametype !== 0) {
-			Town.reviveMerc();
-		}
+      this.goToTownWp();
 
-		Cubing.doCubing();
-		Runewords.makeRunewords();
-		//this.clearStash();
+      this.needUpdateLowestAct = false;
+    }
 
-		this.goToTownWp();
+    if (HordeSettings.Debug.Verbose.chores) {
+      print("Town chores start selling");
+    }
 
-		if (HordeSettings.Debug.Verbose.chores) {
-			print("[ÿc5Debugÿc0] Town chores wait all prepared");
-		}
+    // Sell Inventory
+    Town.clearInventory(true);
+    HordeStorage.removeUnwearableItems();
+    HordeStorage.organize();
 
-		if (!Party.waitSynchro("begin_gearing")) {
-			HordeDebug.logCriticalError("town chores", "begin_gearing synchro failed");
-			quit();
-		}
+    if (HordeSettings.Debug.Verbose.chores) {
+      print("[ÿc5Debugÿc0] Town chores share gold");
+    }
 
-		if (HordeSettings.Debug.Verbose.chores) {
+    // Share gold if needed
+    Sharing.shareGold();
 
-			if (Role.isLeader) {
-				print("[ÿc5Debugÿc0] Prepare sharing time: " + (getTickCount() - prepareTick) + " ms");
-			}
+    this.goToTownWp();
 
-			print("[ÿc5Debugÿc0] Town chores gear sharing");
-		}
+    if (HordeSettings.Debug.Verbose.chores) {
+      print("[ÿc5Debugÿc0] Town chores Process shopping");
+    }
 
-		// Share gear & try auto equip
-		let gearTick = getTickCount();
+    // Go back to highest town & shop
+    Quest.goToHighestTown();
+    Town.shopItems();
+    Town.fillTome(518);
 
-		Sharing.shareGear();
-		Pickit.pickItems();
-		Item.autoEquip();
+    if (Config.FieldID) {
+      Town.fillTome(519);
+    }
 
-		if (me.gametype !== 0) {
-			Item.autoEquipMerc();
-		}
+    Town.buyPotions();
+    Town.buyKeys();
+    Town.repair(repair);
+    Town.gamble(); // need to update this to check against other players pickits
 
-		if (HordeSettings.Debug.Verbose.chores && Role.isLeader) {
-			HordeDebug.logScriptInfo("TownChores", "gear sharing time: " + (getTickCount() - gearTick) + " ms");
-		}
+    Town.stash(true);
+    Town.clearScrolls();
+  },
 
-		// Update highest town
-		if (this.needUpdateLowestAct) {
-			if (HordeSettings.Debug.Verbose.chores) {
-				print("[ÿc5Debugÿc0] Town chores update lowest act");
-			}
+  doNoSharingChores: function (repair = false) {
+    if (HordeSettings.Debug.Verbose.chores) {
+      print("[ÿc5Debugÿc0] Town chores no sharing");
+    }
 
-			let lowestActTick = getTickCount();
+    // Restore status, id items & craft
+    Quest.checkAndUseConsumable();
+    HordeStorage.stashQuestItems();
 
-			Quest.goToHighestTown();
-			Party.updateLowestAct();
+    Town.heal();
+    Town.identify(Sharing.isGearSharingEnabled());
+    Town.buyPotions();
+    Town.buyKeys();
+    Town.repair(repair);
+    Item.autoEquip();
 
-			if (HordeSettings.Debug.Verbose.chores) {
-				if (Role.isLeader) {
-					print("[ÿc5Debugÿc0] Update lowest act: " + (getTickCount() - lowestActTick) + " ms");
-				}
+    if (me.gametype !== 0) {
+      Item.autoEquipMerc();
+    }
 
-				print("[ÿc5Debugÿc0] Town chores wait all ready selling");
-			}
+    // Sell Inventory
+    Town.clearInventory(true);
+    HordeStorage.removeUnwearableItems();
 
-			this.goToTownWp();
+    Town.shopItems();
+    Town.fillTome(518);
 
-			this.needUpdateLowestAct = false;
-		}
+    if (Config.FieldID) {
+      Town.fillTome(519);
+    }
 
-		if (HordeSettings.Debug.Verbose.chores) {
-			print("Town chores start selling");
-		}
+    Town.gamble(); // Need to update this to check against other players pickits
 
-		// Sell Inventory
-		Town.clearInventory(true);
-		HordeStorage.removeUnwearableItems();
-		HordeStorage.organize();
+    Town.stash(true);
+    HordeStorage.organize();
+    Town.clearScrolls();
 
-		if (HordeSettings.Debug.Verbose.chores) {
-			print("[ÿc5Debugÿc0] Town chores share gold");
-		}
+    if (me.gametype !== 0) {
+      Town.reviveMerc();
+    }
 
-		// Share gold if needed
-		Sharing.shareGold();
+    Cubing.doCubing();
+    Runewords.makeRunewords();
 
-		this.goToTownWp();
+    //this.clearStash();
+    Item.autoEquip();
 
-		if (HordeSettings.Debug.Verbose.chores) {
-			print("[ÿc5Debugÿc0] Town chores Process shopping");
-		}
+    if (me.gametype !== 0) {
+      Item.autoEquipMerc();
+    }
 
-		// Go back to highest town & shop
-		Quest.goToHighestTown();
-		Town.shopItems();
-		Town.fillTome(518);
+    // Update highest town
+    if (this.needUpdateLowestAct) {
+      if (HordeSettings.Debug.Verbose.chores) {
+        print("Town chores update lowest act");
+      }
 
-		if (Config.FieldID) {
-			Town.fillTome(519);
-		}
+      let lowestActTick = getTickCount();
 
-		Town.buyPotions();
-		Town.buyKeys();
-		Town.repair(repair);
-		Town.gamble();//need to update this to check against other players pickits
+      Quest.goToHighestTown();
+      Party.updateLowestAct();
 
-		Town.stash(true);
-		Town.clearScrolls();
-	},
+      if (HordeSettings.Debug.Verbose.chores) {
+        if (Role.isLeader) {
+          print("[ÿc5Debugÿc0] Update lowest act: " + (getTickCount() - lowestActTick) + " ms");
+        }
+        
+        print("[ÿc5Debugÿc0] Town chores wait all ready selling");
+      }
 
-	doNoSharingChores: function (repair = false) {
+      this.goToTownWp();
 
-		if (HordeSettings.Debug.Verbose.chores) {
-			print("[ÿc5Debugÿc0] Town chores no sharing");
-		}
+      this.needUpdateLowestAct = false;
+    }
 
-		//Restaure status, id items & craft
-		Quest.checkAndUseConsumable();
-		HordeStorage.stashQuestItems();
+    if (HordeSettings.Debug.Verbose.chores) {
+      print("Town chores share gold");
+    }
 
-		Town.heal();
-		Town.identify(Sharing.isGearSharingEnabled());
-		Town.buyPotions();
-		Town.buyKeys();
-		Town.repair(repair);
-		Item.autoEquip();
+    // Share gold if needed
+    Sharing.shareGold();
 
-		if (me.gametype !== 0) {
-			Item.autoEquipMerc();
-		}
+    Town.buyPotions();
+    Town.buyKeys();
+    Town.repair(repair);
+    Town.fillTome(518);
 
-		//Sell Inventory
-		Town.clearInventory(true);
-		HordeStorage.removeUnwearableItems();
+    this.goToTownWp();
 
-		Town.shopItems();
-		Town.fillTome(518);
-
-		if (Config.FieldID) {
-			Town.fillTome(519);
-		}
-
-		Town.gamble(); // Need to update this to check against other players pickits
-
-		Town.stash(true);
-		HordeStorage.organize();
-		Town.clearScrolls();
-
-		if (me.gametype !== 0) {
-			Town.reviveMerc();
-		}
-
-		Cubing.doCubing();
-		Runewords.makeRunewords();
-
-		//this.clearStash();
-		Item.autoEquip();
-
-		if (me.gametype !== 0) {
-			Item.autoEquipMerc();
-		}
-
-		// Update highest town
-		if (this.needUpdateLowestAct) {
-			if (HordeSettings.Debug.Verbose.chores) {
-				print("Town chores update lowest act");
-			}
-
-			let lowestActTick = getTickCount();
-
-			Quest.goToHighestTown();
-			Party.updateLowestAct();
-
-			if (HordeSettings.Debug.Verbose.chores) {
-				if (Role.isLeader) {
-					print("[ÿc5Debugÿc0] Update lowest act: " + (getTickCount() - lowestActTick) + " ms");
-				}
-				print("[ÿc5Debugÿc0] Town chores wait all ready selling");
-			}
-
-			this.goToTownWp();
-
-			this.needUpdateLowestAct = false;
-		}
-
-		if (HordeSettings.Debug.Verbose.chores) {
-			print("Town chores share gold");
-		}
-
-		// Share gold if needed
-		Sharing.shareGold();
-
-		Town.buyPotions();
-		Town.buyKeys();
-		Town.repair(repair);
-		Town.fillTome(518);
-
-		this.goToTownWp();
-
-		// Go back to highest town & shop
-		Quest.goToHighestTown();
-	},
+    // Go back to highest town & shop
+    Quest.goToHighestTown();
+  },
 };
