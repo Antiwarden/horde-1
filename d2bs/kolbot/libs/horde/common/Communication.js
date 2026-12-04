@@ -206,6 +206,16 @@ var Communication = {
 
       } else if (msg.indexOf("orgtorch ") !== -1) {
         this.OrgTorch.onReceiveCommand(nick, msg);
+
+        // if a getter confirms receiving a waypoint we are sharing right now,
+        // remove him from the getter list and don't wait for him anymore
+      } else if (msg.indexOf("waypoint received ") === 0) {
+        let waypointIndex = parseInt(msg.slice("waypoint received ".length), 10);
+
+        if (!isNaN(waypointIndex)) {
+          Waypoint.acknowledgeWaypoint(nick, waypointIndex);
+        }
+
       } else if (msg.indexOf("ready ") !== -1) {
         this.Synchro.onReceiveCommand(nick, msg, ingame);
       } else if (msg.indexOf("sharing ") !== -1) {

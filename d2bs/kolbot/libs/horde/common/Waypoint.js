@@ -186,6 +186,11 @@ var Waypoint = {
 
     this.clickWP();
 
+    // tell the giver that we received the waypoint
+    if (this.hasWaypoint(this.waypointAreas[index])) {
+      Communication.sendToList(HordeSystem.allTeamProfiles, "waypoint received " + index);
+    }
+
     return true;
   },
 
@@ -331,8 +336,6 @@ var Waypoint = {
           }
         }
 
-        // Start max wp wait to account for town portal to WP walk
-        let wpWaitTime = getTickCount() + 25e4;
         delay(250);
 
         if (Pather.usePortal(null, null)) {
@@ -340,13 +343,10 @@ var Waypoint = {
           HordeTown.goToTownWp();
         }
 
-        // Here is some wrong, it is too long time to wait.
-        // Wait up to 3 minutes for team members to grab the waypoint.
-        for (let j = 0; j < 100; j += 1) {
-          if (playerList.length === 0) {
-            break;
-          }
+        let wpWaitTime = getTickCount() + 25e3;
 
+        // Wait up to 25 seconds for confirmations, then continue if one is missing.
+        for (let j = 0; j < 100 && playerList.length > 0; j += 1) {
           delay(250);
 
           // Check for Team Members every 5 seconds.
@@ -358,31 +358,37 @@ var Waypoint = {
             }
           }
 
+          // 25 seconds exceeded, move on with the next waypoint
           if (getTickCount() > wpWaitTime) {
             break;
           }
-
-          // This is broken, disabling
-          /*
-          player = getUnit(0); // Get nearby player unit.
-          do {
-            if (player.name !== me.name) {
-              //print("waypoint sharing : player name is " + player.name);
-              
-              if (playerList.indexOf(player.name) > -1) { // Player's name is on the list of players needing this Waypoint.
-                playerList.splice(playerList.indexOf(player.name), 1); // Remove player's name from the list.
-              }
-            }
-          } while (player.getNext()); // Loop thru all nearby player units.
-          */
         }
-
-
-        delay(2000);
       }
     }
 
     print("Done sharing Waypoints. Start receiving Waypoints.");
+  },
+
+  /**
+   * Remove a profile from the list of waypoint getters as soon as he acknowledged receiving it.
+   * @param {string} profile - The profile that we share the waypoint with.
+   * @param {number} index - The waypoint to share.
+   * @returns {void}
+   */
+  acknowledgeWaypoint: function (profile, index) {
+    let playerList = this.waypointsToShare[index];
+
+    if (!playerList) {
+      return;
+    }
+
+    for (let i = 0; i < playerList.length; i += 1) {
+      if (playerList[i].toLowerCase() === profile.toLowerCase()) {
+        playerList.splice(i, 1);
+
+        break;
+      }
+    }
   },
 
   receiveWaypoints: function () {
