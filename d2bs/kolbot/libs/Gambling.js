@@ -1,195 +1,184 @@
 /**
-*	@filename	Gambling.js
-*	@author		kolton
-*	@desc		multi-profile gambling system
-*/
+ * @filename  Gambling.js
+ * @author    kolton
+ * @desc      Multi-profile gambling system
+ */
 
 var Gambling = {
-	Teams: {
-//####################################################################################################
-		/* Gambling system for kolbot
+  /**
+   * Gambling system for kolbot
+   * 
+   * Allows lower level characters to get a steady income of gold to gamble LLD/VLLD items.
+   * Once set up properly, the gold finders will run their own games and join gamblers' games when they're out of gold.
+   * 
+   * @note
+   * - Not recommended for rings/amulets because of their high price (unless you want 3 gold finders to supply one gambler).
+   * - It's possible to have multiple teams of gamblers/gold finders.
+   * - Individual entries are separated by commas.
+   * 
+   * @example 
+   * "Gamble Team 1": { // Put a unique team name here.
+   *   goldFinders: ["GF Profile 1", "GF Profile 2"], // List of gold finder PROFILE names. They will join gamble games to drop gold
+   *   gamblers: ["Gambler 1", "Gambler 2"], // List of gambler PROFILE names. They will keep gambling and picking up gold from gold finders.
+   *   gambleGames: ["Gambling-", "HeyIGamble-"], // Games that gold finders will join, don't use numbers.
+   *   goldTrigger: 2500000, // Minimum amount of gold before giving it to gamblers.
+   *   goldReserve: 200000 // Amount of gold to keep after dropping.
+   * }
+   */
+  Teams: {
+    "": {
+      goldFinders: [""],
+      gamblers: [""],
+      gambleGames: [""],
+      goldTrigger: 0,
+      goldReserve: 0
+    }
+  },
 
-			Allows lower level characters to get a steady income of gold to gamble LLD/VLLD items
-			Not recommended for rings/amulets because of their high price (unless you want 3 gold finders to supply one gambler)
-			It's possible to have multiple teams of gamblers/gold finders. Individual entries are separated by commas.
+  inGame: false,
 
-			Setting up:
+  getInfo: function (profile) {
+    var i, j;
 
-			"Gamble Team 1": { // Put a unique team name here.
+    if (!profile) {
+      profile = me.profile;
+    }
 
-				goldFinders: ["GF Profile 1", "GF Profile 2"], // List of gold finder PROFILE names. They will join gamble games to drop gold
+    for (i in this.Teams) {
+      if (this.Teams.hasOwnProperty(i)) {
+        for (j = 0; j < this.Teams[i].goldFinders.length; j += 1) {
+          if (this.Teams[i].goldFinders[j].toLowerCase() === profile.toLowerCase()) {
+            this.Teams[i].goldFinder = true;
+            this.Teams[i].gambler = false;
 
-				gamblers: ["Gambler 1", "Gambler 2"], // List of gambler PROFILE names. They will keep gambling and picking up gold from gold finders.
+            return this.Teams[i];
+          }
+        }
 
-				gambleGames: ["Gambling-", "HeyIGamble-"], // Games that gold finders will join, don't use numbers.
+        for (j = 0; j < this.Teams[i].gamblers.length; j += 1) {
+          if (this.Teams[i].gamblers[j].toLowerCase() === profile.toLowerCase()) {
+            this.Teams[i].goldFinder = false;
+            this.Teams[i].gambler = true;
 
-				goldTrigger: 2500000, // Minimum amount of gold before giving it to gamblers.
+            return this.Teams[i];
+          }
+        }
+      }
+    }
 
-				goldReserve: 200000 // Amount of gold to keep after dropping.
-			}
+    return false;
+  },
 
-			Once set up properly, the gold finders will run their own games and join gamblers' games when they're out of gold.
-		*/
+  inGameCheck: function () {
+    var i, info = this.getInfo();
 
-		"Gamble Team 1": {
-			goldFinders: [""],
-			gamblers: [""],
-			gambleGames: [""],
+    if (info && info.goldFinder) {
+      for (i = 0; i < info.gambleGames.length; i += 1) {
+        if (info.gambleGames[i] && me.gamename.match(info.gambleGames[i], "i")) {
+          this.dropGold();
+          DataFile.updateStats("gold");
+          delay(5000);
+          quit();
+          //delay(10000);
 
-			goldTrigger: 2500000,
-			goldReserve: 200000
-		}
+          return true;
+        }
+      }
+    }
 
-//####################################################################################################
-	},
+    return false;
+  },
 
-	inGame: false,
+  dropGold: function () {
+    var info = this.getInfo();
 
-	getInfo: function (profile) {
-		var i, j;
+    if (info && info.goldFinder) {
+      Town.goToTown(1);
+      Town.move("stash");
 
-		if (!profile) {
-			profile = me.profile;
-		}
+      while (me.getStat(14) + me.getStat(15) > info.goldReserve) {
+        gold(me.getStat(14)); // drop current gold
+        Town.openStash();
 
-		for (i in this.Teams) {
-			if (this.Teams.hasOwnProperty(i)) {
-				for (j = 0; j < this.Teams[i].goldFinders.length; j += 1) {
-					if (this.Teams[i].goldFinders[j].toLowerCase() === profile.toLowerCase()) {
-						this.Teams[i].goldFinder = true;
-						this.Teams[i].gambler = false;
+        if (me.getStat(15) <= me.getStat(12) * 1e4) { // check stashed gold vs max carrying capacity
+          gold(me.getStat(15) - info.goldReserve, 4); // leave minGold in stash, pick the rest
+        } else {
+          gold(me.getStat(12) * 1e4, 4); // pick max carrying capacity
+        }
 
-						return this.Teams[i];
-					}
-				}
+        delay(1000);
+      }
+    }
+  },
 
-				for (j = 0; j < this.Teams[i].gamblers.length; j += 1) {
-					if (this.Teams[i].gamblers[j].toLowerCase() === profile.toLowerCase()) {
-						this.Teams[i].goldFinder = false;
-						this.Teams[i].gambler = true;
+  outOfGameCheck: function () {
+    var game, info = this.getInfo();
 
-						return this.Teams[i];
-					}
-				}
-			}
-		}
+    if (info && info.goldFinder && DataFile.getStats().gold >= info.goldTrigger) {
+      game = this.getGame();
 
-		return false;
-	},
+      if (game) {
+        D2Bot.printToConsole("Joining gold drop game.", 7);
 
-	inGameCheck: function () {
-		var i,
-			info = this.getInfo();
+        this.inGame = true;
+        me.blockMouse = true;
 
-		if (info && info.goldFinder) {
-			for (i = 0; i < info.gambleGames.length; i += 1) {
-				if (info.gambleGames[i] && me.gamename.match(info.gambleGames[i], "i")) {
-					this.dropGold();
-					DataFile.updateStats("gold");
-					delay(5000);
-					quit();
-					//delay(10000);
+        delay(2000);
+        joinGame(game[0], game[1]);
 
-					return true;
-				}
-			}
-		}
+        me.blockMouse = false;
 
-		return false;
-	},
+        delay(5000);
 
-	dropGold: function () {
-		var info = this.getInfo();
+        while (me.ingame) {
+          delay(1000);
+        }
 
-		if (info && info.goldFinder) {
-			Town.goToTown(1);
-			Town.move("stash");
+        this.inGame = false;
 
-			while (me.getStat(14) + me.getStat(15) > info.goldReserve) {
-				gold(me.getStat(14)); // drop current gold
-				Town.openStash();
+        return true;
+      }
+    }
 
-				if (me.getStat(15) <= me.getStat(12) * 1e4) { // check stashed gold vs max carrying capacity
-					gold(me.getStat(15) - info.goldReserve, 4); // leave minGold in stash, pick the rest
-				} else {
-					gold(me.getStat(12) * 1e4, 4); // pick max carrying capacity
-				}
+    return false;
+  },
 
-				delay(1000);
-			}
-		}
-	},
+  getGame: function () {
+    var i, game, info = this.getInfo();
 
-	outOfGameCheck: function () {
-		var game,
-			info = this.getInfo();
+    if (!info || !info.goldFinder) {
+      return false;
+    }
 
-		if (info && info.goldFinder && DataFile.getStats().gold >= info.goldTrigger) {
-			game = this.getGame();
+    function CheckEvent (mode, msg) {
+      var i;
 
-			if (game) {
-				D2Bot.printToConsole("Joining gold drop game.", 7);
+      if (mode === 4) {
+        for (i = 0; i < info.gambleGames.length; i += 1) {
+          if (info.gambleGames[i] && msg.match(info.gambleGames[i], "i")) {
+            game = msg.split("/");
 
-				this.inGame = true;
-				me.blockMouse = true;
+            break;
+          }
+        }
+      }
+    }
 
-				delay(2000);
-				joinGame(game[0], game[1]);
+    addEventListener("copydata", CheckEvent);
 
-				me.blockMouse = false;
+    game = null;
 
-				delay(5000);
+    for (i = 0; i < info.gamblers.length; i += 1) {
+      sendCopyData(null, info.gamblers[i], 0, me.profile);
+      delay(100);
 
-				while (me.ingame) {
-					delay(1000);
-				}
+      if (game) {
+        break;
+      }
+    }
 
-				this.inGame = false;
+    removeEventListener("copydata", CheckEvent);
 
-				return true;
-			}
-		}
-
-		return false;
-	},
-
-	getGame: function () {
-		var i, game,
-			info = this.getInfo();
-
-		if (!info || !info.goldFinder) {
-			return false;
-		}
-
-		function CheckEvent(mode, msg) {
-			var i;
-
-			if (mode === 4) {
-				for (i = 0; i < info.gambleGames.length; i += 1) {
-					if (info.gambleGames[i] && msg.match(info.gambleGames[i], "i")) {
-						game = msg.split('/');
-
-						break;
-					}
-				}
-			}
-		}
-
-		addEventListener('copydata', CheckEvent);
-
-		game = null;
-
-		for (i = 0; i < info.gamblers.length; i += 1) {
-			sendCopyData(null, info.gamblers[i], 0, me.profile);
-			delay(100);
-
-			if (game) {
-				break;
-			}
-		}
-
-		removeEventListener('copydata', CheckEvent);
-
-		return game;
-	}
+    return game;
+  }
 };
