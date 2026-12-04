@@ -1,126 +1,128 @@
 /**
- *	@title	AutoBuild.js
- *	@author	alogwe
- *	@desc	This script is included when any script includes libs/common/Config.js and calls Config.init().
- *			If enabled, loads a threaded helper script that will monitor changes in character level and
- *			upon level up detection, it will spend skill and stat points based on a configurable
- *			character build template file located in libs/config/Builds/*. Any skill and stat points
- *			obtained as quest rewards are currently invisible to this script and must be spent manually.
- *	@todo	Make this file "libs/config/Builds/README.txt"
+ * @title   AutoBuild.js
+ * @author  alogwe
+ * @desc    This script is included when any script includes libs/common/Config.js and calls Config.init().
+ *          If enabled, loads a threaded helper script that will monitor changes in character level and
+ *          upon level up detection, it will spend skill and stat points based on a configurable
+ *          character build template file located in libs/config/Builds/*. Any skill and stat points
+ *          obtained as quest rewards are currently invisible to this script and must be spent manually.
+ * @todo    Make this file "libs/config/Builds/README.txt"
  */
 js_strict(true);
 
-if (!isIncluded("common/Cubing.js")) { include("common/Cubing.js"); };
-if (!isIncluded("common/Prototypes.js")) { include("common/Prototypes.js"); };
-if (!isIncluded("common/Runewords.js")) { include("common/Runewords.js"); };
+// system libs
+if (!isIncluded("common/Cubing.js")) include("common/Cubing.js");
+if (!isIncluded("common/Prototypes.js")) include("common/Prototypes.js");
+if (!isIncluded("common/Runewords.js")) include("common/Runewords.js");
 
 var AutoBuild = new function AutoBuild () {
+  if (Config.AutoBuild.DebugMode) {
+    Config.AutoBuild.Verbose = true;
+  }
 
-	if (Config.AutoBuild.DebugMode) {
-		Config.AutoBuild.Verbose = true;
-	}
+  let debug = !!Config.AutoBuild.DebugMode;
+  let verbose = !!Config.AutoBuild.Verbose;
+  let configUpdateLevel = 0;
 
-	let debug = !!Config.AutoBuild.DebugMode
-	let verbose = !!Config.AutoBuild.Verbose
-	let configUpdateLevel = 0;
+  // Apply all Update functions from the build template in order from level 1 to me.charlvl.
+  // By reapplying all of the changes to the Config object, we preserve
+  // the state of the Config file without altering the saved char config.
+  function applyConfigUpdates () {
+    if (debug) {
+      myPrint("Updating build configuration from level " + configUpdateLevel + " to " + me.charlvl);
+    }
 
-	// Apply all Update functions from the build template in order from level 1 to me.charlvl.
-	// By reapplying all of the changes to the Config object, we preserve
-	// the state of the Config file without altering the saved char config.
-	function applyConfigUpdates () {
-		if (debug) {
-			myPrint("Updating build configuration from level " + configUpdateLevel + " to " + me.charlvl)
-		}
-		while (configUpdateLevel < me.charlvl) {
-			configUpdateLevel += 1;
-			if (AutoBuildTemplate[configUpdateLevel] !== undefined) {
-				AutoBuildTemplate[configUpdateLevel].Update.apply(Config); // TODO: Make sure this works
-			}
-		}
-	};
+    while (configUpdateLevel < me.charlvl) {
+      configUpdateLevel += 1;
 
-	function getBuildType () {
-		var build = Config.AutoBuild.Template;
+      if (AutoBuildTemplate[configUpdateLevel] !== undefined) {
+        AutoBuildTemplate[configUpdateLevel].Update.apply(Config); // TODO: Make sure this works
+      }
+    }
+  };
 
-		if (!build) {
-			myPrint("Config.AutoBuild.Template is either 'false', or invalid (" + build + ")");
-			throw new Error("Invalid build template, read libs/config/Builds/README.txt for information");
-		}
+  function getBuildType () {
+    var build = Config.AutoBuild.Template;
 
-		return build;
-	};
+    if (!build) {
+      myPrint("Config.AutoBuild.Template is either 'false', or invalid (" + build + ")");
+      throw new Error("Invalid build template, read libs/config/Builds/README.txt for information");
+    }
 
-	function getCurrentScript () {
-		return getScript(true).name.toLowerCase();
-	};
+    return build;
+  };
 
-	function getLogFilename () {
-		var d = new Date();
-		var dateString = d.getMonth() + "_" + d.getDate() + "_" + d.getFullYear();
+  function getCurrentScript () {
+    return getScript(true).name.toLowerCase();
+  };
 
-		return "logs/AutoBuild." + me.realm + "." + me.charname + "." + dateString + ".log";
-	};
+  function getLogFilename () {
+    var d = new Date();
+    var dateString = d.getMonth() + "_" + d.getDate() + "_" + d.getFullYear();
 
-	function getTemplateFilename () {
-		var classname = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"][me.classid];
-		var build = getBuildType();
-		var template = "config/Builds/" + classname + "." + build + ".js";
+    return "logs/AutoBuild." + me.realm + "." + me.charname + "." + dateString + ".log";
+  };
 
-		return template.toLowerCase();
-	};
+  function getTemplateFilename () {
+    var classname = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"][me.classid];
+    var build = getBuildType();
+    var template = "config/Builds/" + classname + "." + build + ".js";
 
-	function initialize () {
-		var currentScript = getCurrentScript();
-		var template = getTemplateFilename();
+    return template.toLowerCase();
+  };
 
-		myPrint("Including build template " + template + " into " + currentScript);
+  function initialize () {
+    var currentScript = getCurrentScript();
+    var template = getTemplateFilename();
 
-		if (!include(template)) {
-			throw new Error("Failed to include template: " + template);
-		}
+    myPrint("Including build template " + template + " into " + currentScript);
 
-		// Only load() helper thread from default.dbj if it isn't loaded
-		if (currentScript === "default.dbj" && !getScript("tools\\autobuildthread.js")) {
-			load("tools/autobuildthread.js");
-		}
+    if (!include(template)) {
+      throw new Error("Failed to include template: " + template);
+    }
 
-		// All threads except autobuildthread.js use this event listener
-		// to update their thread-local Config object
-		if (currentScript !== "tools\\autobuildthread.js") {
-			addEventListener("scriptmsg", levelUpHandler);
-		}
+    // Only load() helper thread from default.dbj if it isn't loaded
+    if (currentScript === "default.dbj" && !getScript("tools\\autobuildthread.js")) {
+      load("tools/autobuildthread.js");
+    }
 
-		// Resynchronize our Config object with all past changes made to it by AutoBuild system
-		applyConfigUpdates();
-	};
+    // All threads except autobuildthread.js use this event listener
+    // to update their thread-local Config object
+    if (currentScript !== "tools\\autobuildthread.js") {
+      addEventListener("scriptmsg", levelUpHandler);
+    }
 
-	function levelUpHandler (obj) {
-		if (typeof obj === "object" && obj.hasOwnProperty("event") && obj["event"] === "level up") {
-			applyConfigUpdates();
-		}
-	};
+    // Resynchronize our Config object with all past changes made to it by AutoBuild system
+    applyConfigUpdates();
+  };
 
-	function log (message) {
-		FileTools.appendText(getLogFilename(), message + "\n");
-	};
+  function levelUpHandler (obj) {
+    if (typeof obj === "object" && obj.hasOwnProperty("event") && obj["event"] === "level up") {
+      applyConfigUpdates();
+    }
+  };
 
-	// Only print to console from autobuildthread.js,
-	// but log from all scripts
-	function myPrint () {
-		var args = Array.prototype.slice.call(arguments);
-		args.unshift("[ÿc4AutoBuild.jsÿc0]");
-		var result = args.join(" ");
+  function log (message) {
+    FileTools.appendText(getLogFilename(), message + "\n");
+  };
 
-		if (verbose) {
-			print.call(this, result);
-		}
-		if (debug) {
-			log.call(this, result);
-		}
-	};
+  // Only print to console from autobuildthread.js,
+  // but log from all scripts
+  function myPrint () {
+    var args = Array.prototype.slice.call(arguments);
+    args.unshift("[ÿc4AutoBuild.jsÿc0]");
+    var result = args.join(" ");
 
-	this.print = myPrint;
-	this.initialize = initialize;
-	this.applyConfigUpdates = applyConfigUpdates;
+    if (verbose) {
+      print.call(this, result);
+    }
 
+    if (debug) {
+      log.call(this, result);
+    }
+  };
+
+  this.print = myPrint;
+  this.initialize = initialize;
+  this.applyConfigUpdates = applyConfigUpdates;
 };
