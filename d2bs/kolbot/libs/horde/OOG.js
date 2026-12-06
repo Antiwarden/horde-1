@@ -10,8 +10,8 @@ var HordeOOG = {
     if (profile !== undefined) {
       print("Search character info for profile: " + profile);
 
-      let charSettings = HordeSystem.team.profiles[profile];
-      let info = {
+      const charSettings = HordeSystem.team.profiles[profile];
+      const info = {
         account: charSettings.account,
         charName: charSettings.character,
         ladder: HordeSystem.team.ladder,
@@ -32,7 +32,7 @@ var HordeOOG = {
     }
 
     if (profile) {
-      let charInfo = this.findCharacterInfo(profile);
+      const charInfo = this.findCharacterInfo(profile);
 
       if (charInfo) {
         if (ControlAction.getCharacters().length >= 8) { // Premade account that's already full
@@ -63,14 +63,14 @@ var HordeOOG = {
   },
 
   findCharacterConfig: function (profile) {
-    let files = dopen("libs/config/").getFiles();
+    const files = dopen("libs/config/").getFiles();
     let result = undefined;
 
     for (let i = 0 ; i < files.length ; i += 1) {
-      let file = files[i];
+      const file = files[i];
 
       if (file.indexOf(".js") !== -1) {
-        let fileName = file.split(".");
+        const fileName = file.split(".");
 
         if (fileName.length === 3) {
           if (fileName[1] === profile) {

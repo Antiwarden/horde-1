@@ -9,7 +9,7 @@ var D2Bot = {
   handle: 0,
 
   init: function () {
-    var handle = DataFile.getStats().handle;
+    const handle = DataFile.getStats().handle;
 
     if (handle) {
       this.handle = handle;
@@ -23,14 +23,14 @@ var D2Bot = {
   },
 
   printToConsole: function (msg, color, tooltip, trigger) {
-    var printObj = {
+    const printObj = {
       msg: msg,
       color: color || 0,
       tooltip: tooltip || "",
       trigger: trigger || ""
     };
 
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "printToConsole",
       args: [JSON.stringify(printObj)]
@@ -40,7 +40,7 @@ var D2Bot = {
   },
 
   printToItemLog: function (itemObj) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "printToItemLog",
       args: [JSON.stringify(itemObj)]
@@ -50,7 +50,7 @@ var D2Bot = {
   },
 
   uploadItem: function (itemObj) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "uploadItem",
       args: [JSON.stringify(itemObj)]
@@ -60,7 +60,7 @@ var D2Bot = {
   },
 
   writeToFile: function (filename, msg) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "writeToFile",
       args: [filename, msg]
@@ -70,7 +70,7 @@ var D2Bot = {
   },
 
   postToIRC: function (ircProfile, recepient, msg) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "postToIRC",
       args: [ircProfile, recepient, msg]
@@ -80,7 +80,7 @@ var D2Bot = {
   },
 
   ircEvent: function (mode) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "ircEvent",
       args: [mode ? "true" : "false"]
@@ -90,7 +90,7 @@ var D2Bot = {
   },
 
   notify: function (msg) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "notify",
       args: [msg]
@@ -100,7 +100,7 @@ var D2Bot = {
   },
 
   saveItem: function (itemObj) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "saveItem",
       args: [JSON.stringify(itemObj)]
@@ -110,7 +110,7 @@ var D2Bot = {
   },
 
   updateStatus: function (msg) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "updateStatus",
       args: [msg]
@@ -120,7 +120,7 @@ var D2Bot = {
   },
 
   updateRuns: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "updateRuns",
       args: []
@@ -130,7 +130,7 @@ var D2Bot = {
   },
 
   updateChickens: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "updateChickens",
       args: []
@@ -140,7 +140,7 @@ var D2Bot = {
   },
 
   updateDeaths: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "updateDeaths",
       args: []
@@ -150,7 +150,7 @@ var D2Bot = {
   },
 
   requestGameInfo: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "requestGameInfo",
       args: []
@@ -160,7 +160,7 @@ var D2Bot = {
   },
 
   restart: function (keySwap) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "restartProfile",
       args: arguments.length > 0 ? [me.profile, keySwap] : [me.profile]
@@ -170,7 +170,7 @@ var D2Bot = {
   },
 
   CDKeyInUse: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "CDKeyInUse",
       args: []
@@ -180,7 +180,7 @@ var D2Bot = {
   },
 
   CDKeyDisabled: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "CDKeyDisabled",
       args: []
@@ -190,7 +190,7 @@ var D2Bot = {
   },
 
   CDKeyRD: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "CDKeyRD",
       args: []
@@ -204,7 +204,7 @@ var D2Bot = {
       profile = me.profile;
     }
 
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "stop",
       args: [profile, release ? "True" : "False"]
@@ -214,7 +214,7 @@ var D2Bot = {
   },
 
   start: function (profile) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "start",
       args: [profile]
@@ -224,7 +224,7 @@ var D2Bot = {
   },
 
   startSchedule: function (profile) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "startSchedule",
       args: [profile]
@@ -234,7 +234,7 @@ var D2Bot = {
   },
 
   stopSchedule: function (profile) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "stopSchedule",
       args: [profile]
@@ -244,7 +244,7 @@ var D2Bot = {
   },
 
   updateCount: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "updateCount",
       args: ["1"]
@@ -254,7 +254,7 @@ var D2Bot = {
   },
 
   shoutGlobal: function (msg, mode) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "shoutGlobal",
       args: [msg, mode]
@@ -264,7 +264,7 @@ var D2Bot = {
   },
 
   heartBeat: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "heartBeat",
       args: []
@@ -275,7 +275,7 @@ var D2Bot = {
   },
 
   sendWinMsg: function (wparam, lparam) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "winmsg",
       args: [wparam, lparam]
@@ -292,7 +292,7 @@ var D2Bot = {
 
   // Profile to profile communication
   joinMe: function (profile, gameName, gameCount, gamePass, isUp) {
-    var obj = {
+    const obj = {
       gameName: gameName + gameCount,
       gamePass: gamePass,
       inGame: isUp === "yes"
@@ -302,7 +302,7 @@ var D2Bot = {
   },
 
   requestGame: function (profile) {
-    var obj = {
+    const obj = {
       profile: me.profile
     };
 
@@ -310,7 +310,7 @@ var D2Bot = {
   },
 
   getProfile: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "getProfile",
       args: []
@@ -320,7 +320,7 @@ var D2Bot = {
   },
 
   setProfile: function (account, password, character, difficulty, realm, infoTag, gamePath) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "setProfile",
       args: [account, password, character, difficulty, realm, infoTag, gamePath]
@@ -330,7 +330,7 @@ var D2Bot = {
   },
 
   setTag: function (tag) {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "setTag",
       args: [JSON.stringify(tag)]
@@ -343,7 +343,7 @@ var D2Bot = {
   store: function (info) {
     this.remove();
 
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "store",
       args: [me.profile, info]
@@ -354,7 +354,7 @@ var D2Bot = {
 
   // Get info from d2bot# cache
   retrieve: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "retrieve",
       args: [me.profile]
@@ -365,7 +365,7 @@ var D2Bot = {
 
   // Delete info from d2bot# cache
   remove: function () {
-    var obj = {
+    const obj = {
       profile: me.profile,
       func: "delete",
       args: [me.profile]
@@ -377,9 +377,7 @@ var D2Bot = {
 
 var DataFile = {
   create: function () {
-    var obj, string;
-
-    obj = {
+    const obj = {
       runs: 0,
       experience: 0,
       deaths: 0,
@@ -393,7 +391,7 @@ var DataFile = {
       nextGame: ""
     };
 
-    string = JSON.stringify(obj);
+    const string = JSON.stringify(obj);
 
     //FileTools.writeText("data/" + me.profile + ".json", string);
     Misc.fileAction("data/" + me.profile + ".json", 1, string);
@@ -402,14 +400,14 @@ var DataFile = {
   },
 
   getObj: function () {
-    var obj, string;
-
     if (!FileTools.exists("data/" + me.profile + ".json")) {
       DataFile.create();
     }
 
     //string = FileTools.readText("data/" + me.profile + ".json");
-    string = Misc.fileAction("data/" + me.profile + ".json", 0);
+    const string = Misc.fileAction("data/" + me.profile + ".json", 0);
+
+    let obj;
 
     try {
       obj = JSON.parse(string);
@@ -424,11 +422,22 @@ var DataFile = {
 
     print("Error reading DataFile. Using null values.");
 
-    return { runs: 0, experience: 0, lastArea: "", gold: 0, level: 0, name: "", gameName: "", ingameTick: 0, handle: 0, nextGame: "" };
+    return {
+      runs: 0,
+      experience: 0,
+      lastArea: "",
+      gold: 0,
+      level: 0,
+      name: "",
+      gameName: "",
+      ingameTick: 0,
+      handle: 0,
+      nextGame: ""
+    };
   },
 
   getStats: function () {
-    var obj = this.getObj();
+    const obj = this.getObj();
 
     return Misc.clone(obj);
   },
@@ -438,7 +447,7 @@ var DataFile = {
       delay(100);
     }
 
-    var i, obj, string, statArr = [];
+    let statArr = [];
 
     if (typeof arg === "object") {
       statArr = arg.slice();
@@ -448,9 +457,9 @@ var DataFile = {
       statArr.push(arg);
     }
 
-    obj = this.getObj();
+    const obj = this.getObj();
 
-    for (i = 0; i < statArr.length; i += 1) {
+    for (let i = 0; i < statArr.length; i += 1) {
       switch (statArr[i]) {
       case "experience":
         obj.experience = me.getStat(13);
@@ -492,7 +501,7 @@ var DataFile = {
       }
     }
 
-    string = JSON.stringify(obj);
+    const string = JSON.stringify(obj);
 
     //FileTools.writeText("data/" + me.profile + ".json", string);
     Misc.fileAction("data/" + me.profile + ".json", 1, string);
@@ -503,7 +512,8 @@ var ControlAction = {
   mutedKey: false,
 
   timeoutDelay: function (text, time, stopfunc, arg) {
-    var currTime = 0, endTime = getTickCount() + time;
+    let currTime = 0;
+    const endTime = getTickCount() + time;
 
     while (getTickCount() < endTime) {
       if (typeof stopfunc === "function" && stopfunc(arg)) {
@@ -521,7 +531,7 @@ var ControlAction = {
   },
 
   click: function (type, x, y, xsize, ysize, targetx, targety) {
-    var control = getControl(type, x, y, xsize, ysize);
+    const control = getControl(type, x, y, xsize, ysize);
 
     if (!control) {
       print("control not found " + type + " " + x + " " + y + " location " + getLocation());
@@ -539,13 +549,13 @@ var ControlAction = {
       return false;
     }
 
-    var currText, control = getControl(type, x, y, xsize, ysize);
+    const control = getControl(type, x, y, xsize, ysize);
 
     if (!control) {
       return false;
     }
 
-    currText = control.text;
+    let currText = control.text;
 
     if (currText && currText === text) {
       return true;
@@ -567,7 +577,7 @@ var ControlAction = {
   },
 
   getText: function (type, x, y, xsize, ysize) {
-    var control = getControl(type, x, y, xsize, ysize);
+    const control = getControl(type, x, y, xsize, ysize);
 
     if (!control) {
       return false;
@@ -579,9 +589,10 @@ var ControlAction = {
   joinChannel: function (channel) {
     me.blockMouse = true;
 
-    var i, currChan, tick,
-      rval = false,
-      timeout = 5000;
+    const timeout = 5000;
+
+    let rval = false;
+    let tick;
 
     MainLoop:
     while (true) {
@@ -591,10 +602,10 @@ var ControlAction = {
 
         break;
       case 3: // Chat
-        currChan = this.getText(4, 28, 138, 354, 60); // returns array
+        const currChan = this.getText(4, 28, 138, 354, 60); // returns array
 
         if (currChan) {
-          for (i = 0; i < currChan.length; i += 1) {
+          for (let i = 0; i < currChan.length; i += 1) {
             if (currChan[i].split(" (") && currChan[i].split(" (")[0].toLowerCase() === channel.toLowerCase()) {
               rval = true;
 
@@ -630,8 +641,6 @@ var ControlAction = {
   },
 
   createGame: function (name, pass, diff, delay) {
-    var control;
-
     ControlAction.setText(1, 432, 162, 158, 20, name);
     ControlAction.setText(1, 432, 217, 158, 20, pass);
 
@@ -645,7 +654,7 @@ var ControlAction = {
 
       break;
     case "Highest":
-      control = getControl(6, 698, 381, 16, 16);
+      let control = getControl(6, 698, 381, 16, 16);
 
       if (control.disabled !== 4) {
         ControlAction.click(6, 698, 381, 16, 16); // Click Hell
@@ -687,15 +696,15 @@ var ControlAction = {
       throw new Error("clickRealm: Invalid realm!");
     }
 
-    var control, currentRealm;
-
     me.blockMouse = true;
 
     MainLoop:
     while (true) {
       switch (getLocation()) {
       case 8:
-        control = getControl(6, 264, 391, 272, 25);
+        const control = getControl(6, 264, 391, 272, 25);
+
+        let currentRealm;
 
         if (control) {
           switch (control.text.split(getLocaleString(11049).substring(0, getLocaleString(11049).length - 2))[1]) {
@@ -743,15 +752,14 @@ var ControlAction = {
   loginAccount: function (info) {
     me.blockMouse = true;
 
-    var tick, locTick;
-    var realms = {
+    const realms = {
       "uswest": 0,
       "useast": 1,
       "asia": 2,
       "europe": 3
     };
 
-    tick = getTickCount();
+    const tick = getTickCount();
 
     MainLoop:
     while (true) {
@@ -790,7 +798,7 @@ var ControlAction = {
         break;
       case 42: // empty char screen
         // make sure we're not on connecting screen
-        locTick = getTickCount();
+        const locTick = getTickCount();
 
         while (getTickCount() - locTick < 3000 && getLocation() === 42) {
           delay(25);
@@ -827,7 +835,7 @@ var ControlAction = {
   makeAccount: function (info) {
     me.blockMouse = true;
 
-    var realms = {
+    const realms = {
       "uswest": 0,
       "useast": 1,
       "asia": 2,
@@ -889,9 +897,7 @@ var ControlAction = {
   },
 
   findCharacter: function (info) {
-    var control, text, tick, count = 0;
-
-    tick = getTickCount();
+    const tick = getTickCount();
 
     while (getLocation() !== 12) {
       if (getTickCount() - tick >= 5000) {
@@ -904,15 +910,17 @@ var ControlAction = {
     // start from beginning of the char list
     sendKey(0x24);
 
+    let count = 0;
+
     while (getLocation() === 12 && count < 24) {
-      control = getControl(4, 37, 178, 200, 92);
+      let control = getControl(4, 37, 178, 200, 92);
 
       if (control) {
         do {
-          text = control.getText();
+          const text = control.getText();
 
           if (text instanceof Array && typeof text[1] === "string") {
-            count++;
+            count += 1;
 
             if (text[1].toLowerCase() === info.charName.toLowerCase()) {
               return true;
@@ -935,6 +943,7 @@ var ControlAction = {
 
           me.blockMouse = false;
         }
+
       } else { // no further check necessary
         break;
       }
@@ -945,19 +954,19 @@ var ControlAction = {
 
   // get all characters
   getCharacters: function () {
-    var control, text,
-      count = 0,
-      list = [];
+    const list = [];
 
     // start from beginning of the char list
     sendKey(0x24);
 
+    let count = 0;
+
     while (getLocation() === 12 && count < 24) {
-      control = getControl(4, 37, 178, 200, 92);
+      let control = getControl(4, 37, 178, 200, 92);
 
       if (control) {
         do {
-          text = control.getText();
+          const text = control.getText();
 
           if (text instanceof Array && typeof text[1] === "string") {
             count++;
@@ -996,14 +1005,14 @@ var ControlAction = {
 
   // get character position
   getPosition: function () {
-    var control, text, position = 0;
+    let position = 0;
 
     if (getLocation() === 12) {
-      control = getControl(4, 37, 178, 200, 92);
+      const control = getControl(4, 37, 178, 200, 92);
 
       if (control) {
         do {
-          text = control.getText();
+          const text = control.getText();
 
           if (text instanceof Array && typeof text[1] === "string") {
             position += 1;
@@ -1018,8 +1027,6 @@ var ControlAction = {
   loginCharacter: function (info, startFromTop = true) {
     me.blockMouse = true;
 
-    var control, text, count = 0;
-
     if (startFromTop) { // start from beginning of the char list
       sendKey(0x24);
     }
@@ -1028,18 +1035,20 @@ var ControlAction = {
     while (getLocation() !== 1) { // cycle until in lobby
       switch (getLocation()) {
       case 12: // character select
-        control = getControl(4, 37, 178, 200, 92);
+        let control = getControl(4, 37, 178, 200, 92);
+        let count = 0;
 
         if (control) {
           do {
-            text = control.getText();
+            const text = control.getText();
 
             if (text instanceof Array && typeof text[1] === "string") {
-              count++;
+              count += 1;
 
               if (text[1].toLowerCase() === info.charName.toLowerCase()) {
                 control.click();
                 this.click(6, 627, 572, 128, 35);
+
                 me.blockMouse = false;
 
                 return true;
@@ -1058,6 +1067,7 @@ var ControlAction = {
             sendKey(0x28);
             sendKey(0x28);
           }
+
         } else { // no further check necessary
           break MainLoop;
         }
@@ -1089,13 +1099,11 @@ var ControlAction = {
       info.charClass = "barbarian";
     }
 
-    var control, clickCoords = [];
-
     while (getLocation() !== 1) { // cycle until in lobby
       switch (getLocation()) {
       case 12: // character select
       case 42: // empty character select
-        control = getControl(6, 33, 528, 168, 60);
+        const control = getControl(6, 33, 528, 168, 60);
 
         if (control && control.disabled === 4) { // Create Character greyed out
           me.blockMouse = false;
@@ -1107,6 +1115,8 @@ var ControlAction = {
 
         break;
       case 29: // select character
+        let clickCoords = [];
+
         switch (info.charClass) {
         case "barbarian":
           clickCoords = [400, 280];
@@ -1199,13 +1209,11 @@ var ControlAction = {
       info.charClass = "barbarian";
     }
 
-    var control, clickCoords = [];
-
     while (getLocation() !== 1) { // cycle until in lobby
       switch (getLocation()) {
       case 12: // character select
       case 42: // empty character select
-        control = getControl(6, 33, 528, 168, 60);
+        const control = getControl(6, 33, 528, 168, 60);
 
         if (control && control.disabled === 4) { // Create Character greyed out
           me.blockMouse = false;
@@ -1218,6 +1226,8 @@ var ControlAction = {
         break;
       case 15: // select character
       case 29: // new character
+        let clickCoords = [];
+
         switch (info.charClass) {
         case "barbarian":
           clickCoords = [400, 280];
@@ -1304,14 +1314,12 @@ var ControlAction = {
 
   // Test version - modified core only
   getGameList: function () {
-    var i, text, gameList;
-
-    text = this.getText(4, 432, 393, 160, 173);
+    const text = this.getText(4, 432, 393, 160, 173);
 
     if (text) {
-      gameList = [];
+      const gameList = [];
 
-      for (i = 0; i < text.length; i += 1) {
+      for (let i = 0; i < text.length; i += 1) {
         gameList.push({
           gameName: text[i][0],
           players: text[i][1]
@@ -1327,9 +1335,8 @@ var ControlAction = {
 
 var ShitList = {
   create: function () {
-    var string, obj = { shitlist: [] };
-
-    string = JSON.stringify(obj);
+    const obj = { shitlist: [] };
+    const string = JSON.stringify(obj);
 
     //FileTools.writeText("shitlist.json", string);
     Misc.fileAction("shitlist.json", 1, string);
@@ -1338,9 +1345,10 @@ var ShitList = {
   },
 
   getObj: function () {
-    var obj,
-      //string = FileTools.readText("shitlist.json");
-      string = Misc.fileAction("shitlist.json", 0);
+    let obj;
+    
+    //const string = FileTools.readText("shitlist.json");
+    const string = Misc.fileAction("shitlist.json", 0);
 
     try {
       obj = JSON.parse(string);
@@ -1358,25 +1366,21 @@ var ShitList = {
   },
 
   read: function () {
-    var obj;
-
     if (!FileTools.exists("shitlist.json")) {
       this.create();
     }
 
-    obj = this.getObj();
+    const obj = this.getObj();
 
     return obj.shitlist;
   },
 
   add: function (name) {
-    var obj, string;
-
-    obj = this.getObj();
-
+    const obj = this.getObj();
+    
     obj.shitlist.push(name);
 
-    string = JSON.stringify(obj);
+    const string = JSON.stringify(obj);
 
     //FileTools.writeText("shitlist.json", string);
     Misc.fileAction("shitlist.json", 1, string);
