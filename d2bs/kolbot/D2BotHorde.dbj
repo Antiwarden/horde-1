@@ -814,6 +814,7 @@ function hordeLocationAction () {
       if (!leader) {
         leader = [];
 
+        // eslint-disable-next-line prefer-const
         for (let i in JoinSettings) {
           if (JoinSettings.hasOwnProperty(i) && typeof i === "string") {
             for (let j = 0; j < JoinSettings[i].length; j += 1) {

@@ -297,6 +297,7 @@ var Waypoint = {
   giveWaypoints: function () {
     print("[ÿc2Start giveWaypointsÿc0] :: Start sharing Waypoints");
 
+    // eslint-disable-next-line prefer-const
     for (let i in this.waypointsToShare) {
       while (this.waypointsToReceive.length) {
         // Convert Waypoint.waypointsToShare element to a number (it is a string at this point)

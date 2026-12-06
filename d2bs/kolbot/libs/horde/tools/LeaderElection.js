@@ -180,6 +180,7 @@ var LeaderElection = {
   getElectionEvaluatedQuests: function (diff) {
     const questsToEvaluate = [];
 
+    // eslint-disable-next-line prefer-const
     for (let sequence in Sequencer.questSequences[diff]) {
       if (Quest.sequenceToQuest.hasOwnProperty(sequence)) {
         for (let i = 0; i < Quest.sequenceToQuest[sequence].length; i += 1) {

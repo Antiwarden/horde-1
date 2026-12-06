@@ -178,6 +178,7 @@ var GameData = {
     };
 
     function checkmon (monID) {
+      // eslint-disable-next-line prefer-const
       for (let k in resists) {
         resists[k] = Math.max(resists[k], MonsterData[monID][k]);
       }
