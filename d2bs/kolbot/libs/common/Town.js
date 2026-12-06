@@ -182,6 +182,7 @@ var Town = {
     const questIds = [
       524, // Scroll of Inifuss
       525, // Key to Cairn Stones
+      88, // Wirt's Leg
       549, // Horadric Cube
       92,  // Staff of Kings
       521, // Viper Amulet
