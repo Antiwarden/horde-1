@@ -174,7 +174,7 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
 
     tome = akara.getItem("tbk");
 
-    if (tome.buy()) {
+    if (tome && tome.buy()) {
       tome = me.getItem("tbk");
 
       if (tome) {
