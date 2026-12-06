@@ -77,8 +77,6 @@ var Town = {
       this.goToTown();
     }
 
-    var cancelFlags = [0x01, 0x02, 0x04, 0x08, 0x14, 0x16, 0x0c, 0x0f, 0x19, 0x1a];
-
     Attack.weaponSwitch(Attack.getPrimarySlot());
 
     this.heal();
@@ -116,6 +114,20 @@ var Town = {
 
     this.clearScrolls();
 
+    /** @see d2bs\kolbot\sdk\uiflag.txt */
+    const cancelFlags = [
+      0x01, // Inventory Tab open
+      0x02, // Character Stat Tab open
+      0x04, // Quick sell
+      0x08, // NPC Menu open
+      0x14, // Waypoint Menu open
+      0x16, // Party Tab open
+      0x0c, // Shop open at NPC
+      0x0f, // Quest Tab open
+      0x19, // Stash Tab open
+      0x1a // Cube Tab open
+    ];
+
     for (let i = 0; i < cancelFlags.length; i += 1) {
       if (getUIFlag(cancelFlags[i])) {
         delay(500);
@@ -137,10 +149,10 @@ var Town = {
       this.goToTown(3);
       this.move(NPC.Meshif);
 
-      let npc = getUnit(1, NPC.Meshif);
+      const meshif = getUnit(1, NPC.Meshif);
 
-      if (npc) {
-        npc.openMenu();
+      if (meshif) {
+        meshif.openMenu();
         me.cancel();
       }
     }
@@ -149,18 +161,18 @@ var Town = {
       this.goToTown(3);
       this.move(NPC.Alkor);
 
-      let npc = getUnit(1, NPC.Alkor);
+      const alkor = getUnit(1, NPC.Alkor);
 
-      if (npc) {
+      if (alkor) {
         for (let i = 0; i < 2; i += 1) {
-          npc.openMenu();
+          alkor.openMenu();
           me.cancel();
         }
       }
     }
 
     if (me.getItem(545)) {
-      let item = me.getItem(545);
+      const item = me.getItem(545);
 
       if (item.location > 3) {
         this.openStash();
@@ -171,8 +183,9 @@ var Town = {
   },
 
   /**
-   * Check whether an item is a quest/cannot-be-sold item
-   * @param {ItemUnit} item
+   * Check whether an item is a quest/cannot-be-sold item.
+   * Selling an unsellable item causes game timeouts.
+   * @param {object} item
    * @returns {boolean}
    */
   isQuestItem: function (item) {
@@ -312,9 +325,9 @@ var Town = {
 
     let needPots = false;
     let needBuffer = true;
-    let buffer = { hp: 0, mp: 0 };
+    const buffer = { hp: 0, mp: 0 };
 
-    let beltSize = Storage.BeltSize();
+    const beltSize = Storage.BeltSize();
     let col = this.checkColumns(beltSize);
 
     // HP/MP Buffer
@@ -373,7 +386,7 @@ var Town = {
       this.goToTown(4);
     }
 
-    let npc = this.initNPC("Shop", "buyPotions");
+    const npc = this.initNPC("Shop", "buyPotions");
 
     if (!npc) {
       return false;
@@ -475,8 +488,8 @@ var Town = {
    * @returns {[number, number, number, number]}
    */
   checkColumns: function (beltSize) {
-    let col = [beltSize, beltSize, beltSize, beltSize];
-    let pot = me.getItem(-1, 2); // Mode 2 = in belt
+    const col = [beltSize, beltSize, beltSize, beltSize];
+    const pot = me.getItem(-1, 2); // Mode 2 = in belt
 
     // No potions
     if (!pot) {
@@ -492,10 +505,10 @@ var Town = {
 
   /**
    * Get the highest potion from current npc.
-   * @param {Unit} npc 
+   * @param {object} npc 
    * @param {"hp" | "mp"} type 
    * @param {1 | 2 | 3 | 4 | 5} highestPot 
-   * @returns {boolean | ItemUnit}
+   * @returns {object | false}
    */
   getPotion: function (npc, type, highestPot = 5) {
     if (!type) {
@@ -507,10 +520,10 @@ var Town = {
     }
 
     for (let i = highestPot; i > 0; i -= 1) {
-      let result = npc.getItem(type + i);
+      const pot = npc.getItem(type + i);
 
-      if (result) {
-        return result;
+      if (pot) {
+        return pot;
       }
     }
 
@@ -519,7 +532,7 @@ var Town = {
 
   /**
    * @param {number} code 
-   * @returns {Boolean}
+   * @returns {boolean}
    */
   fillTome: function (code) {
     if (me.gold < 200) {
@@ -530,7 +543,7 @@ var Town = {
       return true;
     }
 
-    let npc = this.initNPC("Shop", "fillTome");
+    const npc = this.initNPC("Shop", "fillTome");
 
     if (!npc) {
       return false;
@@ -539,7 +552,7 @@ var Town = {
     delay(500);
 
     if (code === 518 && !me.findItem(518, 0, 3)) {
-      let tome = npc.getItem(518);
+      const tome = npc.getItem(518);
 
       if (tome && Storage.Inventory.CanFit(tome)) {
         try {
@@ -555,7 +568,7 @@ var Town = {
       }
     }
 
-    let scroll = npc.getItem(code === 518 ? 529 : 530);
+    const scroll = npc.getItem(code === 518 ? 529 : 530);
 
     if (!scroll) {
       return false;
@@ -573,7 +586,7 @@ var Town = {
   },
 
   checkScrolls: function (id) {
-    let tome = me.findItem(id, 0, 3);
+    const tome = me.findItem(id, 0, 3);
 
     if (!tome) {
       switch (id) {
@@ -590,22 +603,19 @@ var Town = {
   },
 
   identify: function (keepItems) {
-    var i;
-    var scroll;
-    var result;
-    var tpTomePos = {}; // What's the point of this?
-
     if (keepItems === undefined) {
       keepItems = false;
     }
 
     this.cainID(keepItems);
 
-    let list = Storage.Inventory.Compare(Config.Inventory);
+    const list = Storage.Inventory.Compare(Config.Inventory);
 
     if (!list) {
       return false;
     }
+
+    let i;
 
     // Avoid unnecessary NPC visits
     for (i = 0; i < list.length; i += 1) {
@@ -622,24 +632,26 @@ var Town = {
       return false;
     }
 
-    let npc = this.initNPC("Shop", "identify");
+    const npc = this.initNPC("Shop", "identify");
 
     if (!npc) {
       return false;
     }
 
-    let tome = me.findItem(519, 0, 3);
+    const tome = me.findItem(519, 0, 3);
 
     if (tome && tome.getStat(70) < list.length) {
       this.fillTome(519);
     }
 
+    let tpTomePos = {}; // What's the point of this?
+
     MainLoop:
     while (list.length > 0) {
-      let item = list.shift();
+      const item = list.shift();
 
       if (!item.getFlag(0x10) && item.location === 3 && this.ignoredItemTypes.indexOf(item.itemType) === -1) {
-        result = Pickit.checkItem(item);
+        let result = Pickit.checkItem(item);
 
         // Force ID for unid items matching autoEquip criteria
         if (result.result === 1 && !item.getFlag(0x10) && (Item.hasTier(item) || Item.hasMercTier(item))) {
@@ -663,7 +675,7 @@ var Town = {
           if (tome) {
             this.identifyItem(item, tome);
           } else {
-            scroll = npc.getItem(530);
+            let scroll = npc.getItem(530);
 
             if (scroll) {
               if (!Storage.Inventory.CanFit(scroll)) {
@@ -764,8 +776,7 @@ var Town = {
     }
 
     // Check if we're already in a shop. It would be pointless to go to Cain if so.
-    let result;
-    let npc = getInteractedNPC();
+    const npc = getInteractedNPC();
 
     if (npc && npc.name.toLowerCase() === this.tasks[me.act - 1].Shop) {
       return false;
@@ -781,13 +792,12 @@ var Town = {
     me.cancel();
     this.stash(false);
 
-    let unids = this.getUnids();
+    const unids = this.getUnids();
 
     if (unids) {
       // Check if we may use Cain - number of unid items
       if (unids.length < Config.CainID.MinUnids) {
         print("[ÿc:Town.jsÿc0] Can't use Cain - not enough unid items.");
-
         return false;
       }
 
@@ -795,19 +805,18 @@ var Town = {
       for (let i = 0; i < unids.length; i += 1) {
         if (Pickit.checkItem(unids[i]).result > 0) {
           print("[ÿc:Town.jsÿc0] Can't use Cain - can't id a valid item.");
-
           return false;
         }
       }
 
-      let cain = this.initNPC("CainID", "cainID");
+      const cain = this.initNPC("CainID", "cainID");
 
       if (!cain) {
         return false;
       }
 
       for (let i = 0; i < unids.length; i += 1) {
-        result = Pickit.checkItem(unids[i]);
+        const result = Pickit.checkItem(unids[i]);
 
         /*
         if (!Item.autoEquipCheck(unids[i])) {
@@ -837,20 +846,20 @@ var Town = {
   },
 
   fieldID: function () { // not exactly a town function but whateva
-    let list = this.getUnids();
+    const list = this.getUnids();
 
     if (!list) {
       return false;
     }
 
-    let tome = me.findItem(519, 0, 3);
+    const tome = me.findItem(519, 0, 3);
 
     if (!tome || tome.getStat(70) < list.length) {
       return false;
     }
 
     while (list.length > 0) {
-      let item = list.shift();
+      const item = list.shift();
       let result = Pickit.checkItem(item);
 
       // Force ID for unid items matching autoEquip criteria
@@ -906,12 +915,13 @@ var Town = {
   },
 
   getUnids: function () {
-    let list = [];
-    let item = me.getItem(-1, 0);
+    const item = me.getItem(-1, 0);
 
     if (!item) {
       return false;
     }
+
+    const list = [];
 
     do {
       if (item.location === 3 && !item.getFlag(0x10)) {
@@ -936,13 +946,13 @@ var Town = {
       return Packet.identifyItem(unit, tome);
     }
 
-    let tick;
-
     if (!unit || unit.getFlag(0x10)) {
       return false;
     }
 
     this.sellTimer = getTickCount(); // Shop speedup test
+
+    let tick;
 
     CursorLoop:
     for (let i = 0; i < 3; i += 1) {
@@ -998,18 +1008,19 @@ var Town = {
       return true;
     }
 
-    let items = [];
-    let npc = getInteractedNPC();
+    const npc = getInteractedNPC();
 
     if (!npc || !npc.itemcount) {
       return false;
     }
 
-    let item = npc.getItem();
+    const item = npc.getItem();
 
     if (!item) {
       return false;
     }
+
+    const items = [];
 
     print("ÿc7MiniShopBotÿc0: Scanning " + npc.itemcount + " items.");
 
@@ -1057,10 +1068,6 @@ var Town = {
       return true;
     }
 
-    let items;
-    var result;
-    var list = [];
-
     if (this.gambleIds.length === 0) {
       // change text to classid
       for (let i = 0; i < Config.GambleItems.length; i += 1) {
@@ -1085,13 +1092,14 @@ var Town = {
       this.goToTown(2);
     }
 
-    let npc = this.initNPC("Gamble", "gamble");
+    const npc = this.initNPC("Gamble", "gamble");
 
     if (!npc) {
       return false;
     }
 
-    items = me.findItems(-1, 0, 3);
+    let items = me.findItems(-1, 0, 3);
+    const list = [];
 
     while (items && items.length > 0) {
       list.push(items.shift().gid);
@@ -1102,7 +1110,7 @@ var Town = {
         npc.startTrade("Gamble");
       }
 
-      let item = npc.getItem();
+      const item = npc.getItem();
       items = [];
 
       if (item) {
@@ -1123,7 +1131,7 @@ var Town = {
           let newItem = this.getGambledItem(list);
 
           if (newItem) {
-            result = Pickit.checkItem(newItem);
+            const result = Pickit.checkItem(newItem);
 
             /*
             if (!Item.autoEquipCheck(newItem)) {
@@ -1180,7 +1188,7 @@ var Town = {
    * @param {ItemUnit[]} list 
    */
   getGambledItem: function (list = []) {
-    let items = me.findItems(-1, 0, 3);
+    const items = me.findItems(-1, 0, 3);
 
     for (let item of items) {
       if (list.indexOf(item.gid) === -1) {
@@ -1209,13 +1217,13 @@ var Town = {
       this.goToTown(Pather.accessToAct(4) ? 4 : 2);
     }
 
-    var npc = this.initNPC("Key", "buyKeys");
+    const npc = this.initNPC("Key", "buyKeys");
 
     if (!npc) {
       return false;
     }
 
-    let key = npc.getItem("key");
+    const key = npc.getItem("key");
 
     if (!key) {
       return false;
@@ -1242,7 +1250,7 @@ var Town = {
     }
 
     let count = 0;
-    let key = me.findItems(543, 0, 3);
+    const key = me.findItems(543, 0, 3);
 
     if (key) {
       for (let i = 0; i < key.length; i += 1) {
@@ -1268,7 +1276,8 @@ var Town = {
 
     let needRal = 0;
     let needOrt = 0;
-    let items = this.getItemsForRepair(Config.RepairPercent, false);
+
+    const items = this.getItemsForRepair(Config.RepairPercent, false);
 
     if (items && items.length) {
       while (items.length > 0) {
@@ -1317,7 +1326,7 @@ var Town = {
       return false;
     }
 
-    let items = this.getItemsForRepair(Config.RepairPercent, false);
+    const items = this.getItemsForRepair(Config.RepairPercent, false);
 
     items.sort(function (a, b) {
       return a.getStat(72) * 100 / a.getStat(73) - b.getStat(72) * 100 / b.getStat(73);
@@ -1331,13 +1340,13 @@ var Town = {
   },
 
   cubeRepairItem: function (item) {
-    let rune;
-    let cubeItems;
-    let bodyLoc = item.bodylocation;
+    const bodyLoc = item.bodylocation;
 
     if (item.mode !== 1) {
       return false;
     }
+
+    let rune;
 
     switch (item.itemType) {
     case 2:
@@ -1360,6 +1369,8 @@ var Town = {
     }
 
     if (rune && Town.openStash() && Cubing.openCube() && Cubing.emptyCube()) {
+      let cubeItems;
+
       for (let i = 0; i < 100; i += 1) {
         if (!me.itemoncursor) {
           if (Storage.Cube.MoveTo(item) && Storage.Cube.MoveTo(rune)) {
@@ -1406,8 +1417,7 @@ var Town = {
       return true;
     }
 
-    let npc;
-    let repairAction = this.needRepair();
+    const repairAction = this.needRepair();
 
     if (force && repairAction.indexOf("repair") === -1) {
       repairAction.push("repair");
@@ -1416,6 +1426,8 @@ var Town = {
     if (!repairAction || !repairAction.length) {
       return true;
     }
+
+    let npc;
 
     for (let action of repairAction) {
       switch (action) {
@@ -1431,11 +1443,11 @@ var Town = {
 
         break;
       case "buyQuiver":
-        let bowCheck = Attack.usingBow();
+        const bowCheck = Attack.usingBow();
 
         if (bowCheck) {
           let quiver = bowCheck === "bow" ? "aqv" : "cqv";
-          let myQuiver = me.getItem(quiver, 1);
+          const myQuiver = me.getItem(quiver, 1);
 
           !!myQuiver && myQuiver.drop();
 
@@ -1458,10 +1470,11 @@ var Town = {
   },
 
   needRepair: function () {
-    let quiver;
-    let repairAction = [];
+    const repairAction = [];
+
     // Arrow/Bolt check
-    let bowCheck = Attack.usingBow();
+    const bowCheck = Attack.usingBow();
+    let quiver;
 
     if (bowCheck) {
       switch (bowCheck) {
@@ -1478,7 +1491,7 @@ var Town = {
       if (!quiver) { // Out of arrows/bolts
         repairAction.push("buyQuiver");
       } else {
-        let quantity = quiver.getStat(70);
+        const quantity = quiver.getStat(70);
 
         if (typeof quantity === "number"
           && quantity * 100 / getBaseStat("items", quiver.classid, "maxstack") <= Config.RepairPercent
@@ -1488,7 +1501,7 @@ var Town = {
       }
     }
 
-    let canAfford = me.gold >= me.getRepairCost();
+    const canAfford = me.gold >= me.getRepairCost();
 
     // Repair durability/quantity/charges
     if (canAfford) {
@@ -1504,8 +1517,8 @@ var Town = {
   },
 
   getItemsForRepair: function (repairPercent, chargedItems) {
-    let itemList = [];
-    let item = me.getItem(-1, 1);
+    const itemList = [];
+    const item = me.getItem(-1, 1);
 
     if (item) {
       do {
@@ -1517,7 +1530,7 @@ var Town = {
             case 43: // Throwing axes
             case 44: // Javelins
             case 87: // Amazon javelins
-              let quantity = item.getStat(70);
+              const quantity = item.getStat(70);
 
               // Stat 254 = increased stack size
               if (typeof quantity === "number"
@@ -1529,7 +1542,7 @@ var Town = {
               break;
               // Durability check
             default:
-              let durability = item.getStat(72);
+              const durability = item.getStat(72);
 
               if (typeof durability === "number" && durability * 100 / item.getStat(73) <= repairPercent) {
                 itemList.push(copyUnit(item));
@@ -1541,7 +1554,7 @@ var Town = {
 
           if (chargedItems) {
             // Charged item check
-            let charge = item.getStat(-2)[204];
+            const charge = item.getStat(-2)[204];
 
             if (typeof (charge) === "object") {
               if (charge instanceof Array) {
@@ -1571,14 +1584,14 @@ var Town = {
       return true;
     }
 
-    let preArea = me.area;
+    const preArea = me.area;
 
     // Avoid Aheara
     if (me.act === 3) {
       this.goToTown(Pather.accessToAct(4) ? 4 : 2);
     }
 
-    let npc = Town.initNPC("Merc", "reviveMerc");
+    const npc = Town.initNPC("Merc", "reviveMerc");
 
     if (!npc) {
       return false;
@@ -1586,7 +1599,7 @@ var Town = {
 
     MainLoop:
     for (let i = 0; i < 3; i += 1) {
-      let dialog = getDialogLines();
+      const dialog = getDialogLines();
 
       for (let lines = 0; lines < dialog.length; lines += 1) {
         if (dialog[lines].text.match(":", "gi")) {
@@ -1600,7 +1613,7 @@ var Town = {
         }
       }
 
-      let tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 2000) {
         if (!!me.getMerc()) {
@@ -1637,7 +1650,7 @@ var Town = {
     // me.getMerc() might return null if called right after taking a portal,
     // that's why there's retry attempts
     for (let i = 0; i < 3; i += 1) {
-      let merc = me.getMerc();
+      const merc = me.getMerc();
 
       if (merc && merc.mode !== 0 && merc.mode !== 12) {
         return false;
@@ -1656,7 +1669,7 @@ var Town = {
   },
 
   canStash: function (item) {
-    let ignoredClassids = [91, 174]; // Some quest items that have to be in inventory or equipped
+    const ignoredClassids = [91, 174]; // Some quest items that have to be in inventory or equipped
 
     if (this.ignoredItemTypes.indexOf(item.itemType) > -1
       || ignoredClassids.indexOf(item.classid) > -1
@@ -1679,8 +1692,7 @@ var Town = {
 
     me.cancel();
 
-    //var tier;
-    let items = Storage.Inventory.Compare(Config.Inventory);
+    const items = Storage.Inventory.Compare(Config.Inventory);
 
     if (items) {
       if (Config.SortStash) {
@@ -1689,7 +1701,7 @@ var Town = {
 
       for (let i = 0; i < items.length; i += 1) {
         if (this.canStash(items[i])) {
-          let result = (
+          const result = (
             NTIP.CheckItem(items[i], NTIP_CheckListNoTier, true).result > 0
             && NTIP.CheckItem(items[i], NTIP_CheckListNoTier, true).result < 4
           ) || Cubing.keepItem(items[i])
@@ -1699,7 +1711,7 @@ var Town = {
           // Don't stash low tier autoequip items.
           /*
           if (Config.AutoEquip && Pickit.checkItem(items[i]).result === 1) {
-            tier = NTIP.GetTier(items[i]);
+            const tier = NTIP.GetTier(items[i]);
             
             if (tier > 0 && tier < 100) {
               result = false;
@@ -1719,6 +1731,7 @@ var Town = {
       if (me.getStat(14) >= Config.StashGold && me.getStat(15) < 25e5 && this.openStash()) {
         gold(me.getStat(14), 3);
         delay(1000); // allow UI to initialize
+
         me.cancel();
       }
     }
@@ -1731,7 +1744,7 @@ var Town = {
       return true;
     }
 
-    let items = Storage.Inventory.Compare(Config.Inventory);
+    const items = Storage.Inventory.Compare(Config.Inventory);
 
     for (let i = 0; i < items.length; i += 1) {
       if (Storage.Stash.CanFit(items[i])) {
@@ -1755,13 +1768,13 @@ var Town = {
       me.cancel();
 
       if (this.move("stash")) {
-        let stash = getUnit(2, 267);
+        const stash = getUnit(2, 267);
 
         if (stash) {
           Misc.click(0, 0, stash);
           //stash.interact();
 
-          let tick = getTickCount();
+          const tick = getTickCount();
 
           while (getTickCount() - tick < 5000) {
             if (getUIFlag(0x19)) {
@@ -1782,9 +1795,9 @@ var Town = {
   },
 
   getCorpse: function () {
+    const tick = getTickCount();
+
     let corpse;
-    let corpseList = [];
-    let tick = getTickCount();
 
     // No equipped items - high chance of dying in last game, force retries
     if (!me.getItem(-1, 1)) {
@@ -1805,6 +1818,8 @@ var Town = {
       return true;
     }
 
+    const corpseList = [];
+
     do {
       if (corpse.dead && corpse.name === me.name && (getDistance(me.x, me.y, corpse.x, corpse.y) <= 20 || me.inTown)) {
         corpseList.push(copyUnit(corpse));
@@ -1816,14 +1831,14 @@ var Town = {
         return false;
       }
 
-      let gid = corpseList[0].gid;
+      const gid = corpseList[0].gid;
 
       Pather.moveToUnit(corpseList[0]);
       Misc.click(0, 0, corpseList[0]);
       delay(500);
 
       if (getTickCount() - tick > 3000) {
-        let coord = CollMap.getRandCoordinate(me.x, -1, 1, me.y, -1, 1, 4);
+        const coord = CollMap.getRandCoordinate(me.x, -1, 1, me.y, -1, 1, 4);
         Pather.moveTo(coord.x, coord.y);
       }
 
@@ -1845,9 +1860,10 @@ var Town = {
    * @returns {boolean}
    */
   checkShard: function () {
-    let shard;
-    let check = { left: false, right: false };
+    const check = { left: false, right: false };
+
     let item = me.getItem("bld", 0);
+    let shard;
 
     if (item) {
       do {
@@ -1901,10 +1917,11 @@ var Town = {
       delay(100);
     }
 
-    var item = me.getItem(-1, 2);
-    var clearList = [];
+    const item = me.getItem(-1, 2);
 
     if (item) {
+      const clearList = [];
+
       do {
         switch (item.itemType) {
         case 76: // Healing
@@ -1938,7 +1955,7 @@ var Town = {
   },
 
   clearScrolls: function () {
-    let items = me.getItems();
+    const items = me.getItems();
 
     for (let i = 0; !!items && i < items.length; i += 1) {
       if (items[i].location === 3 && items[i].mode === 0 && items[i].itemType === 22) {
@@ -1950,6 +1967,7 @@ var Town = {
           } else {
             print("[ÿc9Townÿc0] Skip selling quest item: " + Pickit.itemColor(items[i]) + items[i].name.trim());
           }
+
         } else {
           Misc.itemLogger("Dropped", items[i], "clearScrolls");
           items[i].drop();
@@ -1961,10 +1979,6 @@ var Town = {
   },
 
   clearInventory: function (forceSell) {
-    let result;
-    let item;
-    let items = [];
-
     if (forceSell === undefined) {
       forceSell = false;
     }
@@ -1972,7 +1986,8 @@ var Town = {
     this.checkQuestItems(); // only golden bird quest for now
 
     // Return potions to belt
-    item = me.getItem(-1, 0);
+    let items = [];
+    let item = me.getItem(-1, 0);
 
     if (item) {
       do {
@@ -1981,7 +1996,7 @@ var Town = {
         }
       } while (item.getNext());
 
-      let beltSize = Storage.BeltSize();
+      const beltSize = Storage.BeltSize();
       let col = this.checkColumns(beltSize);
 
       // Sort from HP to RV
@@ -2072,7 +2087,7 @@ var Town = {
         && !Runewords.keepItem(items[i]) // Don't throw runeword ingredients
         && !CraftingSystem.keepItem(items[i]) // Don't throw crafting system ingredients
       ) {
-        result = Pickit.checkItem(items[i]).result;
+        let result = Pickit.checkItem(items[i]).result;
 
         // Drop old gear without dura
         /*
@@ -2132,6 +2147,7 @@ var Town = {
             } else {
               print("[ÿc9Townÿc0] Skip selling quest item: " + Pickit.itemColor(items[i]) + items[i].name.trim());
             }
+
           } catch (e) {
             print(e);
           }
@@ -2146,13 +2162,11 @@ var Town = {
 
   sortInventory: function () {
     Storage.Inventory.SortItems(Config.ItemsSortedFromLeft, Config.ItemsSortedFromRight);
-
     return true;
   },
 
   sortStash: function () {
     Storage.Stash.SortItems();
-
     return true;
   },
 
@@ -2163,14 +2177,14 @@ var Town = {
 
     switch (me.act) {
     case 1:
-      let wp = getPresetUnit(1, 2, 119);
-      let fireUnit = getPresetUnit(1, 2, 39);
+      const wp = getPresetUnit(1, 2, 119);
+      const fireUnit = getPresetUnit(1, 2, 39);
 
       if (!fireUnit) {
         return false;
       }
 
-      let fire = [fireUnit.roomx * 5 + fireUnit.x, fireUnit.roomy * 5 + fireUnit.y];
+      const fire = [fireUnit.roomx * 5 + fireUnit.x, fireUnit.roomy * 5 + fireUnit.y];
 
       this.act[0].spot = {};
       this.act[0].spot.stash = [fire[0] - 7, fire[1] - 12];
@@ -2259,9 +2273,9 @@ var Town = {
       this.initialize();
     }
 
-    // Act 5 wp->portalspot override - ActMap.cpp crash
+    // Act 5 wp -> portalspot override - ActMap.cpp crash
     if (me.act === 5 && spot === "portalspot" && getDistance(me.x, me.y, 5113, 5068) <= 8) {
-      let path = [5113, 5068, 5108, 5051, 5106, 5046, 5104, 5041, 5102, 5027, 5098, 5018];
+      const path = [5113, 5068, 5108, 5051, 5106, 5046, 5104, 5041, 5102, 5027, 5098, 5018];
 
       for (let i = 0; i < path.length; i += 2) {
         Pather.walkTo(path[i], path[i + 1]);
@@ -2282,14 +2296,13 @@ var Town = {
   },
 
   moveToSpot: function (spot) {
-    let townSpot;
-    let longRange = (spot === "waypoint");
-
-    if (!this.act[me.act - 1].hasOwnProperty("spot")
-      || !this.act[me.act - 1].spot.hasOwnProperty(spot)
-    ) {
+    if (!this.act[me.act - 1].hasOwnProperty("spot") || !this.act[me.act - 1].spot.hasOwnProperty(spot)) {
       return false;
     }
+
+    const longRange = (spot === "waypoint");
+
+    let townSpot;
 
     if (typeof (this.act[me.act - 1].spot[spot]) === "object") {
       townSpot = this.act[me.act - 1].spot[spot];
@@ -2298,7 +2311,7 @@ var Town = {
     }
 
     if (longRange) {
-      let path = getPath(me.area, townSpot[0], townSpot[1], me.x, me.y, 1, 8);
+      const path = getPath(me.area, townSpot[0], townSpot[1], me.x, me.y, 1, 8);
 
       if (path && path[1]) {
         townSpot = [path[1].x, path[1].y];
@@ -2351,8 +2364,6 @@ var Town = {
   },
 
   goToTown: function (act, wpmenu) {
-    let towns = [1, 40, 75, 103, 109];
-
     if (!me.inTown) {
       if (!Pather.makePortal()) {
         let i;
@@ -2382,6 +2393,8 @@ var Town = {
     if (act < 1 || act > 5) {
       throw new Error("Town.goToTown: Invalid act");
     }
+
+    const towns = [1, 40, 75, 103, 109];
 
     if (act !== me.act) {
       try {
