@@ -47,6 +47,17 @@ export default [
         ignoreComments: true,
         ignoreUrls: true,
         ignoreStrings: true
+      }],
+
+      "prefer-const": "warn",
+      "no-redeclare": "warn",
+      "no-shadow": "warn",
+      "no-restricted-syntax": ["warn", {
+        selector: ":matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression) VariableDeclaration[kind='var']",
+        message: "Use let or const for function-local variables."
+      }, {
+        selector: "ArrowFunctionExpression",
+        message: "Avoid arrow functions where a regular function works."
       }]
     }
   }
