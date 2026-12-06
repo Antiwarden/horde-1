@@ -12,11 +12,40 @@ var Waypoint = {
   waypointsToShare: {},
   waypointsToReceive: [],
   waypointAreas: [
-    0x03, 0x04, 0x05, 0x06, 0x1b, 0x1d, 0x20,
-    0x23, 0x30, 0x2a, 0x39, 0x2b, 0x2c, 0x34,
-    0x4a, 0x2e, 0x4c, 0x4d, 0x4e, 0x4f, 0x50,
-    0x51, 0x53, 0x65, 0x6a, 0x6b, 0x6f, 0x70,
-    0x71, 0x73, 0x7b, 0x75, 0x76, 0x81
+    0x03, // Cold Plains (0)
+    0x04, // Stony Field (1)
+    0x05, // Dark Woods (2)
+    0x06, // Black Moor (3)
+    0x1b, // Outer Cloister (4)
+    0x1d, // Jail, Level 2 (5)
+    0x20, // Inner Cloister (6)
+    0x23, // Catacombs, Level 2 (7)
+    0x30, // Sewers, Level 2 (8)
+    0x2a, // Dry Hills (9)
+    0x39, // Halls of the Dead, Level 2 (10)
+    0x2b, // Far Oasis (11)
+    0x2c, // Lost City (12)
+    0x34, // Palace Cellar, Level 1 (13)
+    0x4a, // Arcane Sancturary (14)
+    0x2e, // Canyon of the Magi (15)
+    0x4c, // Spider Forest (16)
+    0x4d, // Great Marsh (17)
+    0x4e, // Flayer Jungle (18)
+    0x4f, // Lower Kurast (19)
+    0x50, // Kurast Bazar (20)
+    0x51, // Upper Kurast (21)
+    0x53, // Travincal (22)
+    0x65, // Durance of Hate, Level 2 (23)
+    0x6a, // City of the Damned (24)
+    0x6b, // River of Flames (25)
+    0x6f, // Fridgid Highlands (26)
+    0x70, // Arreat Plateau (27)
+    0x71, // Crystalline Passage (28)
+    0x73, // Halls of Pain (29)
+    0x7b, // Glacial Trail (30)
+    0x75, // Frozen Tundra (31)
+    0x76, // The Ancients' Way (32)
+    0x81 // Worldstone Keep, Level 2 (33)
   ],
 
   init: function () {
@@ -28,7 +57,7 @@ var Waypoint = {
   },
 
   hasWaypoint: function (targetArea) {
-    let wpIndex = Pather.wpAreas.indexOf(targetArea);
+    const wpIndex = Pather.wpAreas.indexOf(targetArea);
 
     if (wpIndex >= 0) {
       return getWaypoint(wpIndex);
@@ -45,11 +74,9 @@ var Waypoint = {
     }
 
     for (let i = 0; i < wpIDs.length; i += 1) {
-      let presetUnit = getPresetUnit(me.area, 2, wpIDs[i]);
+      const presetUnit = getPresetUnit(me.area, 2, wpIDs[i]);
 
       if (presetUnit) {
-        print("Going to nearest Waypoint");
-
         while (getDistance(me.x, me.y, presetUnit.roomx * 5 + presetUnit.x, presetUnit.roomy * 5 + presetUnit.y) > 10) {
           try {
             Pather.moveToPreset(me.area, 2, wpIDs[i], 0, 0, clearPath, false);
@@ -61,7 +88,7 @@ var Waypoint = {
           delay(me.ping * 2 + 500);
         }
 
-        let wp = getUnit(2, "waypoint");
+        const wp = getUnit(2, "waypoint");
 
         if (wp) {
           for (let j = 0; j < 10; j += 1) {
@@ -86,15 +113,13 @@ var Waypoint = {
   },
 
   receiveWaypoint: function (index) {
-    let townArea;
-
-    print("Receiving Waypoint in area: " + this.waypointAreas[index]);
-
     if (!me.inTown) {
       // Attempt taking an existing Town Portal back before
       // using the Waypoint (saves walking to the portal spot)
       Pather.usePortal(null, null);
     }
+
+    let townArea;
 
     // Go to the correct Town as determined by the waypointAreas index value
     if (index < 8) {
@@ -164,6 +189,7 @@ var Waypoint = {
       }
     }
 
+    // Worldstone Keep, Level 2 requires completion of Rite of Passage.
     if (index === 33 && !me.getQuest(39, 0)) {
       return false;
     }
@@ -195,8 +221,6 @@ var Waypoint = {
   },
 
   announceWaypoints: function () {
-    let myWaypointsString = "Have: "; // Does not need to be a global variable.
-
     // In Expansion, there are 39 waypoints in total (34 that need to be acquired).
     // In Classic, there are 30 waypoints in total (26 that need to be acquired).
     for (let i = 1; i < (me.gametype ? 39 : 30); i += 1) {
@@ -208,12 +232,12 @@ var Waypoint = {
       }
     }
 
-    //print("Waypoint.myWaypoints length: " + Waypoint.myWaypoints.length); // Should be 34 in Expansion and 26 in Classic.
+    let myWaypointsString = "Have: ";
 
     for (let i = 0; i < this.myWaypoints.length; i += 1) {
       myWaypointsString += this.myWaypoints[i];
     }
-
+    
     Communication.sendToList(HordeSystem.allTeamProfiles, myWaypointsString); // Announce my Waypoint possession values.
   },
 
@@ -271,16 +295,10 @@ var Waypoint = {
   },
 
   giveWaypoints: function () {
-    let i;
+    print("[ÿc2Start giveWaypointsÿc0] :: Start sharing Waypoints");
 
-    print("Start sharing Waypoints.");
-
-    for (i in this.waypointsToShare) {
-      print("Current Waypoint.waypointsToShare element: " + i);
-
+    for (let i in this.waypointsToShare) {
       while (this.waypointsToReceive.length) {
-        print("Waypoint.waypointsToReceive: " + this.waypointsToReceive[0]);
-
         // Convert Waypoint.waypointsToShare element to a number (it is a string at this point)
         // and compare it to the number in Waypoint.waypointsToReceive[0].
         if (Number(i) < this.waypointsToReceive[0]) {
@@ -302,12 +320,13 @@ var Waypoint = {
 
         Town.move("akara");
 
-        let akara = getUnit(1, "akara");
+        const akara = getUnit(1, "akara");
 
         if (akara) {
           akara.startTrade();
-          var scroll = akara.getItem(529);
-          scroll.buy(); // Buy Scroll of Town Portal from Akara.
+          
+          const scroll = akara.getItem(529);
+          scroll.buy();
 
           me.cancel();
         }
@@ -317,22 +336,23 @@ var Waypoint = {
       Pather.useWaypoint(this.waypointAreas[i]);
 
       // A Town Portal at this stage means someone else is already sharing the Waypoint.
-      let portal = getUnit(2, 59);
+      const portal = getUnit(2, 59);
 
       // Don't share this Waypoint if someone else is already.
       if (!portal) {
-        var playerList = this.waypointsToShare[i],
-          finishedPlayerCount = HordeSystem.teamSize - playerList.length;
-
-        print("Sharing a Waypoint in area: " + this.waypointAreas[i]);
-        print("playerList.length: " + playerList.length + " finishedPlayerCount: " + finishedPlayerCount);
+        const playerList = this.waypointsToShare[i];
+        
+        //const finishedPlayerCount = HordeSystem.teamSize - playerList.length;
+        //print("[ÿc9Waypoint.jsÿc0] :: Sharing Waypoint: " + this.waypointAreas[i]);
+        //print("[ÿc9Waypoint.jsÿc0] :: " + playerList.length + " need | " + finishedPlayerCount + " done");
 
         if (me.findItem(518)) {
           Pather.makePortal();
         } else {
-          scroll = me.findItem(529);
-          if (scroll) {
-            scroll.interact(); // Use a Scroll of Town Portal.
+          const meScroll = me.findItem(529);
+          
+          if (meScroll) {
+            meScroll.interact();
           }
         }
 
@@ -343,7 +363,7 @@ var Waypoint = {
           HordeTown.goToTownWp();
         }
 
-        let wpWaitTime = getTickCount() + 25e3;
+        const wpWaitTime = getTickCount() + 25e3;
 
         // Wait up to 25 seconds for confirmations, then continue if one is missing.
         for (let j = 0; j < 100 && playerList.length > 0; j += 1) {
@@ -366,7 +386,7 @@ var Waypoint = {
       }
     }
 
-    print("Done sharing Waypoints. Start receiving Waypoints.");
+    print("[ÿc1End giveWaypointsÿc0] :: Done sharing Waypoints");
   },
 
   /**
@@ -376,7 +396,7 @@ var Waypoint = {
    * @returns {void}
    */
   acknowledgeWaypoint: function (profile, index) {
-    let playerList = this.waypointsToShare[index];
+    const playerList = this.waypointsToShare[index];
 
     if (!playerList) {
       return;
@@ -392,24 +412,25 @@ var Waypoint = {
   },
 
   receiveWaypoints: function () {
-    print("Waypoint.waypointsToReceive.length: " + this.waypointsToReceive.length);
+    print("[ÿc2Start receiveWaypointsÿc0] :: Start receiving Waypoints");
+    
+    if (this.waypointsToReceive.length > 0) {
+      print("[ÿc9Waypoint.jsÿc0] :: Need " + this.waypointsToReceive.length + " Waypoint(s)");
+    }
 
     // Receive any remaining Waypoints.
     while (this.waypointsToReceive.length) {
-      print("Waypoint.waypointsToReceive: " + this.waypointsToReceive[0]);
-
       // Cut the lowest Waypoint.waypointAreas index from the Waypoint.waypointsToReceive array.
       this.receiveWaypoint(this.waypointsToReceive.shift());
     }
 
-    // Did share/receive something.
+    // return to town if we have the wp
     if (me.area !== Quest.initialTownArea) {
-      Pather.useWaypoint(Quest.initialTownArea); // All done sharing/receiving! Return to original town.
-
+      Pather.useWaypoint(Quest.initialTownArea);
       delay(5000); // Allow the Waypointer Giver a moment to come back to Town.
     }
 
-    print("Done receiving Waypoints.");
+    print("[ÿc1End receiveWaypointsÿc0] :: Done receiving Waypoints");
   },
 
   shareWaypoints: function () {
