@@ -12,20 +12,20 @@
  * @param {number} location - container location
  */
 var Container = function (name, width, height, location) {
-
   this.name = name;
   this.width = width;
   this.height = height;
   this.location = location;
   /** @type {number[][]} */
   this.buffer = [];
-  /** @type {ItemUnit[]} */
+  /** @type {object[]} */
   this.itemList = [];
   this.openPositions = this.height * this.width;
 
   // Initalize the buffer array for use, set all as empty.
   for (let h = 0; h < this.height; h += 1) {
     this.buffer.push([]);
+
     for (let w = 0; w < this.width; w += 1) {
       this.buffer[h][w] = 0;
     }
@@ -33,11 +33,10 @@ var Container = function (name, width, height, location) {
 
   /**
    * Marks an item in the container's buffer.
-   * @param {ItemUnit} item - The item to mark
+   * @param {object} item - The item to mark
    * @returns {boolean} Evaluates `true` if the item was successfully marked, `false` otherwise
    */
   this.Mark = function (item) {
-
     // Make sure it is in this container.
     if (item.location !== this.location || item.mode !== 0) {
       return false;
@@ -59,13 +58,12 @@ var Container = function (name, width, height, location) {
 
   /**
    * Checks if an item is in a locked storage place.
-   * @param {ItemUnit} item - The item to check
+   * @param {object} item - The item to check
    * @param {number[][]} baseRef - The reference array representing the storage layout
    * @returns {boolean} Evaluates `true` if the item is in a locked spot, otherwise `false`.
    */
   this.IsLocked = function (item, baseRef) {
-    let h, w;
-    let reference = baseRef.slice(0);
+    const reference = baseRef.slice(0);
 
     // Make sure it is in this container.
     if (item.mode !== 0 || item.location !== this.location) { // 0 = sdk.items.mode.inStorage
@@ -87,8 +85,8 @@ var Container = function (name, width, height, location) {
 
     try {
       // Check if the item is in a locked spot.
-      for (h = item.y; h < (item.y + item.sizey); h += 1) {
-        for (w = item.x; w < (item.x + item.sizex); w += 1) {
+      for (let h = item.y; h < (item.y + item.sizey); h += 1) {
+        for (let w = item.x; w < (item.x + item.sizex); w += 1) {
           if (reference[h][w] === 0) {
             return true;
           }
@@ -122,14 +120,17 @@ var Container = function (name, width, height, location) {
    * Prints the current state of the storage buffer to the console.
    */
   this.printBuffer = function () {
-    for (h = 0; h < this.height; h += 1) {
-      var str = "[";
-      for (w = 0; w < this.width; w += 1) {
+    for (let h = 0; h < this.height; h += 1) {
+      let str = "[";
+
+      for (let w = 0; w < this.width; w += 1) {
         if (w > 0) {
           str += ",";
         }
+
         str += this.buffer[h][w];
       }
+
       str += "]";
       print(str);
     }
@@ -137,7 +138,7 @@ var Container = function (name, width, height, location) {
 
   /**
    * Checks if the item can fit in the buffer.
-   * @param {ItemUnit} item - The item to check
+   * @param {object} item - The item to check
    * @returns {boolean} Evalutates `true` if there is a suitable spot for the item, `false` otherwise.
    */
   this.CanFit = function (item) {
@@ -155,10 +156,8 @@ var Container = function (name, width, height, location) {
 
     Storage.Reload();
 
-    let nPos;
-
-    for (let y = this.width - 1; y >= 0; y--) {
-      for (let x = this.height - 1; x >= 0; x--) {
+    for (let y = this.width - 1; y >= 0; y -= 1) {
+      for (let x = this.height - 1; x >= 0; x -= 1) {
 
         delay(1);
 
@@ -166,11 +165,15 @@ var Container = function (name, width, height, location) {
           continue; // Nothing on this spot
         }
 
-        let item = this.itemList[this.buffer[x][y] - 1];
+        const item = this.itemList[this.buffer[x][y] - 1];
 
         if (item.classid === 549) {
           continue; // Don't touch the cube
         }
+
+        // x and y are backwards!
+        const ix = item.y;
+        const iy = item.x;
 
         if (this.location !== item.location) {
           D2Bot.printToConsole("[ÿc9Storage.jsÿc0] SortItems WARNING: Detected a non-storage item in the list: " + item.name + " at " + ix + "," + iy, 6);
@@ -181,9 +184,6 @@ var Container = function (name, width, height, location) {
         if (this.location === 3 && this.IsLocked(item, Config.Inventory)) {
           continue;
         }
-
-        // x and y are backwards!
-        let ix = item.y, iy = item.x;
 
         // Not top-left part of item
         if (ix < x || iy < y) {
@@ -199,6 +199,8 @@ var Container = function (name, width, height, location) {
           D2Bot.printToConsole("[ÿc9Storage.jsÿc0] SortItems WARNING: Detected a ground item in the list: " + item.name + " at " + ix + "," + iy, 6);
           continue; // Don't try to touch ground items | TODO: Prevent ground items from getting this far
         }
+
+        let nPos;
 
         // Find new position left-to-right or right-to-left
         // Sort from left by default or if specified
@@ -240,20 +242,21 @@ var Container = function (name, width, height, location) {
 
   /**
    * Checks if the specified position (`x`, `y`) can accommodate the given `item` within the storage buffer.
-   * @param {ItemUnit | { sizex: number, sizey: number }} item
+   * @param {object | { sizex: number, sizey: number }} item
    * @param {number} x - The item's x-coordinate in the buffer
    * @param {number} y - The item's y-coordinate in the buffer
    * @returns {boolean} Evaluates `true` if the position can fit the item, otherwise `false`.
    */
   this.CanFitPosition = function (item, x, y) {
-    let itemIndex = this.itemList.indexOf(item);
+    const itemIndex = this.itemList.indexOf(item);
 
     Storage.Reload();
 
     // Loop the item size to make sure we can fit it.
     for (let nx = 0; nx < item.sizex; nx += 1) {
       for (let ny = 0; ny < item.sizey; ny += 1) {
-        let bufferValue = this.buffer[y + ny][x + nx];
+        const bufferValue = this.buffer[y + ny][x + nx];
+
         if (bufferValue && (itemIndex === -1 || bufferValue != itemIndex)) {
           return false;
         }
@@ -265,7 +268,7 @@ var Container = function (name, width, height, location) {
 
   /**
    * Finds a suitable spot in the storage buffer for the given item.
-   * @param {ItemUnit | { sizex: number, sizey: number }} item
+   * @param {object | { sizex: number, sizey: number }} item
    * @param {boolean} reverseX - Whether to search from right to left
    * @param {boolean} reverseY - Whether to search from bottom to top
    * @param {number[]} priorityClassIds - An optional array of classIds to prioritize for sorting
@@ -277,9 +280,7 @@ var Container = function (name, width, height, location) {
       return false;
     }
 
-    let x, y, nx, ny, makeSpot;
     let xDir = 1, yDir = 1;
-
     let startX = 0;
     let startY = 0;
     let endX = this.width - (item.sizex - 1);
@@ -302,9 +303,9 @@ var Container = function (name, width, height, location) {
     }
 
     // Loop buffer looking for spot to place item.
-    for (y = startX; y != endX; y += xDir) {
+    for (let y = startX; y != endX; y += xDir) {
       Loop:
-      for (x = startY; x != endY; x += yDir) {
+      for (let x = startY; x != endY; x += yDir) {
 
         // Check if there is something in this spot.
         if (this.buffer[x][y] > 0) {
@@ -322,7 +323,7 @@ var Container = function (name, width, height, location) {
             )
           ) {
             D2Bot.printToConsole("ÿc9[Storage.js]ÿc0 (FindSpot) Trying to make room for: " + Pickit.itemColor(item) + item.name + " ÿc0at " + y + " " + x, 6);
-            makeSpot = this.MakeSpot(item, { x: x, y: y }); // NOTE: passing these in buffer order [h/x][w/y]
+            const makeSpot = this.MakeSpot(item, { x: x, y: y }); // NOTE: passing these in buffer order [h/x][w/y]
 
             if (makeSpot) {
               // this item cannot be moved
@@ -346,8 +347,8 @@ var Container = function (name, width, height, location) {
         }
 
         // Loop the item size to make sure we can fit it.
-        for (nx = 0; nx < item.sizey; nx += 1) {
-          for (ny = 0; ny < item.sizex; ny += 1) {
+        for (let nx = 0; nx < item.sizey; nx += 1) {
+          for (let ny = 0; ny < item.sizex; ny += 1) {
             if (this.buffer[x + nx][y + ny]) {
               // Ignore same item gid
               if (item.gid !== this.itemList[this.buffer[x + nx][y + ny] - 1].gid) {
@@ -367,15 +368,12 @@ var Container = function (name, width, height, location) {
   /**
    * Makes a spot available in the container buffer for placing an item.
    * Attempts to move obstructing items to new locations if necessary.
-   * @param {ItemUnit} item - The item to be placed in the container.
+   * @param {object} item - The item to be placed in the container.
    * @param {{x: number, y: number}} location - Target location (top-left corner) for the item in the container.
    * @param {boolean} force - Whether to ignore priority rules and attempt placement regardless.
    * @returns {boolean | { x: number, y: number }} Target location if successful, `false` if placement fails, `-1` if container lacks sufficient open positions.
    */
   this.MakeSpot = function (item, location, force) {
-    let x, y;
-    let itemsToMove = [] /*, let itemsMoved = []*/;
-
     /**
      * @todo Test the scenario where all possible items have been moved, but this item still can't be placed;
      * e.g. if there are many LCs in an inventory and the spot for a GC can't be freed up without
@@ -415,9 +413,11 @@ var Container = function (name, width, height, location) {
     let endy = location.y + (item.sizex - 1);
     let endx = location.x + (item.sizey - 1);
 
+    const itemsToMove = [] /*, let itemsMoved = []*/;
+
     // Collect a list of all the items in the way of using this position
-    for (x = location.x; x <= endx; x += 1) { // Item height
-      for (y = location.y; y <= endy; y += 1) { // Item width
+    for (let x = location.x; x <= endx; x += 1) { // Item height
+      for (let y = location.y; y <= endy; y += 1) { // Item width
         if (this.buffer[x][y] === 0) {
           continue; // Nothing to move from this spot
         } else if (item.gid === this.itemList[this.buffer[x][y] - 1].gid) {
@@ -434,10 +434,10 @@ var Container = function (name, width, height, location) {
      * and fail if it wasn't able to free up spots for some reason!
      */
     if (itemsToMove.length) { // Move any item(s) out of the way
-      for (let i = 0; i < itemsToMove.length; i++) {
-        let reverseX = !(Config.ItemsSortedFromRight.indexOf(item.classid) > -1);
+      for (let i = 0; i < itemsToMove.length; i += 1) {
+        const reverseX = !(Config.ItemsSortedFromRight.indexOf(item.classid) > -1);
         //if (Config.ItemsSortedFromRight.indexOf(item.classid) > -1) { // This item is trying to be placed on the right, move everything left
-        let tmpLocation = this.FindSpot(itemsToMove[i], reverseX, false);
+        const tmpLocation = this.FindSpot(itemsToMove[i], reverseX, false);
         //D2Bot.printToConsole(itemsToMove[i].name + " moving from " + itemsToMove[i].x + "," + itemsToMove[i].y + " to "  + tmpLocation.y + "," + tmpLocation.x, 6); // 6 = sdk.colors.xxx
         
         if (this.MoveToInternal(itemsToMove[i], tmpLocation.y, tmpLocation.x)) {
@@ -457,8 +457,8 @@ var Container = function (name, width, height, location) {
     // Check all the positions one more time to make absolutely sure we freed up space
     delay(me.ping); // Give reload a moment of time after the moves
     
-    for (x = location.x; x <= endx; x += 1) { // item height
-      for (y = location.y; y <= endy; y += 1) { // item width
+    for (let x = location.x; x <= endx; x += 1) { // item height
+      for (let y = location.y; y <= endy; y += 1) { // item width
         if (this.buffer[x][y] === 0) {
           continue; // nothing to move from this spot
         } else {
@@ -474,7 +474,7 @@ var Container = function (name, width, height, location) {
 
   /**
    * Moves an item to a specified position in the storage container.
-   * @param {ItemUnit} item - The item to be moved
+   * @param {object} item - The item to be moved
    * @param {number} x - The target x-coordinate within the storage container
    * @param {number} y - The target y-coordinate within the storage container
    * @returns {boolean} Evaluates `true` if the item was successfully moved, `false` otherwise.
@@ -509,8 +509,8 @@ var Container = function (name, width, height, location) {
     for (let n = 0; n < 5; n += 1) {
       if (this.location === 6) { // Place item into cube
 
-        let cItem = getUnit(100);
-        let cube = me.getItem(549);
+        const cItem = getUnit(100);
+        const cube = me.getItem(549);
 
         if (cItem !== null && cube !== null) {
           sendPacket(1, 0x2a, 4, cItem.gid, 4, cube.gid); // 0x2a = sdk.packets.send.ItemToCube
@@ -519,7 +519,7 @@ var Container = function (name, width, height, location) {
         clickItem(0, x, y, this.location);
       }
 
-      let nDelay = getTickCount();
+      const nDelay = getTickCount();
 
       while ((getTickCount() - nDelay) < Math.max(1000, me.ping * 3 + 500)) {
         if (!me.itemoncursor) {
@@ -539,7 +539,7 @@ var Container = function (name, width, height, location) {
   };
 
   /**
-   * @param {ItemUnit} item - The item to be moved
+   * @param {object} item - The item to be moved
    * @param {number} x - The target x-coordinate within the storage container
    * @param {number} y - The target y-coordinate within the storage container
    * @returns {boolean} Evaluates `true` if the item was successfully moved, `false` otherwise.
@@ -552,21 +552,19 @@ var Container = function (name, width, height, location) {
 
       return this.MoveToInternal(item, x, y);
     } catch (e) {
-
       print("[ÿc9Storage.jsÿc0] Error while placing item: " + e);
       return false;
     }
   };
 
   /**
-   * @param {ItemUnit} item
+   * @param {object} item
+   * @returns {boolean}
    */
   this.MoveTo = function (item) {
-    let nPos;
-
     try {
       // Can we even fit it in here?
-      nPos = this.FindSpot(item);
+      const nPos = this.FindSpot(item);
 
       if (!nPos) {
         return false;
@@ -585,15 +583,13 @@ var Container = function (name, width, height, location) {
    * number of items, available spots, and a visual representation of the buffer.
    */
   this.Dump = function () {
-    let x, y, string;
-
     print(this.name + " has the width of " + this.width + " and the height of " + this.height);
     print(this.name + " has " + this.itemList.length + " items inside, and has " + this.openPositions + " spots left.");
 
-    for (x = 0; x < this.height; x += 1) {
-      string = "";
+    for (let x = 0; x < this.height; x += 1) {
+      let string = "";
 
-      for (y = 0; y < this.width; y += 1) {
+      for (let y = 0; y < this.width; y += 1) {
         // Display "x" for occupied slots and "o" for open slots
         string += (this.buffer[x][y] > 0) ? "ÿc1x" : "ÿc0o";
       }
@@ -609,10 +605,11 @@ var Container = function (name, width, height, location) {
    * @returns {number} Evaluates the percentage of the occupied container's space.
    */
   this.UsedSpacePercent = function () {
-    let usedSpace = 0;
-    let totalSpace = this.height * this.width;
+    const totalSpace = this.height * this.width;
 
     Storage.Reload();
+
+    let usedSpace = 0;
 
     for (let x = 0; x < this.height; x += 1) {
       for (let y = 0; y < this.width; y += 1) {
@@ -629,16 +626,13 @@ var Container = function (name, width, height, location) {
    * Compares the current container's buffer to the provided reference buffer
    * 
    * @param {number[][]} baseRef - 2D Array representing the state of the container to compare against.
-   * @returns {ItemUnit[] | boolean} List of new items detected in the current buffer, or `false` if an error occurs.
+   * @returns {object[] | boolean} List of new items detected in the current buffer, or `false` if an error occurs.
    */
   this.Compare = function (baseRef) {
-    var h, w, n, item, itemList, reference;
-
     Storage.Reload();
 
     try {
-      itemList = [];
-      reference = baseRef.slice(0, baseRef.length);
+      const reference = baseRef.slice(0, baseRef.length);
 
       // Insure valid reference.
       if (typeof (reference) !== "object"
@@ -648,16 +642,18 @@ var Container = function (name, width, height, location) {
         throw new Error("Unable to compare different containers.");
       }
 
-      for (h = 0; h < this.height; h += 1) {
+      const itemList = [];
+
+      for (let h = 0; h < this.height; h += 1) {
         Loop:
-        for (w = 0; w < this.width; w += 1) {
-          item = this.itemList[this.buffer[h][w] - 1];
+        for (let w = 0; w < this.width; w += 1) {
+          const item = this.itemList[this.buffer[h][w] - 1];
 
           if (!item) {
             continue;
           }
 
-          for (n = 0; n < itemList.length; n += 1) {
+          for (let n = 0; n < itemList.length; n += 1) {
             if (itemList[n].gid === item.gid) {
               continue Loop;
             }
@@ -690,7 +686,7 @@ const Storage = new function () {
    * Initializes the storage system by creating container objects for inventory,
    * stash, belt, cube, and trade screen. Sets up the stash size based on the game type.
    */
-  this.Init = () => {
+  this.Init = function () {
     this.StashY = me.gametype === 0 ? 4 : 8;
     this.Inventory = new Container("Inventory", 10, 4, 3);
     this.TradeScreen = new Container("Inventory", 10, 4, 5);
@@ -707,7 +703,7 @@ const Storage = new function () {
    * @returns {number} Size of the belt (1 to 4 rows).
    */
   this.BeltSize = function () {
-    let item = me.getItem(-1, 1); // 1 = sdk.items.mode.Equipped
+    const item = me.getItem(-1, 1); // 1 = sdk.items.mode.Equipped
 
     if (!item) {
       return 1; // Nothing equipped
@@ -742,7 +738,7 @@ const Storage = new function () {
     this.Cube.Reset();
     this.TradeScreen.Reset();
 
-    var item = me.getItem();
+    const item = me.getItem();
 
     if (!item) {
       return false;
