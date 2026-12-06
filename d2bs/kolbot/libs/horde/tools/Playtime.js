@@ -14,23 +14,23 @@ var Playtime = {
   lastIG: 0,
 
   formatTime: function (time) {
-    var sec = time / 1000;
+    let sec = time / 1000;
     sec = Math.floor(sec);
-    var s = sec % 60;
+
+    const s = sec % 60;
     sec = (sec - s) / 60;
 
-    var m = sec % 60;
-    var h = (sec - m) / 60;
+    const m = sec % 60;
+    const h = (sec - m) / 60;
 
-    if (h == 0) {
-      if (m == 0) {
-        return "" + this.padStart(m, 2, "0") + "m " + this.padStart(s, 2, "0") + "s";
-      }
+    const seconds = this.padStart(s, 2, "0");
+    const minutes = this.padStart(m, 2, "0");
 
-      return "" + this.padStart(m, 2, "0") + "m " + this.padStart(s, 2, "0") + "s";
+    if (h === 0) {
+      return minutes + "m " + seconds + "s";
     }
 
-    return "" + h + "h " + this.padStart(m, 2, "0") + "m " + this.padStart(s, 2, "0") + "s";
+    return h + "h " + minutes + "m " + seconds + "s";
   },
 
   init: function () {
@@ -40,9 +40,10 @@ var Playtime = {
   },
 
   padStart: function (number, min, character) {
-    var str = "" + number, checked = 1;
+    let str = "" + number;
+    let checked = 1;
 
-    for (var i = 1 ; i < min ; i += 1) {
+    for (let i = 1; i < min; i += 1) {
       checked = checked * 10;
 
       if (number < checked) {
@@ -54,7 +55,7 @@ var Playtime = {
   },
 
   getInGameTime: function () {
-    var playtime = this.lastIG;
+    let playtime = this.lastIG;
 
     if (this.inGame) {
       playtime += getTickCount() - this.lastTick;
@@ -64,7 +65,7 @@ var Playtime = {
   },
 
   getOutOfGameTime: function () {
-    var playtime = this.lastOOG;
+    let playtime = this.lastOOG;
 
     if (!this.inGame) {
       playtime += getTickCount() - this.lastTick;
@@ -74,7 +75,7 @@ var Playtime = {
   },
 
   getTotalTime: function () {
-    var playtime = this.lastIG + this.lastOOG + getTickCount() - this.lastTick;
+    const playtime = this.lastIG + this.lastOOG + getTickCount() - this.lastTick;
     
     return this.formatTime(playtime);
   },
@@ -93,17 +94,21 @@ var Playtime = {
     } else if (playtimeString === "oog") {
       this.inGame = false;
     } else {
-      var json = JSON.parse(playtimeString);
-      this.lastIG = json.ingame;
-      this.lastOOG = json.oog;
+      const time = JSON.parse(playtimeString);
+      this.lastIG = time.ingame;
+      this.lastOOG = time.oog;
     }
 
     this.lastTick = getTickCount();
   },
 
   recordPlaytime: function (force) {
-    var newTick = getTickCount(), dt = newTick - this.lastTick, play = false;
-    var oogPlaytime = 0, ingamePlaytime = 0;
+    const newTick = getTickCount();
+    const dt = newTick - this.lastTick;
+
+    var play = false; // what's the point of this?
+    var oogPlaytime = 0; // what's the point of this?
+    var ingamePlaytime = 0; // what's the point of this?
 
     if (force === undefined) {
       force = false;
@@ -117,11 +122,15 @@ var Playtime = {
       }
 
       this.lastTick = newTick;
-      var jsonString = JSON.stringify({ oog: this.lastOOG, ingame: this.lastIG });
 
-      this.writePlaytime(jsonString);
+      const total = JSON.stringify({
+        oog: this.lastOOG,
+        ingame: this.lastIG
+      });
 
-      scriptBroadcast("playtime " + jsonString);
+      this.writePlaytime(total);
+
+      scriptBroadcast("playtime " + total);
     }
   },
 
@@ -136,22 +145,22 @@ var Playtime = {
   },
 
   readPlaytime: function () {
-    var tick = getTickCount();
+    var tick = getTickCount(); // what's the point of this?
 
     if (FileTools.exists("data/" + me.profile + "-playtime.json")) {
-      var string, json;
+      let time;
 
       try {
-        string = FileTools.readText("data/" + me.profile + "-playtime.json");
-        json = JSON.parse(string);
+        const file = FileTools.readText("data/" + me.profile + "-playtime.json");
+        time = JSON.parse(file);
       } catch (e) {
         this.lastIG = 0;
         this.lastOOG = 0;
         return false;
       }
 
-      this.lastIG = json.ingame;
-      this.lastOOG = json.oog;
+      this.lastIG = time.ingame;
+      this.lastOOG = time.oog;
     } else {
       this.lastIG = 0;
       this.lastOOG = 0;
