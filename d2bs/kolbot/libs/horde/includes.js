@@ -6,12 +6,12 @@
  */
 
 function includeHorde () {
-  var folders = ["common", "tools", "settings"];
+  const folders = ["common", "tools", "settings"];
 
-  folders.forEach((folder) => {
-    var files = dopen("libs/horde/" + folder + "/").getFiles();
+  folders.forEach(function (folder) {
+    const files = dopen("libs/horde/" + folder + "/").getFiles();
 
-    files.forEach((file) => {
+    files.forEach(function (file) {
       if (file.indexOf(".js") !== -1) {
         if (!isIncluded("horde/" + folder + "/" + file)) {
           if (!include("horde/" + folder + "/" + file)) {
