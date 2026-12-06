@@ -34,18 +34,16 @@ var Attack = {
       return true;
     }
 
-    var i, tick;
-
     if (slot === undefined) {
       slot = me.weaponswitch ^ 1;
     }
 
     delay(500);
 
-    for (i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       weaponSwitch();
 
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 2000 + me.ping) {
         if (me.weaponswitch === slot) {
@@ -62,7 +60,7 @@ var Attack = {
   },
 
   checkSlot: function (slot = me.weaponswitch) { // check if slot has items
-    var item = me.getItem(-1, 1);
+    const item = me.getItem(-1, 1);
 
     if (item) {
       do {
@@ -100,14 +98,13 @@ var Attack = {
   },
 
   getCustomAttack: function (unit) {
-    var i;
-
     // Check if unit got invalidated
     if (!unit || !unit.name || !copyUnit(unit).x) {
       return false;
     }
 
-    for (i in Config.CustomAttack) {
+    // eslint-disable-next-line prefer-const
+    for (let i in Config.CustomAttack) {
       if (Config.CustomAttack.hasOwnProperty(i) && unit.name.toLowerCase() === i.toLowerCase()) {
         return Config.CustomAttack[i];
       }
@@ -122,16 +119,15 @@ var Attack = {
       Skill.charges = [];
     }
 
-    var i, stats,
-      item = me.getItem(-1, 1);
+    const item = me.getItem(-1, 1);
 
     if (item) {
       do {
-        stats = item.getStat(-2);
+        const stats = item.getStat(-2);
 
         if (stats.hasOwnProperty(204)) {
           if (stats[204] instanceof Array) {
-            for (i = 0; i < stats[204].length; i += 1) {
+            for (let i = 0; i < stats[204].length; i += 1) {
               if (stats[204][i] !== undefined) {
                 Skill.charges.push({
                   unit: copyUnit(item),
@@ -143,6 +139,7 @@ var Attack = {
                 });
               }
             }
+
           } else {
             Skill.charges.push({
               unit: copyUnit(item),
@@ -162,9 +159,9 @@ var Attack = {
 
   // Check if player or his merc are using Infinity, and adjust resistance checks based on that
   checkInfinity: function () {
-    var i, merc, item;
+    let merc;
 
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       merc = me.getMerc();
 
       if (merc) {
@@ -173,6 +170,8 @@ var Attack = {
 
       delay(50);
     }
+
+    let item;
 
     // Check merc infinity
     if (merc) {
@@ -211,16 +210,13 @@ var Attack = {
       return false;
     }
 
-    var i, target, gid, result,
-      retry = 0,
-      errorInfo = "",
-      attackCount = 0;
+    let target;
 
     if (typeof classId === "object") {
       target = classId;
     }
 
-    for (i = 0; !target && i < 5; i += 1) {
+    for (let i = 0; !target && i < 5; i += 1) {
       target = getUnit(1, classId);
 
       delay(200);
@@ -230,12 +226,16 @@ var Attack = {
       throw new Error("Attack.kill: Target not found");
     }
 
-    gid = target.gid;
+    const gid = target.gid;
 
     if (Config.MFLeader) {
       Pather.makePortal();
       say("kill " + classId);
     }
+
+    let errorInfo = "";
+    let attackCount = 0;
+    let retry = 0;
 
     while (attackCount < 300 && this.checkMonster(target) && this.skipCheck(target)) {
       Misc.townCheck();
@@ -262,7 +262,7 @@ var Attack = {
         Packet.flash(me.gid);
       }
 
-      result = ClassAttack.doAttack(target, attackCount % 15 === 0);
+      const result = ClassAttack.doAttack(target, attackCount % 15 === 0);
 
       if (result === 0) {
         if (retry++ > 3) {
@@ -305,11 +305,9 @@ var Attack = {
   },
 
   hurt: function (classId, percent) {
-    var i, target, result,
-      retry = 0,
-      attackCount = 0;
+    let target;
 
-    for (i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       target = getUnit(1, classId);
 
       if (target) {
@@ -319,8 +317,11 @@ var Attack = {
       delay(200);
     }
 
+    let attackCount = 0;
+    let retry = 0;
+
     while (attackCount < 300 && Attack.checkMonster(target) && Attack.skipCheck(target)) {
-      result = ClassAttack.doAttack(target, attackCount % 15 === 0);
+      const result = ClassAttack.doAttack(target, attackCount % 15 === 0);
 
       if (result === 0) {
         if (retry++ > 3) {
@@ -349,22 +350,12 @@ var Attack = {
   },
 
   getScarinessLevel: function (unit) {
-    var scariness = 0;
-    var ids = [
-      58, 59, 60, 61, 62,
-      101, 102, 103, 104, 105,
-      278, 279, 280, 281, 282,
-      298, 299, 300,
-      645, 646, 647,
-      662, 663, 664,
-      667, 668, 669, 670,
-      675, 676
-    ];
-
     // Only handling monsters for now
     if (unit.type !== 1) {
       return undefined;
     }
+
+    let scariness = 0;
 
     // Minion
     if (unit.spectype & 0x08) {
@@ -380,6 +371,17 @@ var Attack = {
     if (unit.spectype & 0x04) {
       scariness += 4;
     }
+
+    const ids = [
+      58, 59, 60, 61, 62,
+      101, 102, 103, 104, 105,
+      278, 279, 280, 281, 282,
+      298, 299, 300,
+      645, 646, 647,
+      662, 663, 664,
+      667, 668, 669, 670,
+      675, 676
+    ];
 
     // Summoner or the like
     if (ids.indexOf(unit.classid) > -1) {
@@ -424,11 +426,6 @@ var Attack = {
       throw new Error("Attack.clear: range must be a number.");
     }
 
-    var i, boss, orgx, orgy, target, result, monsterList, start, coord,
-      retry = 0,
-      gidAttack = [],
-      attackCount = 0;
-
     if (Config.AttackSkill[1] < 0 || Config.AttackSkill[3] < 0) {
       return false;
     }
@@ -436,6 +433,10 @@ var Attack = {
     if (!sortfunc) {
       sortfunc = this.sortMonsters;
     }
+
+    let boss, orgx, orgy;
+
+    let i;
 
     if (bossId) {
       for (i = 0; !boss && i < 5; i += 1) {
@@ -455,15 +456,16 @@ var Attack = {
       orgy = me.y;
     }
 
-    monsterList = [];
-    target = getUnit(1);
+    const monsterList = [];
+    let target = getUnit(1);
+
+    let start;
 
     if (target) {
       do {
         if ((!spectype || (target.spectype & spectype)) && this.checkMonster(target) && this.skipCheck(target)) {
           // Speed optimization - don't go through monster list until there's at least one within clear range
-          if (!start
-            && getDistance(target, orgx, orgy) <= range
+          if (!start && getDistance(target, orgx, orgy) <= range
             && (me.getSkill(54, 1) || !Scripts.Follower || !checkCollision(me, target, 0x1))
           ) {
             start = true;
@@ -473,6 +475,10 @@ var Attack = {
         }
       } while (target.getNext());
     }
+
+    const gidAttack = [];
+    let attackCount = 0;
+    let retry = 0;
 
     while (start && monsterList.length > 0 && attackCount < 300) {
       if (boss) {
@@ -501,7 +507,7 @@ var Attack = {
         Misc.townCheck(true);
         //me.overhead("attacking " + target.name + " spectype " + target.spectype + " id " + target.classid);
 
-        result = ClassAttack.doAttack(target, attackCount % 15 === 0);
+        const result = ClassAttack.doAttack(target, attackCount % 15 === 0);
 
         if (result) {
           retry = 0;
@@ -533,7 +539,7 @@ var Attack = {
             // Tele in random direction with Blessed Hammer
             if (gidAttack[i].attacks > 0 && gidAttack[i].attacks % ((target.spectype & 0x7) ? 4 : 2) === 0) {
               //print("random move m8");
-              coord = CollMap.getRandCoordinate(me.x, -1, 1, me.y, -1, 1, 5);
+              const coord = CollMap.getRandCoordinate(me.x, -1, 1, me.y, -1, 1, 5);
               Pather.moveTo(coord.x, coord.y);
             }
 
@@ -559,6 +565,7 @@ var Attack = {
           if (target.mode === 0 || target.mode === 12 || Config.FastPick === 2) {
             Pickit.fastPick();
           }
+
         } else {
           if (retry++ > 3) {
             monsterList.shift();
@@ -567,6 +574,7 @@ var Attack = {
 
           Packet.flash(me.gid);
         }
+
       } else {
         monsterList.shift();
       }
@@ -584,8 +592,7 @@ var Attack = {
 
   // Filter monsters based on classId, spectype and range
   getMob: function (classid, spectype, range, center) {
-    var monsterList = [],
-      monster = getUnit(1);
+    let monster = getUnit(1);
 
     if (range === undefined) {
       range = 25;
@@ -594,6 +601,8 @@ var Attack = {
     if (!center) {
       center = me;
     }
+
+    const monsterList = [];
 
     switch (typeof classid) {
     case "number":
@@ -639,10 +648,7 @@ var Attack = {
 
   // Clear an already formed array of monstas
   clearList: function (mainArg, sortFunc, refresh) {
-    var i, target, result, monsterList, coord,
-      retry = 0,
-      gidAttack = [],
-      attackCount = 0;
+    let monsterList;
 
     switch (typeof mainArg) {
     case "function":
@@ -663,6 +669,10 @@ var Attack = {
       sortFunc = this.sortMonsters;
     }
 
+    const gidAttack = [];
+    let attackCount = 0;
+    let retry = 0;
+
     while (monsterList.length > 0 && attackCount < 300) {
       if (refresh && attackCount > 0 && attackCount % refresh === 0) {
         monsterList = mainArg.call();
@@ -674,7 +684,7 @@ var Attack = {
 
       monsterList.sort(sortFunc);
 
-      target = copyUnit(monsterList[0]);
+      const target = copyUnit(monsterList[0]);
 
       if (target.x !== undefined && this.checkMonster(target)) {
         if (Config.Dodge && me.hp * 100 / me.hpmax <= Config.DodgeHP) {
@@ -684,7 +694,7 @@ var Attack = {
         Misc.townCheck(true);
         //me.overhead("attacking " + target.name + " spectype " + target.spectype + " id " + target.classid);
 
-        result = ClassAttack.doAttack(target, attackCount % 15 === 0);
+        const result = ClassAttack.doAttack(target, attackCount % 15 === 0);
 
         if (result) {
           retry = 0;
@@ -694,6 +704,8 @@ var Attack = {
 
             continue;
           }
+
+          let i;
 
           for (i = 0; i < gidAttack.length; i += 1) {
             if (gidAttack[i].gid === target.gid) {
@@ -712,7 +724,7 @@ var Attack = {
           case 112:
             // Tele in random direction with Blessed Hammer
             if (gidAttack[i].attacks > 0 && gidAttack[i].attacks % ((target.spectype & 0x7) ? 5 : 15) === 0) {
-              coord = CollMap.getRandCoordinate(me.x, -1, 1, me.y, -1, 1, 4);
+              const coord = CollMap.getRandCoordinate(me.x, -1, 1, me.y, -1, 1, 4);
               Pather.moveTo(coord.x, coord.y);
             }
 
@@ -776,19 +788,19 @@ var Attack = {
       throw new Error("securePosition needs 4 arguments");
     } */
 
-    var monster, monList, tick;
-
     if (skipBlocked === true) {
       skipBlocked = 0x4;
     }
+
+    let tick;
 
     while (true) {
       if (getDistance(me, x, y) > 5) {
         Pather.moveTo(x, y);
       }
 
-      monster = getUnit(1);
-      monList = [];
+      const monList = [];
+      const monster = getUnit(1);
 
       if (monster) {
         do {
@@ -845,7 +857,7 @@ var Attack = {
 
   // Draw lines around a room on minimap
   markRoom: function (room, color) {
-    var arr = [];
+    const arr = [];
 
     arr.push(new Line(room.x * 5, room.y * 5, room.x * 5, room.y * 5 + room.ysize, color, true));
     arr.push(new Line(room.x * 5, room.y * 5, room.x * 5 + room.xsize, room.y * 5, color, true));
@@ -862,7 +874,7 @@ var Attack = {
       this.ignoredGids = [];
     }
 
-    var monster = getUnit(1);
+    const monster = getUnit(1);
 
     if (monster) {
       do {
@@ -875,13 +887,11 @@ var Attack = {
   },
 
   storeStatistics: function (area) {
-    var obj;
-
     if (!FileTools.exists("statistics.json")) {
       Misc.fileAction("statistics.json", 1, "{}");
     }
 
-    obj = JSON.parse(Misc.fileAction("statistics.json", 0));
+    const obj = JSON.parse(Misc.fileAction("statistics.json", 0));
 
     if (obj) {
       if (obj[area] === undefined) {
@@ -908,13 +918,13 @@ var Attack = {
       say("clearlevel " + getArea().name);
     }
 
-    var room, result, rooms, myRoom, currentArea, previousArea;
+    let myRoom;
 
     function RoomSort (a, b) {
       return getDistance(myRoom[0], myRoom[1], a[0], a[1]) - getDistance(myRoom[0], myRoom[1], b[0], b[1]);
     }
 
-    room = getRoom();
+    let room = getRoom();
 
     if (!room) {
       return false;
@@ -924,13 +934,14 @@ var Attack = {
       spectype = 0;
     }
 
-    rooms = [];
-
-    currentArea = getArea().id;
+    const currentArea = getArea().id;
+    const rooms = [];
 
     do {
       rooms.push([room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2]);
     } while (room.getNext());
+
+    let previousArea;
 
     while (rooms.length > 0) {
       // get the first room + initialize myRoom var
@@ -949,7 +960,7 @@ var Attack = {
       rooms.sort(RoomSort);
       room = rooms.shift();
 
-      result = Pather.getNearestWalkable(room[0], room[1], 18, 3);
+      const result = Pather.getNearestWalkable(room[0], room[1], 18, 3);
 
       if (result) {
         Pather.moveTo(result[0], result[1], 3, spectype);
@@ -989,7 +1000,8 @@ var Attack = {
       }
     }
 
-    var ids = [
+    // scary monsters
+    const ids = [
       58, 59, 60, 61, 62,
       101, 102, 103, 104, 105,
       278, 279, 280, 281, 282,
@@ -1044,11 +1056,11 @@ var Attack = {
 
   // Check if a set of coords is valid/accessable
   validSpot: function (x, y) {
-    var result;
-
     if (!me.area || !x || !y) { // Just in case
       return false;
     }
+
+    let result;
 
     try { // Treat thrown errors as invalid spot
       result = getCollision(me.area, x, y);
@@ -1075,24 +1087,22 @@ var Attack = {
       y = me.y;
     }
 
-    var i, unit,
-      list = [],
-      ids = ["chest", "chest3", "weaponrack", "armorstand"];
+    const ids = ["chest", "chest3", "weaponrack", "armorstand"];
+    const chestList = [];
+    const chest = getUnit(2);
 
-    unit = getUnit(2);
-
-    if (unit) {
+    if (chest) {
       do {
-        if (unit.name && getDistance(unit, x, y) <= range && ids.indexOf(unit.name.toLowerCase()) > -1) {
-          list.push(copyUnit(unit));
+        if (chest.name && getDistance(chest, x, y) <= range && ids.indexOf(chest.name.toLowerCase()) > -1) {
+          chestList.push(copyUnit(chest));
         }
-      } while (unit.getNext());
+      } while (chest.getNext());
     }
 
-    while (list.length) {
-      list.sort(Sort.units);
+    while (chestList.length) {
+      chestList.sort(Sort.units);
 
-      if (Misc.openChest(list.shift())) {
+      if (Misc.openChest(chestList.shift())) {
         Pickit.pickItems();
       }
     }
@@ -1101,9 +1111,8 @@ var Attack = {
   },
 
   buildMonsterList: function () {
-    var monster, monList = [];
-
-    monster = getUnit(1);
+    const monList = [];
+    const monster = getUnit(1);
 
     if (monster) {
       do {
@@ -1121,16 +1130,9 @@ var Attack = {
       throw new Error("deploy: Not enough arguments supplied");
     }
 
-    var i, grid, index, currCount,
-      tick = getTickCount(),
-      monList = [],
-      count = 999,
-      idealPos = {
-        x: Math.round(Math.cos(Math.atan2(me.y - unit.y, me.x - unit.x)) * Config.DodgeRange + unit.x),
-        y: Math.round(Math.sin(Math.atan2(me.y - unit.y, me.x - unit.x)) * Config.DodgeRange + unit.y)
-      };
+    //const tick = getTickCount();
 
-    monList = this.buildMonsterList();
+    const monList = this.buildMonsterList();
 
     monList.sort(Sort.units);
 
@@ -1140,7 +1142,7 @@ var Attack = {
 
     CollMap.getNearbyRooms(unit.x, unit.y);
 
-    grid = this.buildGrid(
+    const grid = this.buildGrid(
       unit.x - distance,
       unit.x + distance,
       unit.y - distance,
@@ -1154,6 +1156,11 @@ var Attack = {
       return false;
     }
 
+    const idealPos = {
+      x: Math.round(Math.cos(Math.atan2(me.y - unit.y, me.x - unit.x)) * Config.DodgeRange + unit.x),
+      y: Math.round(Math.sin(Math.atan2(me.y - unit.y, me.x - unit.x)) * Config.DodgeRange + unit.y)
+    };
+
     function sortGrid (a, b) {
       //return getDistance(a.x, a.y, idealPos.x, idealPos.y) - getDistance(b.x, b.y, idealPos.x, idealPos.y);
       return getDistance(b.x, b.y, unit.x, unit.y) - getDistance(a.x, a.y, unit.x, unit.y);
@@ -1161,11 +1168,14 @@ var Attack = {
 
     grid.sort(sortGrid);
 
-    for (i = 0; i < grid.length; i += 1) {
+    let index;
+    let count = 999;
+
+    for (let i = 0; i < grid.length; i += 1) {
       if (!(CollMap.getColl(grid[i].x, grid[i].y, true) & 0x1)
         && !CollMap.checkColl(unit, { x: grid[i].x, y: grid[i].y }, 0x4)
       ) {
-        currCount = this.getMonsterCount(grid[i].x, grid[i].y, range, monList);
+        const currCount = this.getMonsterCount(grid[i].x, grid[i].y, range, monList);
 
         if (currCount < count) {
           index = i;
@@ -1182,7 +1192,6 @@ var Attack = {
 
     if (typeof index === "number") {
       //print("Dodge build time: " + (getTickCount() - tick));
-
       return Pather.moveTo(grid[index].x, grid[index].y, 0);
     }
 
@@ -1190,21 +1199,18 @@ var Attack = {
   },
 
   getMonsterCount: function (x, y, range, list) {
-    var i,
-      fire,
-      count = 0,
-      ignored = [243];
+    const ignored = [243];
+    let count = 0;
 
-    for (i = 0; i < list.length; i += 1) {
-      if (ignored.indexOf(list[i].classid) === -1
-        && this.checkMonster(list[i])
+    for (let i = 0; i < list.length; i += 1) {
+      if (ignored.indexOf(list[i].classid) === -1 && this.checkMonster(list[i])
         && getDistance(x, y, list[i].x, list[i].y) <= range
       ) {
         count += 1;
       }
     }
 
-    fire = getUnit(2, "fire");
+    const fire = getUnit(2, "fire");
 
     if (fire) {
       do {
@@ -1222,11 +1228,11 @@ var Attack = {
       throw new Error("buildGrid: Bad parameters");
     }
 
-    var i, j, coll, grid = [];
+    const grid = [];
 
-    for (i = xmin; i <= xmax; i += spread) {
-      for (j = ymin; j <= ymax; j += spread) {
-        coll = CollMap.getColl(i, j, true);
+    for (let i = xmin; i <= xmax; i += spread) {
+      for (let j = ymin; j <= ymax; j += spread) {
+        const coll = CollMap.getColl(i, j, true);
 
         if (typeof coll === "number") {
           grid.push({ x: i, y: j, coll: coll });
@@ -1327,7 +1333,8 @@ var Attack = {
       return true;
     }
 
-    var i, j, rval, tempArray = [];
+    let i, j;
+    let tempArray = [];
 
     EnchantLoop: // Skip enchanted monsters
     for (i = 0; i < Config.SkipEnchant.length; i += 1) {
@@ -1416,7 +1423,7 @@ var Attack = {
 
     AuraLoop: // Skip monsters with auras
     for (i = 0; i < Config.SkipAura.length; i += 1) {
-      rval = true;
+      let rval = true;
 
       switch (Config.SkipAura[i].toLowerCase()) {
       case "fanaticism":
@@ -1486,7 +1493,7 @@ var Attack = {
       return "holybolt"; // no need to use this.elements array because it returns before going over the array
     }
 
-    var eType = getBaseStat("skills", skillId, "etype");
+    const eType = getBaseStat("skills", skillId, "etype");
 
     if (typeof (eType) === "number") {
       return this.elements[eType];
@@ -1521,9 +1528,7 @@ var Attack = {
     case "none":
       return 0;
     case "holybolt": // check if a monster is undead
-      if (getBaseStat("monstats", unit.classid, "lUndead")
-        || getBaseStat("monstats", unit.classid, "hUndead")
-      ) {
+      if (getBaseStat("monstats", unit.classid, "lUndead") || getBaseStat("monstats", unit.classid, "hUndead")) {
         return 0;
       }
 
@@ -1540,7 +1545,7 @@ var Attack = {
       return true;
     }
 
-    var damageType = typeof val === "number" ? this.getSkillElement(val) : val;
+    const damageType = typeof val === "number" ? this.getSkillElement(val) : val;
 
     if (maxres === undefined) {
       maxres = 100;
@@ -1567,17 +1572,23 @@ var Attack = {
   canAttack: function (unit) {
     if (unit.type === 1) {
       if (unit.spectype & 0x7) { // Unique/Champion
-        if (Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[1])) || Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[2]))) {
+        if (Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[1]))
+          || Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[2]))
+        ) {
           return true;
         }
+        
       } else {
-        if (Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[3])) || Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[4]))) {
+        if (Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[3]))
+          || Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[4]))
+        ) {
           return true;
         }
       }
 
       if (Config.AttackSkill.length === 7) {
-        return Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[5])) || Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[6]));
+        return Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[5]))
+          || Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[6]));
       }
     }
 
@@ -1586,9 +1597,7 @@ var Attack = {
 
   // Detect use of bows/crossbows
   usingBow: function () {
-    var item;
-
-    item = me.getItem(-1, 1);
+    const item = me.getItem(-1, 1);
 
     if (item) {
       do {
@@ -1631,21 +1640,24 @@ var Attack = {
       return !CollMap.checkColl(me, unit, coll);
     }
 
-    var n, i, cx, cy, t,
-      coords = [],
-      fullDistance = distance,
-      name = unit.hasOwnProperty("name") ? unit.name : "",
-      angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI),
-      angles = [0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 135, -135, 180];
+    const fullDistance = distance;
 
-    t = getTickCount();
+    const name = unit.hasOwnProperty("name") ? unit.name : "";
 
-    for (n = 0; n < 3; n += 1) {
+    const angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI);
+    const angles = [0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 135, -135, 180];
+
+    //const t = getTickCount();
+
+    const coords = [];
+    let cx, cy;
+
+    for (let n = 0; n < 3; n += 1) {
       if (n > 0) {
         distance -= Math.floor(fullDistance / 3 - 1);
       }
 
-      for (i = 0; i < angles.length; i += 1) {
+      for (let i = 0; i < angles.length; i += 1) {
         cx = Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * distance + unit.x);
         cy = Math.round((Math.sin((angle + angles[i]) * Math.PI / 180)) * distance + unit.y);
 
@@ -1659,7 +1671,7 @@ var Attack = {
       if (coords.length > 0) {
         coords.sort(Sort.units);
 
-        for (i = 0; i < coords.length; i += 1) {
+        for (let i = 0; i < coords.length; i += 1) {
           // Valid position found
           if (!CollMap.checkColl({ x: coords[i].x, y: coords[i].y }, unit, coll, 1)) {
             //print("ÿc9optimal pos build time: ÿc2" + (getTickCount() - t) + " ÿc9distance from target: ÿc2" + getDistance(cx, cy, unit.x, unit.y));
