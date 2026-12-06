@@ -4,25 +4,33 @@
  * @desc      Handle player movement
  */
 
-// Perform certain actions after moving to each node
+/**
+ * Actions invoked after the player reaches a path node.
+ * @namespace NodeAction
+ */
 var NodeAction = {
-  // Run all the functions within NodeAction (except for itself)
+  /**
+   * Runs every registered action except this dispatcher.
+   * @param {{clearPath?: (boolean | number)}} arg - Options passed to each action.
+   * @returns {void}
+   */
   go: function (arg) {
-    var i;
-
-    for (i in this) {
+    // eslint-disable-next-line prefer-const
+    for (let i in this) {
       if (this.hasOwnProperty(i) && typeof this[i] === "function" && i !== "go") {
         this[i](arg);
       }
     }
   },
 
-  // Kill monsters while pathing
+  /**
+   * Clears monsters near the player according to the active path-clearing settings.
+   * @param {{clearPath?: (boolean | number)}} arg - Path-clearing options.
+   * @returns {void}
+   */
   killMonsters: function (arg) {
-    var monList;
-
     if (Config.Countess.KillGhosts && [21, 22, 23, 24, 25].indexOf(me.area) > -1) {
-      monList = Attack.getMob(38, 0, 30);
+      const monList = Attack.getMob(38, 0, 30);
 
       if (monList) {
         Attack.clearList(monList);
@@ -52,14 +60,20 @@ var NodeAction = {
     }
   },
 
-  // Open chests while pathing
+  /**
+   * Opens nearby chests when chest opening is enabled.
+   * @returns {void}
+   */
   popChests: function () {
     if (!!Config.OpenChests) {
       Misc.openChests(Config.OpenChestsRange);
     }
   },
 
-  // Scan shrines while pathing
+  /**
+   * Scans for shrines when shrine scanning is enabled.
+   * @returns {void}
+   */
   getShrines: function () {
     if (!!Config.ScanShrines && Config.ScanShrines.length > 0) {
       Misc.scanShrines();
@@ -67,10 +81,21 @@ var NodeAction = {
   }
 };
 
+/**
+ * Debug utilities for drawing and querying paths.
+ * @namespace PathDebug
+ */
 var PathDebug = {
+  /** @type {Line[]} Lines currently drawn for the path. */
   hooks: [],
+  /** @type {boolean} Whether path drawing is enabled. */
   enableHooks: false,
 
+  /**
+   * Draws the segments of a path when debug hooks are enabled.
+   * @param {{x: number, y: number}[]} path - Ordered path coordinates.
+   * @returns {void}
+   */
   drawPath: function (path) {
     if (!this.enableHooks) {
       return;
@@ -78,31 +103,36 @@ var PathDebug = {
 
     this.removeHooks();
 
-    var i;
-
     if (path.length < 2) {
       return;
     }
 
-    for (i = 0; i < path.length - 1; i += 1) {
+    for (let i = 0; i < path.length - 1; i += 1) {
       this.hooks.push(new Line(path[i].x, path[i].y, path[i + 1].x, path[i + 1].y, 0x84, true));
     }
   },
 
+  /**
+   * Removes all debug lines currently drawn for a path.
+   * @returns {void}
+   */
   removeHooks: function () {
-    var i;
-
-    for (i = 0; i < this.hooks.length; i += 1) {
+    for (let i = 0; i < this.hooks.length; i += 1) {
       this.hooks[i].remove();
     }
 
     this.hooks = [];
   },
 
+  /**
+   * Checks whether a set of coordinates is within five units of any path point.
+   * @param {{x: number, y: number}[]} path - Path coordinates to inspect.
+   * @param {number} x - x-coordinate to test.
+   * @param {number} y - y-coordinate to test.
+   * @returns {boolean} Whether the coordinate is near the path.
+   */
   coordsInPath: function (path, x, y) {
-    var i;
-
-    for (i = 0; i < path.length; i += 1) {
+    for (let i = 0; i < path.length; i += 1) {
       if (getDistance(x, y, path[i].x, path[i].y) < 5) {
         return true;
       }
@@ -112,15 +142,28 @@ var PathDebug = {
   }
 };
 
+/**
+ * Handles movement, path traversal, area transitions, and waypoint navigation.
+ * @namespace Pather
+ */
 var Pather = {
+  /** @type {boolean} Whether teleport is available for movement. */
   teleport: true,
+  /** @type {number} Maximum walking distance used when building paths. */
   walkDistance: 5,
+  /** @type {number} Maximum teleport distance used when building paths. */
   teleDistance: 40,
+  /** @type {number[]} UI flags that interrupt pathing and should be cancelled. */
   cancelFlags: [0x01, 0x02, 0x04, 0x08, 0x14, 0x16, 0x0c, 0x0f, 0x17, 0x19, 0x1A],
-  // eslint-disable-next-line @stylistic/max-len
-  wpAreas: [1, 3, 4, 5, 6, 27, 29, 32, 35, 40, 48, 42, 57, 43, 44, 52, 74, 46, 75, 76, 77, 78, 79, 80, 81, 83, 101, 103, 106, 107, 109, 111, 112, 113, 115, 123, 117, 118, 129],
+  /** @type {number[]} Area IDs that contain waypoints. */
+  wpAreas: [1, 3, 4, 5, 6, 27, 29, 32, 35, 40, 48, 42, 57, 43, 44, 52, 74, 46, 75, 76, 77, 78, 79, 80, 81, 83, 101, 103, 106, 107, 109, 111, 112, 113, 115, 123, 117, 118, 129], // eslint-disable-line @stylistic/max-len
+  /** @type {boolean} Prevents recursive path-node actions. */
   recursion: true,
 
+  /**
+   * Determines whether the player can currently teleport.
+   * @returns {boolean} Whether teleport can be used.
+   */
   useTeleport: function () {
     return this.teleport
       && !me.getState(139)
@@ -128,24 +171,22 @@ var Pather = {
       && !me.inTown && ((me.classid === 1 && me.getSkill(54, 1)) || me.getStat(97, 54));
   },
 
-  /*
-    Pather.moveTo(x, y, retry, clearPath, pop);
-    x - the x coord to move to
-    y - the y coord to move to
-    retry - number of attempts before aborting
-    clearPath - kill monsters while moving
-    pop - remove last node
-  */
+  /**
+   * Moves the player to a set of coordinates by following a generated path.
+   * @param {number} x - Destination x-coordinate.
+   * @param {number} y - Destination y-coordinate.
+   * @param {number} [retry=3] - Maximum failed movement attempts before stopping.
+   * @param {boolean | number} [clearPath=false] - Whether, or which monsters, to clear along the path.
+   * @param {boolean} [pop=false] - Whether to omit the final path node.
+   * @returns {boolean} - Whether the destination was reached.
+   * @throws {Error} If coordinates are invalid or a path cannot be generated.
+   */
   moveTo: function (x, y, retry, clearPath, pop) {
     if (me.dead) { // Abort if dead
       return false;
     }
 
-    var i, path, adjustedNode, cleared, useTeleport,
-      node = { x: x, y: y },
-      fail = 0;
-
-    for (i = 0; i < this.cancelFlags.length; i += 1) {
+    for (let i = 0; i < this.cancelFlags.length; i += 1) {
       if (getUIFlag(this.cancelFlags[i])) {
         me.cancel();
       }
@@ -175,7 +216,7 @@ var Pather = {
       pop = false;
     }
 
-    useTeleport = this.useTeleport();
+    const useTeleport = this.useTeleport();
 
     // Disabling getPath optimizations, they are causing desync -- noah
     // Teleport without calling getPath if the spot is close enough
@@ -191,7 +232,7 @@ var Pather = {
       return this.walkTo(x, y);
     } */
 
-    path = getPath(
+    let path = getPath(
       me.area, x, y, me.x, me.y,
       useTeleport ? 1 : 0,
       useTeleport ? ([62, 63, 64].indexOf(me.area) > -1 ? 30 : this.teleDistance) : this.walkDistance
@@ -213,12 +254,15 @@ var Pather = {
       Attack.weaponSwitch(Attack.getPrimarySlot() ^ 1);
     }
 
+    let node = { x: x, y: y };
+    let fail = 0;
+
     while (path.length > 0) {
       if (me.dead) { // Abort if dead
         return false;
       }
 
-      for (i = 0; i < this.cancelFlags.length; i += 1) {
+      for (let i = 0; i < this.cancelFlags.length; i += 1) {
         if (getUIFlag(this.cancelFlags[i])) {
           me.cancel();
         }
@@ -226,15 +270,16 @@ var Pather = {
 
       node = path.shift();
 
-      /*
-        Right now getPath's first node is our own position so it's not necessary to take it into account
-        This will be removed if getPath changes
-      */
-      cleared = false;
+      /**
+       * Right now getPath's first node is our own position so it's not necessary to take it into account.
+       * This will be removed if getPath changes.
+       */
+      let cleared = false;
+
       if (getDistance(me, node) > 2) {
         // Make life in Maggot Lair easier
         if ([62, 63, 64].indexOf(me.area) > -1) {
-          adjustedNode = this.getNearestWalkable(node.x, node.y, 15, 3, 0x1 | 0x4 | 0x800 | 0x1000);
+          const adjustedNode = this.getNearestWalkable(node.x, node.y, 15, 3, 0x1 | 0x4 | 0x800 | 0x1000);
 
           if (adjustedNode) {
             node.x = adjustedNode[0];
@@ -261,6 +306,7 @@ var Pather = {
 
             Misc.townCheck();
           }
+
         } else {
           if (fail > 0 && !useTeleport && !me.inTown) {
             // Don't go berserk on longer paths
@@ -276,7 +322,12 @@ var Pather = {
           }
 
           // Reduce node distance in new path
-          path = getPath(me.area, x, y, me.x, me.y, useTeleport ? 1 : 0, useTeleport ? rand(25, 35) : rand(10, 15));
+          path = getPath(
+            me.area, x, y, me.x, me.y,
+            useTeleport ? 1 : 0,
+            useTeleport ? rand(25, 35) : rand(10, 15)
+          );
+
           fail += 1;
 
           if (!path) {
@@ -314,20 +365,20 @@ var Pather = {
     return getDistance(me, node.x, node.y) < 5;
   },
 
-  /*
-    Pather.teleportTo(x, y);
-    x - the x coord to teleport to
-    y - the y coord to teleport to
-  */
+  /**
+   * Teleports toward a set of coordinates and waits for the player to arrive.
+   * @param {number} x - Destination x-coordinate.
+   * @param {number} y - Destination y-coordinate.
+   * @param {number} [maxRange=5] - Maximum distance from the destination to count as success.
+   * @returns {boolean} Whether the player reached the destination range.
+   */
   teleportTo: function (x, y, maxRange) {
-    var i, tick;
-
     if (maxRange === undefined) {
       maxRange = 5;
     }
 
     MainLoop:
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       if (Config.PacketCasting) {
         Skill.setSkill(54, 0);
         Packet.castSkill(0, x, y);
@@ -335,7 +386,7 @@ var Pather = {
         Skill.cast(54, 0, x, y);
       }
 
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < Math.max(500, me.ping * 2 + 200)) {
         if (getDistance(me.x, me.y, x, y) < maxRange) {
@@ -349,12 +400,13 @@ var Pather = {
     return false;
   },
 
-  /*
-    Pather.walkTo(x, y);
-    x - the x coord to walk to
-    y - the y coord to walk to
-    minDist - minimal distance from x/y before returning true
-  */
+  /**
+   * Walks toward a coordinate until the player is within the requested distance.
+   * @param {number} x - Destination x-coordinate.
+   * @param {number} y - Destination y-coordinate.
+   * @param {number} [minDist] - Minimum distance; defaults to 2 in town and 4 elsewhere.
+   * @returns {boolean} Whether the player reached the destination range.
+   */
   walkTo: function (x, y, minDist) {
     while (!me.gameReady) {
       delay(100);
@@ -363,10 +415,6 @@ var Pather = {
     if (minDist === undefined) {
       minDist = me.inTown ? 2 : 4;
     }
-
-    var i, angle, angles, nTimer, whereToClick, tick,
-      nFail = 0,
-      attemptCount = 0;
 
     // Stamina handler and Charge
     if (!me.inTown && !me.dead) {
@@ -400,6 +448,9 @@ var Pather = {
       me.runwalk = 1;
     }
 
+    let nFail = 0;
+    let attemptCount = 0;
+
     while (getDistance(me.x, me.y, x, y) > minDist && !me.dead) {
       if (me.classid === 3 && Config.Vigor) {
         Skill.setSkill(115, 0);
@@ -410,9 +461,9 @@ var Pather = {
       }
 
       Misc.click(0, 0, x, y);
-
       attemptCount += 1;
-      nTimer = getTickCount();
+
+      const nTimer = getTickCount();
 
       ModeLoop:
       while (me.mode !== 2 && me.mode !== 3 && me.mode !== 6) {
@@ -427,12 +478,12 @@ var Pather = {
             return false;
           }
 
-          angle = Math.atan2(me.y - y, me.x - x);
-          angles = [Math.PI / 2, -Math.PI / 2];
+          const angle = Math.atan2(me.y - y, me.x - x);
+          const angles = [Math.PI / 2, -Math.PI / 2];
 
-          for (i = 0; i < angles.length; i += 1) {
+          for (let i = 0; i < angles.length; i += 1) {
             // TODO: might need rework into getnearestwalkable
-            whereToClick = {
+            const whereToClick = {
               x: Math.round(Math.cos(angle + angles[i]) * 5 + me.x),
               y: Math.round(Math.sin(angle + angles[i]) * 5 + me.y)
             };
@@ -440,7 +491,7 @@ var Pather = {
             if (Attack.validSpot(whereToClick.x, whereToClick.y)) {
               Misc.click(0, 0, whereToClick.x, whereToClick.y);
 
-              tick = getTickCount();
+              const tick = getTickCount();
 
               while (getDistance(me, whereToClick) > 2 && getTickCount() - tick < 1000) {
                 delay(40);
@@ -469,27 +520,28 @@ var Pather = {
     return !me.dead && getDistance(me.x, me.y, x, y) <= minDist;
   },
 
-  /*
-    Pather.openDoors(x, y);
-    x - the x coord of the node close to the door
-    y - the y coord of the node close to the door
-  */
+  /**
+   * Attempts to open a nearby regular door.
+   * @param {number} x - The x-oordinate near the door.
+   * @param {number} y - The y-coordinate near the door.
+   * @returns {boolean} Whether a door was opened.
+   */
   openDoors: function (x, y) {
     if (me.inTown) {
       return false;
     }
 
     // Regular doors
-    var i, tick, door = getUnit(2, "door", 0);
+    const door = getUnit(2, "door", 0);
 
     if (door) {
       do {
         if ((getDistance(door, x, y) < 4 && getDistance(me, door) < 9) || getDistance(me, door) < 4) {
-          for (i = 0; i < 3; i += 1) {
+          for (let i = 0; i < 3; i += 1) {
             Misc.click(0, 0, door);
             //door.interact();
 
-            tick = getTickCount();
+            const tick = getTickCount();
 
             while (getTickCount() - tick < 1000) {
               if (door.mode === 2) {
@@ -510,16 +562,18 @@ var Pather = {
     return false;
   },
 
-  /*
-    Pather.moveToUnit(unit, offX, offY, clearPath, pop);
-    unit - a valid Unit or PresetUnit object
-    offX - offset from unit's x coord
-    offY - offset from unit's x coord
-    clearPath - kill monsters while moving
-    pop - remove last node
-  */
+  /**
+   * Moves to a unit, accounting for its current position and optional offsets.
+   * @param {Unit | PresetUnit} unit - Target unit.
+   * @param {number} [offX=0] - Horizontal offset from the unit.
+   * @param {number} [offY=0] - Vertical offset from the unit.
+   * @param {boolean | number} [clearPath=false] - Whether, or which monsters, to clear along the path.
+   * @param {boolean} [pop=false] - Whether to omit the final path node.
+   * @returns {boolean} Whether the movement reached the requested position.
+   * @throws {Error} If the target does not have valid coordinates.
+   */
   moveToUnit: function (unit, offX, offY, clearPath, pop) {
-    var useTeleport = this.useTeleport();
+    const useTeleport = this.useTeleport();
 
     if (offX === undefined) {
       offX = 0;
@@ -559,16 +613,18 @@ var Pather = {
     );
   },
 
-  /*
-    Pather.moveToPreset(area, unitType, unitId, offX, offY, clearPath, pop);
-    area - area of the preset unit
-    unitType - type of the preset unit
-    unitId - preset unit id
-    offX - offset from unit's x coord
-    offY - offset from unit's x coord
-    clearPath - kill monsters while moving
-    pop - remove last node
-  */
+  /**
+   * Moves to a preset unit in an area.
+   * @param {number} area - Area containing the preset.
+   * @param {number} unitType - Preset unit type.
+   * @param {number | string} unitId - Preset unit ID.
+   * @param {number} [offX=0] - Horizontal offset from the preset.
+   * @param {number} [offY=0] - Vertical offset from the preset.
+   * @param {boolean | number} [clearPath=false] - Whether, or which monsters, to clear along the path.
+   * @param {boolean} [pop=false] - Whether to omit the final path node.
+   * @returns {boolean} Whether the movement reached the requested position.
+   * @throws {Error} If required parameters are missing or the preset cannot be found.
+   */
   moveToPreset: function (area, unitType, unitId, offX, offY, clearPath, pop) {
     if (area === undefined || unitType === undefined || unitId === undefined) {
       throw new Error("moveToPreset: Invalid parameters.");
@@ -590,7 +646,7 @@ var Pather = {
       pop = false;
     }
 
-    var presetUnit = getPresetUnit(area, unitType, unitId);
+    const presetUnit = getPresetUnit(area, unitType, unitId);
 
     if (!presetUnit) {
       throw new Error("moveToPreset: Couldn't find preset unit - id " + unitId);
@@ -606,42 +662,35 @@ var Pather = {
   },
 
   /**
-   * Moves the character to the exit of a target area, with optional conditions for entering the area and clearing the path.
-   * 
-   * @param {number | number[]} targetArea - The area ID or an array of area IDs to move to.
-   * @param {boolean} use - Whether to enter the target area or the last area in the array.
-   * @param {boolean} clearPath - Whether to kill monsters while moving to the target.
-   * @returns {boolean} True if the target area was reached successfully, false otherwise.
-   * @throws {Error} If there is an issue retrieving the current area.
+   * Moves to exits leading to one or more target areas and optionally traverses them.
+   * @param {number | number[]} targetArea - Destination area ID or ordered area IDs.
+   * @param {boolean} use - Whether to enter the destination area.
+   * @param {boolean | number} [clearPath] - Whether, or which monsters, to clear along the path.
+   * @returns {boolean} Whether the requested exit traversal succeeded.
+   * @throws {Error} If the current area cannot be retrieved.
    */
   moveToExit: function (targetArea, use, clearPath) {
-    var area, exits, targetRoom, dest, currExit, areas = [];
-
     //print("[ÿc2Start moveToExitÿc0] :: Start moveToExit");
 
-    if (targetArea instanceof Array) {
-      areas = targetArea;
-    } else {
-      areas.push(targetArea);
-    }
+    const areas = targetArea instanceof Array ? targetArea : [targetArea];
 
     print("[ÿc8moveToExitÿc0] :: " + Pather.getAreaName(me.area) + " ÿc8 --> ÿc0" + Pather.getAreaName(targetArea));
 
     for (let i = 0; i < areas.length; i++) {
-      area = getArea();
+      const area = getArea();
 
       if (!area) {
         throw new Error("moveToExit: error in getArea()");
       }
 
-      exits = area.exits;
+      const exits = area.exits;
 
       if (!exits || !exits.length) {
         return false;
       }
 
       for (let j = 0; j < exits.length; j++) {
-        currExit = {
+        const currExit = {
           x: exits[j].x,
           y: exits[j].y,
           type: exits[j].type,
@@ -650,7 +699,7 @@ var Pather = {
         };
 
         if (currExit.target === areas[i]) {
-          dest = this.getNearestWalkable(currExit.x, currExit.y, 5, 1);
+          const dest = this.getNearestWalkable(currExit.x, currExit.y, 5, 1);
 
           if (!dest) {
             return false;
@@ -667,7 +716,7 @@ var Pather = {
           if (use || i < areas.length - 1) {
             switch (currExit.type) {
             case 1: // Walk through
-              targetRoom = this.getNearestRoom(areas[i]);
+              const targetRoom = this.getNearestRoom(areas[i]);
 
               if (targetRoom) {
                 this.moveTo(targetRoom[0], targetRoom[1]);
@@ -700,14 +749,15 @@ var Pather = {
     return true;
   },
 
-  /*
-    Pather.getNearestRoom(area);
-    area - the id of area to search for the room nearest to the player character
-  */
+  /**
+   * Finds the room in an area nearest to the player and returns a walkable point in it.
+   * @param {number} area - Area ID to search.
+   * @returns {number[] | false} Walkable coordinates, or false if no room is available.
+   */
   getNearestRoom: function (area) {
-    var i, x, y, dist, room, minDist = 10000;
+    let room;
 
-    for (i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       room = getRoom(area);
 
       if (room) {
@@ -721,8 +771,11 @@ var Pather = {
       return false;
     }
 
+    let x, y;
+    let minDist = 10000;
+
     do {
-      dist = getDistance(me, room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2);
+      const dist = getDistance(me, room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2);
 
       if (dist < minDist) {
         x = room.x * 5 + room.xsize / 2;
@@ -742,10 +795,11 @@ var Pather = {
     return [x, y];
   },
 
-  /*
-    Pather.openExit(targetArea);
-    targetArea - area id of where the unit leads to
-  */
+  /**
+   * Uses the appropriate unit or stairs to open a special area exit.
+   * @param {number} targetArea - Destination area ID.
+   * @returns {boolean} Whether an exit was used.
+   */
   openExit: function (targetArea) {
     switch (targetArea) {
     case 47:
@@ -780,15 +834,17 @@ var Pather = {
     return false;
   },
 
-  /*
-    Pather.openUnit(id);
-    type - type of the unit to open
-    id - id of the unit to open
-  */
+  /**
+   * Opens a unit, retrying interaction when necessary.
+   * @param {number} type - Unit type.
+   * @param {number | string} id - Unit ID.
+   * @returns {boolean} Whether the unit opened.
+   * @throws {Error} If the unit cannot be found.
+   */
   openUnit: function (type, id) {
-    var i, tick, unit, coord;
+    let unit;
 
-    for (i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       unit = getUnit(type, id);
 
       if (unit) {
@@ -806,7 +862,7 @@ var Pather = {
       return true;
     }
 
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       if (getDistance(me, unit) > 5) {
         this.moveToUnit(unit);
       }
@@ -814,7 +870,7 @@ var Pather = {
       delay(300);
       sendPacket(1, 0x13, 4, unit.type, 4, unit.gid);
 
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 1500) {
         if (unit.mode != 0) {
@@ -826,23 +882,27 @@ var Pather = {
         delay(10);
       }
 
-      coord = CollMap.getRandCoordinate(me.x, -1, 1, me.y, -1, 1, 3);
+      const coord = CollMap.getRandCoordinate(me.x, -1, 1, me.y, -1, 1, 3);
       this.moveTo(coord.x, coord.y);
     }
 
     return false;
   },
 
-  /*
-    Pather.useUnit(type, id, targetArea);
-    type - type of the unit to use
-    id - id of the unit to use
-    targetArea - area id of where the unit leads to
-  */
+  /**
+   * Interacts with a unit to move to its destination area.
+   * @param {number} type - Unit type.
+   * @param {number | string} id - Unit ID.
+   * @param {number} [targetArea] - Expected destination area ID.
+   * @returns {boolean} Whether the expected area transition occurred.
+   * @throws {Error} If the unit is not found or a required quest is incomplete.
+   */
   useUnit: function (type, id, targetArea) {
-    var i, tick, unit, coord, preArea = me.area;
+    const preArea = me.area;
 
-    for (i = 0; i < 5; i += 1) {
+    let unit;
+    
+    for (let i = 0; i < 5; i += 1) {
       unit = getUnit(type, id);
 
       if (unit) {
@@ -856,7 +916,7 @@ var Pather = {
       throw new Error("useUnit: Unit not found. ID: " + id);
     }
 
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       if (getDistance(me, unit) > 5) {
         this.moveToUnit(unit);
       }
@@ -883,7 +943,7 @@ var Pather = {
         sendPacket(1, 0x13, 4, unit.type, 4, unit.gid);
       }
 
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 3000) {
         if ((!targetArea && me.area !== preArea) || me.area === targetArea) {
@@ -895,7 +955,7 @@ var Pather = {
         delay(10);
       }
 
-      coord = CollMap.getRandCoordinate(me.x, -1, 1, me.y, -1, 1, 3);
+      const coord = CollMap.getRandCoordinate(me.x, -1, 1, me.y, -1, 1, 3);
       this.moveTo(coord.x, coord.y);
     }
 
@@ -903,10 +963,11 @@ var Pather = {
   },
 
   /**
-   * Uses a WP to enter to a certain area.
-   * 
-   * @param {number} targetArea - ID of the area to enter
-   * @param {boolean} check - Force using waypoint menu
+   * Uses a waypoint to travel to an area.
+   * @param {number | string | null} targetArea - Destination area, "random", or null to close the menu.
+   * @param {boolean} [check] - Whether to force opening and checking the waypoint menu.
+   * @returns {boolean} Whether waypoint travel succeeded.
+   * @throws {Error} If the target is invalid or travel fails.
    */
   useWaypoint: function useWaypoint (targetArea, check) {
     switch (targetArea) {
@@ -929,22 +990,17 @@ var Pather = {
       break;
     }
 
-    if (targetArea !== undefined
-      && targetArea !== null
-      && targetArea !== me.area
-    ) {
+    if (targetArea != null && targetArea !== me.area) {
       print("[ÿc8useWaypointÿc0] :: " + Pather.getAreaName(me.area) + " ÿc8-->ÿc0 " + Pather.getAreaName(targetArea));
     }
 
-    var i, tick, wp, coord, retry, npc;
-
-    for (i = 0; i < 12; i += 1) {
+    for (let i = 0; i < 12; i += 1) {
       if (me.area === targetArea || me.dead) {
         break;
       }
 
       if (me.inTown) {
-        npc = getUnit(1, NPC.Warriv);
+        const npc = getUnit(1, NPC.Warriv);
 
         if (me.area === 40 && npc && getDistance(me, npc) < 50) {
           if (npc && npc.openMenu()) {
@@ -961,12 +1017,14 @@ var Pather = {
         Town.move("waypoint");
       }
 
-      wp = getUnit(2, "waypoint");
+      const wp = getUnit(2, "waypoint");
 
       if (wp && wp.area === me.area) {
         if (!me.inTown && getDistance(me, wp) > 7) {
           this.moveToUnit(wp);
         }
+
+        let tick;
 
         if (check || Config.WaypointMenu) {
           if (getDistance(me, wp) > 5) {
@@ -1023,9 +1081,8 @@ var Pather = {
           if (!getUIFlag(0x14)) {
             print("[ÿc:Pather.jsÿc0] waypoint retry " + (i + 1));
 
-            retry = Math.min(i + 1, 5);
-            coord = CollMap.getRandCoordinate(me.x, -5 * retry, 5 * retry, me.y, -5 * retry, 5 * retry);
-
+            const retry = Math.min(i + 1, 5);
+            const coord = CollMap.getRandCoordinate(me.x, -5 * retry, 5 * retry, me.y, -5 * retry, 5 * retry);
             this.moveTo(coord.x, coord.y);
             delay(200 + me.ping);
 
@@ -1074,23 +1131,23 @@ var Pather = {
     throw new Error("useWaypoint: Failed to use waypoint");
   },
 
-  /*
-    Pather.makePortal(use);
-    use - use the portal that was made
-  */
+  /**
+   * Creates a town portal and optionally enters it.
+   * @param {boolean} [use] - Whether to enter the newly created portal.
+   * @returns {Unit | boolean} The portal unit when not entering it, otherwise the operation status.
+   * @throws {Error} If no portal tome or scrolls are available.
+   */
   makePortal: function (use) {
     if (me.inTown) {
       return true;
     }
 
-    var i, portal, oldPortal, oldGid, tick, tpTome;
-
-    for (i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       if (me.dead) {
         break;
       }
 
-      tpTome = me.findItem("tbk", 0, 3);
+      const tpTome = me.findItem("tbk", 0, 3);
 
       if (!tpTome) {
         throw new Error("makePortal: No TP tomes.");
@@ -1100,7 +1157,8 @@ var Pather = {
         throw new Error("makePortal: No scrolls.");
       }
 
-      oldPortal = getUnit(2, "portal");
+      const oldPortal = getUnit(2, "portal");
+      let oldGid;
 
       if (oldPortal) {
         do {
@@ -1114,11 +1172,11 @@ var Pather = {
 
       tpTome.interact();
 
-      tick = getTickCount();
+      const tick = getTickCount();
 
       MainLoop:
       while (getTickCount() - tick < Math.max(500 + i * 100, me.ping * 2 + 100)) {
-        portal = getUnit(2, "portal");
+        const portal = getUnit(2, "portal");
 
         if (portal) {
           do {
@@ -1145,12 +1203,13 @@ var Pather = {
     return false;
   },
 
-  /*
-    Pather.usePortal(targetArea, owner, unit);
-    targetArea - id of the area the portal leads to
-    owner - name of the portal's owner
-    unit - use existing portal unit
-  */
+  /**
+   * Enters a portal matching the requested destination and owner.
+   * @param {number | null} [targetArea] - Destination area ID, or null for any destination.
+   * @param {string | null} [owner] - Portal owner, null for a party portal, or undefined for a red portal.
+   * @param {Unit} [unit] - Specific portal unit to use.
+   * @returns {boolean} Whether the expected area transition occurred.
+   */
   usePortal: function (targetArea, owner, unit) {
     if (targetArea && me.area === targetArea) {
       return true;
@@ -1158,9 +1217,9 @@ var Pather = {
 
     me.cancel();
 
-    var i, tick, portal, preArea = me.area;
+    const preArea = me.area;
 
-    for (i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       if (me.dead) {
         break;
       }
@@ -1169,7 +1228,7 @@ var Pather = {
         Town.move("portalspot");
       }
 
-      portal = unit ? copyUnit(unit) : this.getPortal(targetArea, owner);
+      const portal = unit ? copyUnit(unit) : this.getPortal(targetArea, owner);
 
       if (portal) {
         if (portal.area === me.area) {
@@ -1183,6 +1242,8 @@ var Pather = {
             Misc.click(0, 0, portal);
           }
         }
+
+        let tick;
 
         if (portal.classid === 298 && portal.mode !== 2) { // Portal to/from Arcane
           Misc.click(0, 0, portal);
@@ -1223,13 +1284,14 @@ var Pather = {
     return targetArea ? me.area === targetArea : me.area !== preArea;
   },
 
-  /*
-    Pather.getPortal(targetArea, owner, unit);
-    targetArea - id of the area the portal leads to
-    owner - name of the portal's owner
-  */
+  /**
+   * Finds a portal matching the requested destination and owner.
+   * @param {number} [targetArea] - Destination area ID.
+   * @param {string | null} [owner] - Portal owner, null for a party portal, or undefined for a red portal.
+   * @returns {Unit | false} A matching portal unit, or false if none is found.
+   */
   getPortal: function (targetArea, owner) {
-    var portal = getUnit(2, "portal");
+    const portal = getUnit(2, "portal");
 
     if (portal) {
       do {
@@ -1263,14 +1325,16 @@ var Pather = {
     return false;
   },
 
-  /*
-    Pather.moveTo(x, y, range, step, coll);
-    x - the starting x coord
-    y - the starting y coord
-    range - maximum allowed range from the starting coords
-    step - distance between each checked dot on the grid
-    coll - collision flag to avoid
-  */
+  /**
+   * Finds the nearest walkable set of coordinates within a search radius.
+   * @param {number} x - Center x-coordinate.
+   * @param {number} y - Center y-coordinate.
+   * @param {number} range - Maximum search radius.
+   * @param {number} [step=1] - Distance between search rings.
+   * @param {number} [coll=0x1] - Collision flags that make a coordinate invalid.
+   * @param {number} [size=1] - Coordinate footprint to validate.
+   * @returns {number[]|false} The nearest valid coordinates, or false if none are found.
+   */
   getNearestWalkable: function (x, y, range, step, coll, size) {
     if (!step) {
       step = 1;
@@ -1280,9 +1344,8 @@ var Pather = {
       coll = 0x1;
     }
 
-    var i, j,
-      distance = 1,
-      result = false;
+    let distance = 1;
+    let result = false;
 
     // Check if the original spot is valid
     if (this.checkSpot(x, y, coll, false, size)) {
@@ -1291,8 +1354,8 @@ var Pather = {
 
     MainLoop:
     while (!result && distance < range) {
-      for (i = -distance; i <= distance; i += 1) {
-        for (j = -distance; j <= distance; j += 1) {
+      for (let i = -distance; i <= distance; i += 1) {
+        for (let j = -distance; j <= distance; j += 1) {
           // Check outer layer only (skip previously checked)
           if (Math.abs(i) >= Math.abs(distance) || Math.abs(j) >= Math.abs(distance)) {
             if (this.checkSpot(x + i, y + j, coll, false, size)) {
@@ -1312,16 +1375,16 @@ var Pather = {
     return result;
   },
 
-  /*
-    Pather.moveTo(x, y, coll, cacheOnly);
-    x - the x coord to check
-    y - the y coord to check
-    coll - collision flag to search for
-    cacheOnly - use only cached room data
-  */
+  /**
+   * Checks whether a set of coordinates has no matching collision flags in its footprint.
+   * @param {number} x - x-coordinate to check.
+   * @param {number} y - y-coordinate to check.
+   * @param {number} [coll=0x1] - Collision flags that make a coordinate invalid.
+   * @param {boolean} [cacheOnly] - Whether to use only cached collision data.
+   * @param {number} [size=1] - Coordinates footprint to validate.
+   * @returns {boolean} Whether the coordinate is valid.
+   */
   checkSpot: function (x, y, coll, cacheOnly, size) {
-    var dx, dy, value;
-
     if (coll === undefined) {
       coll = 0x1;
     }
@@ -1330,10 +1393,10 @@ var Pather = {
       size = 1;
     }
 
-    for (dx = -size; dx <= size; dx += 1) {
-      for (dy = -size; dy <= size; dy += 1) {
+    for (let dx = -size; dx <= size; dx += 1) {
+      for (let dy = -size; dy <= size; dy += 1) {
         if (Math.abs(dx) !== Math.abs(dy)) {
-          value = CollMap.getColl(x + dx, y + dy, cacheOnly);
+          const value = CollMap.getColl(x + dx, y + dy, cacheOnly);
 
           if (value & coll) {
             return false;
@@ -1345,10 +1408,11 @@ var Pather = {
     return true;
   },
 
-  /*
-    Pather.accessToAct(act);
-    act - the act number to check for access
-  */
+  /**
+   * Checks whether the player has unlocked access to an act.
+   * @param {number} act - Act number.
+   * @returns {boolean} Whether the act is accessible.
+   */
   accessToAct: function (act) {
     switch (act) {
     // Act 1 is always accessible
@@ -1368,30 +1432,29 @@ var Pather = {
     }
   },
 
-  /*
-    Pather.getWP(area);
-    area - the id of area to get the waypoint in
-    clearPath - clear path
-  */
+  /**
+   * Travels to an area's waypoint and activates it if present.
+   * @param {number} area - Area ID containing the waypoint.
+   * @param {boolean | number} [clearPath] - Whether, or which monsters, to clear on the way.
+   * @returns {boolean} Whether the waypoint was activated.
+   */
   getWP: function (area, clearPath) {
-    var i, j;
-    var wp, preset;
-    var wpIDs = [119, 145, 156, 157, 237, 238, 288, 323, 324, 398, 402, 429, 494, 496, 511, 539];
-
     if (area !== me.area) {
       this.journeyTo(area);
     }
 
-    for (i = 0; i < wpIDs.length; i += 1) {
-      preset = getPresetUnit(area, 2, wpIDs[i]);
+    const wpIDs = [119, 145, 156, 157, 237, 238, 288, 323, 324, 398, 402, 429, 494, 496, 511, 539];
+
+    for (let i = 0; i < wpIDs.length; i += 1) {
+      const preset = getPresetUnit(area, 2, wpIDs[i]);
 
       if (preset) {
         this.moveToUnit(preset, 0, 0, clearPath);
 
-        wp = getUnit(2, "waypoint");
+        const wp = getUnit(2, "waypoint");
 
         if (wp) {
-          for (j = 0; j < 10; j += 1) {
+          for (let j = 0; j < 10; j += 1) {
             Misc.click(0, 0, wp);
             //wp.interact();
 
@@ -1411,16 +1474,14 @@ var Pather = {
     return false;
   },
 
-  /*
-    Pather.journeyTo(area);
-    area - the id of area to move to
-  */
+  /**
+   * Travels from the current area to the requested area.
+   * @param {number} area - Destination area ID.
+   * @returns {boolean} Whether the player reached the destination area.
+   */
   journeyTo: function (area) {
-    var i, special, unit, tick, target;
-
-    target = this.plotCourse(area, me.area);
-
-    print("[ÿc:Pather.jsÿc0] " + target.course);
+    const target = this.plotCourse(area, me.area);
+    //print("[ÿc:Pather.jsÿc0] " + target.course);
 
     if (target.useWP) {
       Town.goToTown();
@@ -1430,12 +1491,12 @@ var Pather = {
     if (target.course.indexOf(78) > -1) {
       Town.goToTown(3); // without initiated act, getArea().exits will crash
 
-      special = getArea(78);
+      let special = getArea(78);
 
       if (special) {
         special = special.exits;
 
-        for (i = 0; i < special.length; i += 1) {
+        for (let i = 0; i < special.length; i += 1) {
           if (special[i].target === 77) {
             target.course.splice(target.course.indexOf(78), 0, 77); // add great marsh if needed
 
@@ -1454,6 +1515,8 @@ var Pather = {
         this.getWP(me.area);
       }
 
+      let unit;
+
       if (me.inTown
         && this.wpAreas.indexOf(target.course[0]) > -1
         && getWaypoint(this.wpAreas.indexOf(target.course[0]))
@@ -1466,7 +1529,7 @@ var Pather = {
         unit = getUnit(2, 449); // Gate
 
         if (unit) {
-          for (i = 0; i < 3; i += 1) {
+          for (let i = 0; i < 3; i += 1) {
             if (unit.mode) {
               break;
             }
@@ -1474,7 +1537,7 @@ var Pather = {
             Misc.click(0, 0, unit);
             //unit.interact();
 
-            tick = getTickCount();
+            const tick = getTickCount();
 
             while (getTickCount() - tick < 3000) {
               if (unit.mode) {
@@ -1493,7 +1556,7 @@ var Pather = {
       } else if (me.area === 4 && target.course[0] === 38) { // Stony Field -> Tristram
         this.moveToPreset(me.area, 1, 737, 0, 0, false, true);
 
-        for (i = 0; i < 5; i += 1) {
+        for (let i = 0; i < 5; i += 1) {
           if (this.usePortal(38)) {
             break;
           }
@@ -1507,7 +1570,7 @@ var Pather = {
       } else if (me.area === 74 && target.course[0] === 46) { // Arcane Sanctuary -> Canyon of the Magi
         this.moveToPreset(me.area, 2, 357);
 
-        for (i = 0; i < 5; i += 1) {
+        for (let i = 0; i < 5; i += 1) {
           unit = getUnit(2, 357);
 
           Misc.click(0, 0, unit);
@@ -1546,19 +1609,14 @@ var Pather = {
 
   plotCourse_openedWpMenu: false,
 
-  /*
-    Pather.plotCourse(dest, src);
-    dest - destination area id
-    src - starting area id
-  */
+  /**
+   * Calculates an area-by-area route from a source to a destination.
+   * @param {number} dest - Destination area ID.
+   * @param {number} [src] - Starting area ID; defaults to the current area.
+   * @returns {{course: number[], useWP: boolean} | false} Route details, or false if no route is found.
+   */
   plotCourse: function (dest, src) {
-    var node, prevArea,
-      useWP = false,
-      arr = [],
-      // eslint-disable-next-line @stylistic/max-len
-      previousAreas = [0, 0, 1, 2, 3, 10, 5, 6, 2, 3, 4, 6, 7, 9, 10, 11, 12, 3, 17, 17, 6, 20, 21, 22, 23, 24, 7, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 4, 1, 1, 40, 41, 42, 43, 44, 74, 40, 47, 48, 40, 50, 51, 52, 53, 41, 42, 56, 45, 55, 57, 58, 43, 62, 63, 44, 46, 46, 46, 46, 46, 46, 46, 1, 54, 1, 75, 76, 76, 78, 79, 80, 81, 82, 76, 76, 78, 86, 78, 88, 87, 89, 80, 92, 80, 80, 81, 81, 82, 82, 83, 100, 101, 1, 103, 104, 105, 106, 107, 1, 109, 110, 111, 112, 113, 113, 115, 115, 117, 118, 118, 109, 121, 122, 123, 111, 112, 117, 120, 128, 129, 130, 131, 109, 109, 109, 109],
-      visitedNodes = [],
-      toVisitNodes = [{ from: dest, to: null }];
+    let useWP = false;
 
     if (!src) {
       src = me.area;
@@ -1567,6 +1625,13 @@ var Pather = {
     if (!this.plotCourse_openedWpMenu && me.inTown && Pather.useWaypoint(null)) {
       this.plotCourse_openedWpMenu = true;
     }
+
+    // eslint-disable-next-line @stylistic/max-len
+    const previousAreas = [0, 0, 1, 2, 3, 10, 5, 6, 2, 3, 4, 6, 7, 9, 10, 11, 12, 3, 17, 17, 6, 20, 21, 22, 23, 24, 7, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 4, 1, 1, 40, 41, 42, 43, 44, 74, 40, 47, 48, 40, 50, 51, 52, 53, 41, 42, 56, 45, 55, 57, 58, 43, 62, 63, 44, 46, 46, 46, 46, 46, 46, 46, 1, 54, 1, 75, 76, 76, 78, 79, 80, 81, 82, 76, 76, 78, 86, 78, 88, 87, 89, 80, 92, 80, 80, 81, 81, 82, 82, 83, 100, 101, 1, 103, 104, 105, 106, 107, 1, 109, 110, 111, 112, 113, 113, 115, 115, 117, 118, 118, 109, 121, 122, 123, 111, 112, 117, 120, 128, 129, 130, 131, 109, 109, 109, 109];
+    const visitedNodes = [];
+    const toVisitNodes = [{ from: dest, to: null }];
+
+    let node;
 
     while (toVisitNodes.length > 0) {
       node = toVisitNodes[0];
@@ -1594,6 +1659,8 @@ var Pather = {
             break;
           }
 
+          let prevArea;
+
           if ((prevArea = previousAreas[node.from]) !== 0 && visitedNodes.indexOf(prevArea) === -1) {
             toVisitNodes.push({ from: prevArea, to: node.from });
           }
@@ -1612,6 +1679,7 @@ var Pather = {
       }
     }
 
+    const arr = [];
     arr.push(src);
 
     node = src;
@@ -1628,11 +1696,12 @@ var Pather = {
     return { course: arr, useWP: useWP };
   },
 
-  /*
-    Pather.areasConnected(src, dest);
-    dest - destination area id
-    src - starting area id
-  */
+  /**
+   * Determines whether two areas are connected for route planning.
+   * @param {number} src - Source area ID.
+   * @param {number} dest - Destination area ID.
+   * @returns {boolean} Whether the areas are considered connected.
+   */
   areasConnected: function (src, dest) {
     if (src === 46 && dest === 74) {
       return false;
@@ -1641,12 +1710,13 @@ var Pather = {
     return true;
   },
 
-  /*
-    Pather.getAreaName(area);
-    area - id of the area to get the name for
-  */
+  /**
+   * Returns the display name for an area ID.
+   * @param {number} [area] - Area ID.
+   * @returns {string | undefined} Area name, "undefined" when omitted, or undefined for an unknown ID.
+   */
   getAreaName: function (area) {
-    var areas = [
+    const areas = [
       "None",
       "Rogue Encampment",
       "Blood Moor",
