@@ -55,10 +55,10 @@ var Buff = {
   }, */
 
   giveBo: function () {
-    let usingWaypoint = true;
-    let preArea = me.area;
-
     print("[ÿc2Start doPrecastÿc0] :: Start giving Battle Orders");
+
+    const preArea = me.area;
+    let usingWaypoint = true;
 
     if (Party.lowestAct < 2) {
       usingWaypoint = false;
@@ -130,10 +130,10 @@ var Buff = {
   },
 
   beBo: function () {
-    let usingWaypoint = true;
-    let preArea = me.area;
-
     print("[ÿc2Start doPrecastÿc0] :: Start getting Battle Orders");
+
+    const preArea = me.area;
+    let usingWaypoint = true;
 
     if (Party.lowestAct < 2) {
       Town.goToTown(1);
@@ -178,7 +178,7 @@ var Buff = {
       }
     }
 
-    var j = 0;
+    let j = 0;
 
     while (this.goBo !== 1) {
       delay(250);
@@ -194,7 +194,7 @@ var Buff = {
         Party.wholeTeamInGame();
       }
 
-      j++;
+      j += 1;
     }
 
     if (Party.lowestAct < 2) {
@@ -239,21 +239,10 @@ var Buff = {
     Role.goToLeader();
 
     if (Role.boChar) {
-      if (me.getSkill(138)) {
-        Skill.Cast(138, 0);
-      }
-
-      if (me.getSkill(146)) {
-        Skill.Cast(146, 0);
-      }
-
-      if (me.getSkill(155)) {
-        Skill.Cast(155, 0);
-      }
-
-      if (me.getSkill(149)) {
-        Skill.Cast(149, 0);
-      }
+      me.getSkill(138) && Skill.Cast(138, 0); // Shout
+      me.getSkill(146) && Skill.Cast(146, 0); // Battle Cry
+      me.getSkill(155) && Skill.Cast(155, 0); // Battle Command
+      me.getSkill(149) && Skill.Cast(149, 0); // Battle Orders
     } else {
       delay(me.ping * 2 + 1000);
     }
@@ -281,15 +270,15 @@ var Buff = {
     Town.goToTown(1);
     Town.move("akara");
 
-    let akara = getUnit(1, "akara");
+    const akara = getUnit(1, "akara");
 
     if (akara) {
       akara.startTrade();
 
-      let potions = akara.getItem(514); // 514 = Antidote Potion
+      const akaraPots = akara.getItem(514); // 514 = Antidote Potion
 
       for (let i = 0; i < 3; i++) {
-        potions.buy();
+        akaraPots.buy();
       }
 
       me.cancel();
@@ -298,11 +287,11 @@ var Buff = {
     Town.move("portalspot");
     Party.waitSynchro("buff_poison", 30000);
 
-    let potions = me.findItems(514, -1, 3); // 514 = Antidote Potion
+    const invPots = me.findItems(514, -1, 3); // 514 = Antidote Potion
 
-    if (potions.length) {
-      for (let i = 0; i < potions.length; i++) {
-        potions[i].interact();
+    if (invPots.length) {
+      for (let i = 0; i < invPots.length; i++) {
+        invPots[i].interact();
         delay(me.ping * 2 + 500);
       }
     }
@@ -322,7 +311,7 @@ var Buff = {
       return;
     }
 
-    let wasTeleporting = Pather.teleport;
+    const wasTeleporting = Pather.teleport;
 
     if (getWaypoint(1)) {
       print("[ÿc:Buff.jsÿc0] Raise skeleton army");
