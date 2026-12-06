@@ -20,7 +20,7 @@ var LeaderElection = {
   },
 
   sendToList: function (list, id, data) {
-    return list.forEach((profileName) => {
+    return list.forEach(function (profileName) {
       if (profileName.toLowerCase() != me.profile.toLowerCase()) {
         sendCopyData(null, profileName, id, data);
       }
@@ -28,7 +28,7 @@ var LeaderElection = {
   },
 
   receiveCopyData: function (id, data) {
-    var obj;
+    let obj;
     
     switch (id) {
     case 56:
@@ -69,20 +69,23 @@ var LeaderElection = {
   },
 
   getOtherPlayerData: function (profileName) {
-    var profileFile = "data/" + profileName + ".json";
+    const profileFile = "data/" + profileName + ".json";
 
     if (!FileTools.exists(profileFile)) {
       HordeDebug.logScriptError("Profile " + profileName + " data not found");
     }
 
-    var string = Misc.fileAction(profileFile, 0);
+    const string = Misc.fileAction(profileFile, 0);
     return JSON.parse(string);
   },
 
   askIfLeaderElected: function () {
-    var tick = getTickCount();
+    const tick = getTickCount();
 
-    this.sendToList(HordeSystem.allTeamProfiles, 56, JSON.stringify({ nick: me.profile, msg: "leaderrequest" }));
+    this.sendToList(HordeSystem.allTeamProfiles, 56, JSON.stringify({
+      nick: me.profile,
+      msg: "leaderrequest"
+    }));
 
     while (!this.newElection && this.requestAnswers.length < HordeSystem.teamSize - 1 && getTickCount() - tick < 2000) {
       delay(250);
@@ -95,7 +98,7 @@ var LeaderElection = {
     print("ÿc7[LeaderElection]ÿc0 Elected leader: " + leaderProfile);
 
     Role.isLeader = (leaderProfile === me.profile);
-    leader = "";
+    let leader = ""; // What's the point of this?
 
     this.electedLeader = leaderProfile;
 
@@ -103,7 +106,7 @@ var LeaderElection = {
   },
 
   leaderElection: function () {
-    var hasPreviousElectionData = (!!this.electedLeader || !!this.newElection) && this.hasEnteredLeaderGame;
+    const hasPreviousElectionData = (!!this.electedLeader || !!this.newElection) && this.hasEnteredLeaderGame;
 
     D2Bot.updateStatus("Asking elected leader");
     print("ÿc7[LeaderElection]ÿc0 Requesting elected leader.");
@@ -145,8 +148,11 @@ var LeaderElection = {
         // I'm the pseudo leader, let me determine real leader
         this.newElection = this.doLeaderElection();
       } else {
-        sendCopyData(null, HordeSystem.teleProfile, 56, JSON.stringify({ nick: me.profile, msg: "leaderrequest" }));
-        //request leader
+        sendCopyData(null, HordeSystem.teleProfile, 56, JSON.stringify({
+          nick: me.profile,
+          msg: "leaderrequest"
+        }));
+        // request leader
       }
 
       if (!!this.newElection) {
@@ -154,14 +160,14 @@ var LeaderElection = {
 
         // Incase someone is desynced
         try {
-          HordeSystem.allTeamProfiles.forEach((profileName) => {
+          HordeSystem.allTeamProfiles.forEach(function (profileName) {
             if (profileName.toLowerCase() != me.profile.toLowerCase()) {
               sendCopyData(null, profileName, 57, JSON.stringify({
                 nick: me.profile,
                 electedLeader: this.electedLeader
               }));
             }
-          });
+          }, this);
         } catch (error) {
           D2Bot.printToConsole("While sending quit kick: " + error);
         }
@@ -172,12 +178,12 @@ var LeaderElection = {
   },
 
   getElectionEvaluatedQuests: function (diff) {
-    var questsToEvaluate = [];
+    const questsToEvaluate = [];
 
-    for (var sequence in Sequencer.questSequences[diff]) {
+    for (let sequence in Sequencer.questSequences[diff]) {
       if (Quest.sequenceToQuest.hasOwnProperty(sequence)) {
-        for (var i = 0 ; i < Quest.sequenceToQuest[sequence].length ; i += 1) {
-          var quest = Quest.sequenceToQuest[sequence][i];
+        for (let i = 0; i < Quest.sequenceToQuest[sequence].length; i += 1) {
+          const quest = Quest.sequenceToQuest[sequence][i];
 
           if (questsToEvaluate.indexOf(quest) === -1) {
             questsToEvaluate.push(quest);
@@ -190,24 +196,24 @@ var LeaderElection = {
   },
 
   doLeaderElection: function () {
-    var teamData = {};
-    var lastQuest = HordeSystem.team.expansion ? 40 : 28; // baal for LOD - Diablo for classic
+    const lastQuest = HordeSystem.team.expansion ? 40 : 28; // baal for LOD - Diablo for classic
 
     try {
-      teamData = TeamData.getTeamQuestData();
+      const teamData = TeamData.getTeamQuestData();
 
       print("Team's lowest level: " + teamData.lowestLvl);
       print("Team's average level: " + teamData.avgLvl);
 
-      for (var diff = 0 ; diff <= 2 ; diff += 1) {
+      for (let diff = 0; diff <= 2; diff += 1) {
         if (!!teamData.uncompletedQuests[diff]) {
-          var evaluatedQuests = this.getElectionEvaluatedQuests(diff);
+          const evaluatedQuests = this.getElectionEvaluatedQuests(diff);
 
           print("Difficulty: " + diff + ", evaluated quests: " + evaluatedQuests);
 
-          for (var quest = 1 ; quest <= lastQuest ; quest += 1) {
+          for (let quest = 1; quest <= lastQuest; quest += 1) {
             if (evaluatedQuests.indexOf(quest) !== -1) {
               if (teamData.uncompletedQuests[diff].hasOwnProperty(quest)) {
+                
                 // Leader elected!
                 if (HordeSettings.Debug.Verbose.leaderElection) {
                   HordeDebug.logScriptInfo("LeaderElection",
