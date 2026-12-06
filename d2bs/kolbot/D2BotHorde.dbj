@@ -4,16 +4,12 @@ var StarterConfig = {
   AfterGameMessage: "", // Default message after a finished game. Can be an array of messages
   ResetCount: 999, // Reset game count back to 1 every X games.
   CharacterDifference: false, // Character level difference. Set to false to disable character difference.
-
   FirstJoinMessage: "", // Message to say when first joining a channel, usually ".login"
   ChatActionsDelay: 2, // Seconds to wait in lobby before entering a channel
-
   CreateGameDelay: 15, // Seconds to wait before creating a new game
   JoinRetryDelay: 5, // Time in seconds to wait before next join attempt
   SwitchKeyDelay: 5, // Seconds to wait before switching a used/banned key or after realm down
-
   FollowerJoinBaseDelay: 3000, // Base value to compute join delay & avoid all characters joining at the same time.
-
   CrashDelay: 120, // Seconds to wait after a d2 window crash
   FTJDelay: 120, // Seconds to wait after failing to create a game
   RealmDownDelay: 15, // Minutes to wait after getting Realm Down message
@@ -27,24 +23,23 @@ var StarterConfig = {
 };
 
 var JoinSettings = {
-  // Settings here ARE NOT HONORED will be override by the leader election
+  // Settings here ARE NOT HONORED and will be overridden by the leader election.
 };
 
-// Advanced config - you don't have to edit this unless you need some of the features provided
+/**
+ * Advanced config - you don't have to edit this unless you need some of the features provided
+ * 
+ * Features: Override join delay for each profile
+ * 
+ * @format
+ * `"Profile Name": { JoinDelay: number_of_seconds }`
+ * 
+ * @example
+ * "MyProfile1": { JoinDelay: 3 },
+ * "MyProfile2": { JoinDelay: 6 }
+ */
 var AdvancedConfig = {
-  /**
-   * Features: Override join delay for each profile
-   * 
-   * Format:
-   * "Profile Name": {JoinDelay: number_of_seconds}
-   * 
-   * Example (don't edit this - it's just an example):
-   * "MyProfile1": {JoinDelay: 3},
-   * "MyProfile2": {JoinDelay: 6}
-   */
-
   // Put your lines under this one. Multiple entries are separated by commas. No comma after the last one.
-
 };
 
 var ChannelConfig = {
@@ -65,26 +60,14 @@ include("common/config.js");
 include("common/Prototypes.js");
 include("horde/includes.js");
 
-var i, j, gameInfo, joinInfo, gameStart, ingame, gold, handle, useChat = false,
-  firstLogin, chatActionsDone, lastGameTick, connectFail, pingQuit, minGameTime,
-  gameCount = DataFile.getStats().runs + 1,
-  sequence, timeline,
-  loginRetry = 0,
-  queuecount = 0, queuestarttime,
-  lastGameStatus = "ready",
-  isUp = "no",
-  leader = "",
-  lastGame = [],
-  chanInfo = {
-    joinChannel: "",
-    firstMsg: "",
-    afterMsg: "",
-    announce: false
-  };
+let gameCount = DataFile.getStats().runs + 1;
+let isUp = "no"; // what's the point of this?
 
 if (!FileTools.exists("data/" + me.profile + ".json")) {
   DataFile.create();
 }
+
+let useChat = false;
 
 function sayMsg (string) {
   if (!useChat) {
@@ -95,8 +78,8 @@ function sayMsg (string) {
 }
 
 function randomString (len, useNumbers = false) {
-  let rval = "",
-    letters = useNumbers ? "abcdefghijklmnopqrstuvwxyz0123456789" : "abcdefghijklmnopqrstuvwxyz";
+  const letters = useNumbers ? "abcdefghijklmnopqrstuvwxyz0123456789" : "abcdefghijklmnopqrstuvwxyz";
+  let rval = "";
 
   len = len ? len : rand(5, 14);
 
@@ -108,7 +91,9 @@ function randomString (len, useNumbers = false) {
 }
 
 function locationTimeout (time, location) {
-  var endtime = getTickCount() + time, status;
+  const endtime = getTickCount() + time;
+
+  let status;
 
   while (!me.ingame && getLocation() === location && endtime > getTickCount()) {
     switch (location) {
@@ -146,7 +131,7 @@ function updateCount () {
   try {
     login(me.profile);
   } catch (e) {
-
+    //
   }
 
   delay(1000);
@@ -154,13 +139,15 @@ function updateCount () {
   ControlAction.click(6, 33, 572, 128, 35);
 }
 
+let sequence, timeline;
+
 function ScriptMsgEvent (msg) {
   if (typeof msg !== "string" || !(msg instanceof String)) {
     return;
   }
 
   if (msg.indexOf("run ") !== -1) {
-    let args = msg.split(" ");
+    const args = msg.split(" ");
 
     if (args.length >= 3) {
       sequence = args[1];
@@ -210,9 +197,10 @@ function ScriptMsgEvent (msg) {
   }
 }
 
-function ReceiveCopyData (mode, data) {
-  var obj;
+let handle;
+let gameInfo, joinInfo;
 
+function ReceiveCopyData (mode, data) {
   switch (data) {
   case "Handle":
     handle = mode;
@@ -239,7 +227,7 @@ function ReceiveCopyData (mode, data) {
     }
 
     if (gameInfo) {
-      obj = JSON.parse(data);
+      const obj = JSON.parse(data);
 
       D2Bot.joinMe(obj.profile, me.gamename || "", "", me.gamepassword || "", me.gameReady ? "yes" : "no");
     }
@@ -254,7 +242,7 @@ function ReceiveCopyData (mode, data) {
     break;
   case 55:
     try {
-      let { msg, nick, ingame } = JSON.parse(data);
+      const { msg, nick, ingame } = JSON.parse(data);
 
       if (!ingame) {
         if (msg.indexOf("ready ") !== -1) {
@@ -267,13 +255,14 @@ function ReceiveCopyData (mode, data) {
         delay(HordeSystem.getTeamIndex() * 500);
         D2Bot.restart();
       }
+
     } catch (e) {
       D2Bot.printToConsole("Error in receive copy data: " + e + " | mode: " + mode + " - data: " + data, 7);
       print("ÿc9[Warning]ÿc0 Error in receive copy data: " + e + " | mode: " + mode + " - data: " + data);
     }
 
     break;
-    //Leader election filtering
+    // Leader election filtering
   case 56:
   case 57:
   case 58:
@@ -283,7 +272,7 @@ function ReceiveCopyData (mode, data) {
 }
 
 function setNextGame () {
-  var nextGame = gameInfo.gameName;
+  let nextGame = gameInfo.gameName;
 
   if (StarterConfig.ResetCount && gameCount + 1 >= StarterConfig.ResetCount) {
     nextGame += 1;
@@ -297,6 +286,8 @@ function setNextGame () {
 function timer (tick) {
   return " (" + new Date(getTickCount() - tick).toISOString().slice(11, -5) + ")";
 }
+
+let gameStart, ingame, minGameTime, lastGameStatus = "ready";;
 
 function main () {
   debugLog(me.profile);
@@ -353,7 +344,7 @@ function main () {
     area: "out of game"
   }));
 
-  var wasInGame = false;
+  let wasInGame = false;
 
   Playtime.track(false);
 
@@ -380,9 +371,9 @@ function main () {
           Playtime.recordPlaytime();
         }
 
-        gold = me.getStat(14) + me.getStat(15);
+        const gold = me.getStat(14) + me.getStat(15);
 
-        var sequenceStr;
+        let sequenceStr;
 
         if (sequence === undefined && timeline === undefined) {
           sequenceStr = "none";
@@ -392,7 +383,15 @@ function main () {
           sequenceStr = Sequencer.getTimelineName(timeline) + " " + sequence;
         }
 
-        D2Bot.updateStatus((Role.isLeader ? "Leader: " : "Follower: ") + me.gamename + timer(gameStart) + " | lvl: " + me.charlvl + " (" + Experience.progress() + "%) | gold: " + gold + " | " + Pather.getAreaName(me.area) + " | " + Misc.difficultyString[me.diff] + " | " + sequenceStr + " | Playtime : " + Playtime.getInGameTime());
+        D2Bot.updateStatus(
+          (Role.isLeader ? "Leader: " : "Follower: ")
+          + me.gamename + timer(gameStart) + " | lvl: " + me.charlvl + " (" + Experience.progress() + "%)"
+          + " | gold: " + gold
+          + " | " + Pather.getAreaName(me.area)
+          + " | " + Misc.difficultyString[me.diff]
+          + " | " + sequenceStr
+          + " | Playtime : " + Playtime.getInGameTime()
+        );
       }
 
       delay(1000);
@@ -408,6 +407,8 @@ function main () {
     delay(1000);
   }
 }
+
+const lastGame = [];
 
 function joinCheck (leader) {
   D2Bot.requestGame(leader);
@@ -441,6 +442,8 @@ function clickJoin (location) {
   }
 }
 
+let lastGameTick;
+
 function followerUpdateRuns () {
   if (ingame) {
     print("[ÿc:Debugÿc0] Updating runs");
@@ -465,27 +468,27 @@ function updateQueueTime () {
       gameStart = DataFile.getStats().ingameTick;
     }
 
-    var ReducedTime = minGameTime;
+    let reducedTime = minGameTime;
 
     if (!!DataFile.getStats().QueueLength) {
-      var QueueInfo = JSON.parse(DataFile.getStats().QueueLength);
-      var qProfile = QueueInfo.LeadProfile;
+      const QueueInfo = JSON.parse(DataFile.getStats().QueueLength);
+      const qProfile = QueueInfo.LeadProfile;
 
       if (me.profile == qProfile) {
-        var qWait = QueueInfo.QueueWait;
+        const qWait = QueueInfo.QueueWait;
 
         if (minGameTime > qWait) {
-          ReducedTime = minGameTime - qWait;
+          reducedTime = minGameTime - qWait;
         } else {
-          ReducedTime = 0;
+          reducedTime = 0;
         }
 
-        D2Bot.printToConsole("Prior game create: " + qWait + " s. minGameTime reduced from " + minGameTime + " to " + ReducedTime);
+        D2Bot.printToConsole("Prior game create: " + qWait + " s. minGameTime reduced from " + minGameTime + " to " + reducedTime);
       }
     }
 
-    if (getTickCount() - gameStart < ReducedTime * 1e3) {
-      ControlAction.timeoutDelay("Min game time wait", ReducedTime * 1e3 + gameStart - getTickCount());
+    if (getTickCount() - gameStart < reducedTime * 1e3) {
+      ControlAction.timeoutDelay("Min game time wait", reducedTime * 1e3 + gameStart - getTickCount());
     }
   }
 }
@@ -506,14 +509,16 @@ function clickCreate (location) {
   }
 }
 
+let firstLogin, connectFail, loginRetry = 0;
+let queuecount = 0, queuestarttime;
+
 function hordeLocationAction () {
   if (me.ingame) {
     return;
   }
 
-  var i, string, control, text, location;
-
-  location = getLocation();
+  let string, control, text;
+  let location = getLocation();
 
   MainSwitch:
   switch (location) {
@@ -531,7 +536,9 @@ function hordeLocationAction () {
       firstLogin = true;
     }
 
-    if (StarterConfig.JoinChannel !== "" || (ChannelConfig[me.profile] && ChannelConfig[me.profile].JoinChannel !== "")) {
+    if (StarterConfig.JoinChannel !== ""
+      || (ChannelConfig[me.profile] && ChannelConfig[me.profile].JoinChannel !== "")
+    ) {
       ControlAction.click(6, 27, 480, 120, 20);
 
       break;
@@ -548,7 +555,7 @@ function hordeLocationAction () {
       }
     }
 
-    //Do leader election
+    // Do leader election
     LeaderElection.leaderElection();
 
     if (Role.isLeader) {
@@ -580,14 +587,22 @@ function hordeLocationAction () {
       if (linePosition) {
         linePosition = linePosition.join(" ");
 
-        if (linePosition.indexOf(getLocaleString(11026) > -1)) { // Your position in line is:
+        // "Your position in line is: x"
+        if (linePosition.indexOf(getLocaleString(11026) > -1)) {
           D2Bot.printToConsole("Queue: " + parseInt(linePosition.replace(/[^0-9]/g, "")));
           queuecount = parseInt(linePosition.replace(/[^0-9]/g, ""));
-          DataFile.updateStats("QueueLength", JSON.stringify({ LeadProfile: me.profile, QueueStart: queuestarttime, QueueCount: queuecount, QueueWait: 0 }));
+
+          DataFile.updateStats("QueueLength", JSON.stringify({
+            LeadProfile: me.profile,
+            QueueStart: queuestarttime,
+            QueueCount: queuecount,
+            QueueWait: 0
+          }));
         }
       }
     }
 
+    // What's the point of this?
     var changedLocation = locationTimeout(StarterConfig.WaitInLineTimeout * 1e3, location);
 
     ControlAction.click(6, 433, 433, 96, 32);
@@ -607,14 +622,23 @@ function hordeLocationAction () {
       }
     }
 
-    //Do leader election
+    // Do leader election
     LeaderElection.leaderElection();
+
+    let chatactionsDone;
 
     if (Role.isLeader) {
       D2Bot.updateStatus("Leader Lobby Chat");
 
       updateQueueTime();
       followerUpdateRuns();
+
+      const chanInfo = {
+        joinChannel: "",
+        firstMsg: "",
+        afterMsg: "",
+        announce: false
+      };
 
       if (ingame) {
         if (ChannelConfig[me.profile] && ChannelConfig[me.profile].hasOwnProperty("AfterGameMessage")) {
@@ -628,7 +652,7 @@ function hordeLocationAction () {
             chanInfo.afterMsg = [chanInfo.afterMsg];
           }
 
-          for (i = 0; i < chanInfo.afterMsg.length; i += 1) {
+          for (let i = 0; i < chanInfo.afterMsg.length; i += 1) {
             sayMsg(chanInfo.afterMsg[i]);
             delay(500);
           }
@@ -659,7 +683,7 @@ function hordeLocationAction () {
             chanInfo.firstMsg = [chanInfo.firstMsg];
           }
 
-          for (i = 0; i < chanInfo.joinChannel.length; i += 1) {
+          for (let i = 0; i < chanInfo.joinChannel.length; i += 1) {
             ControlAction.timeoutDelay("Chat delay", StarterConfig.ChatActionsDelay * 1e3);
 
             if (ControlAction.joinChannel(chanInfo.joinChannel[i])) {
@@ -744,19 +768,31 @@ function hordeLocationAction () {
         D2Bot.updateRuns();
       }
 
-      var diff = HordeSystem.getGameDifficulty();
+      const diff = HordeSystem.getGameDifficulty();
 
-      ControlAction.createGame((gameInfo.gameName === "?" ? randomString(null, true) : gameInfo.gameName + gameCount), (gameInfo.gamePass === "?" ? randomString(null, true) : gameInfo.gamePass), diff, StarterConfig.CreateGameDelay * 1000);
+      ControlAction.createGame(
+        (gameInfo.gameName === "?" ? randomString(null, true) : gameInfo.gameName + gameCount),
+        (gameInfo.gamePass === "?" ? randomString(null, true) : gameInfo.gamePass),
+        diff,
+        StarterConfig.CreateGameDelay * 1000
+      );
 
       queuecount = 0;
       queuestarttime = new Date();
-      DataFile.updateStats("QueueLength", JSON.stringify({ LeadProfile: me.profile, QueueStart: queuestarttime, QueueCount: queuecount, QueueWait: 0 }));
+
+      DataFile.updateStats("QueueLength", JSON.stringify({
+        LeadProfile: me.profile,
+        QueueStart: queuestarttime,
+        QueueCount: queuecount,
+        QueueWait: 0
+      }));
 
       lastGameStatus = "pending";
 
       setNextGame();
 
       locationTimeout(10000, location);
+
     } else {
       if (!ControlAction.click(6, 652, 469, 120, 20)) { // Join
         break;
@@ -773,12 +809,14 @@ function hordeLocationAction () {
       JoinSettings = {};
       JoinSettings[LeaderElection.electedLeader] = ["all"];
 
+      let leader = "";
+
       if (!leader) {
         leader = [];
 
-        for (i in JoinSettings) {
+        for (let i in JoinSettings) {
           if (JoinSettings.hasOwnProperty(i) && typeof i === "string") {
-            for (j = 0; j < JoinSettings[i].length; j += 1) {
+            for (let j = 0; j < JoinSettings[i].length; j += 1) {
               if (JoinSettings[i][j] === me.profile || JoinSettings[i][j] === "all") {
                 leader.push(i);
               }
@@ -792,8 +830,8 @@ function hordeLocationAction () {
       }
 
       JoinLoop2:
-      for (i = 0; i < 5; i += 1) {
-        for (j = 0; j < leader.length; j += 1) {
+      for (let i = 0; i < 5; i += 1) {
+        for (let j = 0; j < leader.length; j += 1) {
           joinInfo = false;
 
           D2Bot.requestGame(leader[j]);
@@ -841,14 +879,14 @@ function hordeLocationAction () {
             ) {
               ControlAction.timeoutDelay("Custom Join Delay", AdvancedConfig[me.profile].JoinDelay * 1e3);
             } else {
-              var offset = HordeSystem.getTeamIndex(me.profile);
+              let offset = HordeSystem.getTeamIndex(me.profile);
 
               if (offset <= 0 ) {
                 offset = HordeSystem.allTeamProfiles.length;//We're teleport char and not leader, join last
               }
 
-              var hordeJoinDelay = offset
-                * StarterConfig.FollowerJoinBaseDelay
+              const hordeJoinDelay
+                = offset * StarterConfig.FollowerJoinBaseDelay
                 + rand(StarterConfig.FollowerJoinBaseDelay / 6, StarterConfig.FollowerJoinBaseDelay / 3);
               
               ControlAction.timeoutDelay("Custom Join Delay", hordeJoinDelay);
@@ -903,6 +941,8 @@ function hordeLocationAction () {
 
     D2Bot.updateStatus("Logging In");
 
+    let info;
+
     try {
       login(me.profile);
     } catch (e) {
@@ -927,10 +967,10 @@ function hordeLocationAction () {
           me.blockMouse = false;
         }
 
-        loginRetry++;
+        loginRetry += 1;
 
         if (loginRetry == 2) {
-          var info = { "charName": Profile(me.profile).character };
+          info = { "charName": Profile(me.profile).character };
 
           if (!ControlAction.findCharacter(info)) {
             if (!HordeOOG.tryCreateCharacter(me.profile)) {
@@ -940,8 +980,9 @@ function hordeLocationAction () {
             break;
           }
         }
+
       } else if (getLocation() == 42) {
-        var info = { "charName": Profile(me.profile).character };
+        info = { "charName": Profile(me.profile).character };
 
         if (!ControlAction.findCharacter(info)) {
           if (!HordeOOG.tryCreateCharacter(me.profile)) {
@@ -962,7 +1003,7 @@ function hordeLocationAction () {
     text = ControlAction.getText(4, 199, 377, 402, 140);
 
     if (text) {
-      for (i = 0; i < text.length; i += 1) {
+      for (let i = 0; i < text.length; i += 1) {
         string += text[i];
 
         if (i !== text.length - 1) {
@@ -1131,7 +1172,7 @@ function hordeLocationAction () {
     string = "";
 
     if (text) {
-      for (i = 0; i < text.length; i += 1) {
+      for (let i = 0; i < text.length; i += 1) {
         string += text[i];
 
         if (i !== text.length - 1) {
@@ -1179,7 +1220,7 @@ function hordeLocationAction () {
     text = ControlAction.getText(4, 45, 318, 531, 140);
 
     if (text) {
-      for (i = 0; i < text.length; i += 1) {
+      for (let i = 0; i < text.length; i += 1) {
         string += text[i];
 
         if (i !== text.length - 1) {
