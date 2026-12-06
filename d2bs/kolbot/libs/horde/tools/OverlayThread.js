@@ -43,21 +43,20 @@ var HordeHooks = {
         }
 
         if (me.gameReady && me.ingame) {
+          let RealFireRes = 0;
+          let RealColdRes = 0;
+          let RealLightRes = 0;
+          let RealPoisRes = 0;
 
-          var RealFireRes = 0;
-          var RealColdRes = 0;
-          var RealLightRes = 0;
-          var RealPoisRes = 0;
+          const FireRes = me.getStat(39);
+          const ColdRes = me.getStat(43);
+          const LightRes = me.getStat(41);
+          const PoisRes = me.getStat(45);
 
-          var FireRes = me.getStat(39);
-          var ColdRes = me.getStat(43);
-          var LightRes = me.getStat(41);
-          var PoisRes = me.getStat(45);
-
-          var MaxFireRes = me.getStat(40);
-          var MaxColdRes = me.getStat(44);
-          var MaxLightRes = me.getStat(42);
-          var MaxPoisRes = me.getStat(46);
+          const MaxFireRes = me.getStat(40);
+          const MaxColdRes = me.getStat(44);
+          const MaxLightRes = me.getStat(42);
+          const MaxPoisRes = me.getStat(46);
 
           switch (me.diff) {
           case 0: // Normal Difficulty
@@ -76,10 +75,10 @@ var HordeHooks = {
 
             break;
           case 1: // NM DIfficulty
-            var FireResNM = FireRes - 40;
-            var ColdResNM = ColdRes - 40;
-            var LightResNM = LightRes - 40;
-            var PoisResNM = PoisRes - 40;
+            const FireResNM = FireRes - 40;
+            const ColdResNM = ColdRes - 40;
+            const LightResNM = LightRes - 40;
+            const PoisResNM = PoisRes - 40;
 
             (FireResNM > 75
               ? (MaxFireRes > 20 ? (RealFireRes = 95) : (RealFireRes = 75 + MaxFireRes))
@@ -96,10 +95,10 @@ var HordeHooks = {
             
             break;
           case 2: // Hell Difficulty
-            var FireResH = FireRes - 100;
-            var ColdResH = ColdRes - 100;
-            var LightResH = LightRes - 100;
-            var PoisResH = PoisRes - 100;
+            const FireResH = FireRes - 100;
+            const ColdResH = ColdRes - 100;
+            const LightResH = LightRes - 100;
+            const PoisResH = PoisRes - 100;
 
             (FireResH > 75
               ? (MaxFireRes > 20 ? (RealFireRes = 95) : (RealFireRes = 75 + MaxFireRes))
@@ -157,10 +156,10 @@ var HordeHooks = {
 
         break;
       case "stats":
-        var RealFireRes = 0;
-        var RealColdRes = 0;
-        var RealLightRes = 0;
-        var RealPoisRes = 0;
+        const RealFireRes = 0;
+        const RealColdRes = 0;
+        const RealLightRes = 0;
+        const RealPoisRes = 0;
 
         this.hooks.push({
           name: "stats",
@@ -173,9 +172,7 @@ var HordeHooks = {
     },
 
     getHook: function (name) {
-      var i;
-
-      for (i = 0; i < this.hooks.length; i += 1) {
+      for (let i = 0; i < this.hooks.length; i += 1) {
         if (this.hooks[i].name === name) {
           return this.hooks[i];
         }
@@ -224,8 +221,6 @@ function main () {
   //load("libs/horde/tools/overlayhelper.js");
   //print("Horde Overlay Thread Loaded.");
 
-  var i, hideFlags = [0x09, 0x0C, 0x0D, 0x01, 0x02, 0x0F, 0x18, 0x19, 0x1A, 0x21];
-
   //addEventListener("keyup", this.keyEvent);
   addEventListener("scriptmsg", function (msg) {
     if (typeof msg !== "string") {
@@ -239,6 +234,8 @@ function main () {
     }
   });
 
+  //const hideFlags = [0x09, 0x0C, 0x0D, 0x01, 0x02, 0x0F, 0x18, 0x19, 0x1A, 0x21];
+
   while (true) {
     //this.revealArea(me.area);
 
@@ -251,7 +248,7 @@ function main () {
     delay(200);
 
     /*
-    for (i = 0; i < hideFlags.length; i += 1) {
+    for (let i = 0; i < hideFlags.length; i += 1) {
       if(me.gameReady) {
         while (getUIFlag(hideFlags[i])) {
           HordeHooks.flush();
