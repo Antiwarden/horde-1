@@ -31,14 +31,11 @@ include("common/Storage.js");
 include("common/Town.js");
 
 function main () {
-  var i, mercHP, ironGolem, tick, merc, ranQuest,
-    debugInfo = { area: 0, currScript: "no entry" },
-    pingTimer = [],
-    quitFlag = false,
-    quitListDelayTime,
-    cloneWalked = false,
-    canQuit = true,
-    timerLastDrink = [];
+  const debugInfo = { area: 0, currScript: "no entry" };
+
+  let canQuit = true;
+  let quitFlag = false;
+  let cloneWalked = false;
 
   print("ÿc3Start ToolsThread script");
   D2Bot.init();
@@ -50,13 +47,17 @@ function main () {
   Runewords.init();
   Cubing.init();
 
-  for (i = 0; i < 5; i += 1) {
+  const timerLastDrink = [];
+
+  for (let i = 0; i < 5; i += 1) {
     timerLastDrink[i] = 0;
   }
 
   // Reset core chicken
   me.chickenhp = -1;
   me.chickenmp = -1;
+
+  const pingTimer = [];
 
   // General functions
   this.checkPing = function (print) {
@@ -65,9 +66,7 @@ function main () {
       return false;
     }
 
-    var i;
-
-    for (i = 0; i < Config.PingQuit.length; i += 1) {
+    for (let i = 0; i < Config.PingQuit.length; i += 1) {
       if (Config.PingQuit[i].Ping > 0) {
         if (me.ping >= Config.PingQuit[i].Ping) {
           me.overhead("High Ping");
@@ -96,15 +95,14 @@ function main () {
   };
 
   this.initQuitList = function () {
-    var i, string, obj,
-      temp = [];
+    const temp = [];
 
-    for (i = 0; i < Config.QuitList.length; i += 1) {
+    for (let i = 0; i < Config.QuitList.length; i += 1) {
       if (FileTools.exists("data/" + Config.QuitList[i] + ".json")) {
-        string = Misc.fileAction("data/" + Config.QuitList[i] + ".json", 0);
+        const string = Misc.fileAction("data/" + Config.QuitList[i] + ".json", 0);
 
         if (string) {
-          obj = JSON.parse(string);
+          const obj = JSON.parse(string);
 
           if (obj && obj.hasOwnProperty("name")) {
             temp.push(obj.name);
@@ -117,7 +115,7 @@ function main () {
   };
 
   this.getPotion = function (pottype, type) {
-    var i, items = me.getItems();
+    const items = me.getItems();
 
     if (!items || items.length === 0) {
       return false;
@@ -128,7 +126,7 @@ function main () {
       return b.classid - a.classid;
     });
 
-    for (i = 0; i < items.length; i += 1) {
+    for (let i = 0; i < items.length; i += 1) {
       if (type < 3 && items[i].mode === 0 && items[i].location === 3 && items[i].itemType === pottype) {
         print("ÿc2Drinking potion from inventory.");
         return copyUnit(items[i]);
@@ -143,8 +141,7 @@ function main () {
   };
 
   this.togglePause = function () {
-    var i;
-    var script, scripts = [
+    const scripts = [
       "default.dbj",
       "tools/townchicken.js",
       "tools/antihostile.js",
@@ -152,8 +149,8 @@ function main () {
       "tools/rushthread.js"
     ];
 
-    for (i = 0; i < scripts.length; i += 1) {
-      script = getScript(scripts[i]);
+    for (let i = 0; i < scripts.length; i += 1) {
+      const script = getScript(scripts[i]);
 
       if (script) {
         if (script.running) {
@@ -180,7 +177,7 @@ function main () {
   };
 
   this.stopDefault = function () {
-    var script = getScript("default.dbj");
+    const script = getScript("default.dbj");
 
     if (script && script.running) {
       script.stop();
@@ -195,7 +192,7 @@ function main () {
   };
 
   this.drinkPotion = function (type) {
-    var pottype, potion, tNow = getTickCount();
+    const tNow = getTickCount();
 
     switch (type) {
     case 0:
@@ -235,6 +232,8 @@ function main () {
       return false;
     }
 
+    let pottype;
+
     switch (type) {
     case 0:
     case 3:
@@ -251,7 +250,7 @@ function main () {
       break;
     }
 
-    potion = this.getPotion(pottype, type);
+    const potion = this.getPotion(pottype, type);
 
     if (potion) {
       if (me.mode === 0 || me.mode === 17) {
@@ -277,14 +276,14 @@ function main () {
   };
 
   this.getNearestMonster = function () {
-    var gid, distance,
-      monster = getUnit(1),
-      range = 30;
+    let monster = getUnit(1);
+    let range = 30;
+    let gid;
 
     if (monster) {
       do {
         if (monster.hp > 0 && Attack.checkMonster(monster) && !monster.getParent()) {
-          distance = getDistance(me, monster);
+          const distance = getDistance(me, monster);
 
           if (distance < range) {
             range = distance;
@@ -308,12 +307,12 @@ function main () {
   };
 
   this.checkVipers = function () {
-    var owner, monster = getUnit(1, 597);
+    const monster = getUnit(1, 597);
 
     if (monster) {
       do {
         if (monster.getState(96)) {
-          owner = monster.getParent();
+          const owner = monster.getParent();
 
           if (owner && owner.name !== me.name) {
             return true;
@@ -326,11 +325,11 @@ function main () {
   };
 
   this.getIronGolem = function () {
-    var owner, golem = getUnit(1, 291);
+    const golem = getUnit(1, 291);
 
     if (golem) {
       do {
-        owner = golem.getParent();
+        const owner = golem.getParent();
 
         if (owner && owner.name === me.name) {
           return copyUnit(golem);
@@ -342,12 +341,11 @@ function main () {
   };
 
   this.getNearestPreset = function () {
-    var i, unit, dist, id;
+    const unit = getPresetUnits(me.area);
+    let dist = 99;
+    let id;
 
-    unit = getPresetUnits(me.area);
-    dist = 99;
-
-    for (i = 0; i < unit.length; i += 1) {
+    for (let i = 0; i < unit.length; i += 1) {
       if (getDistance(me, unit[i].roomx * 5 + unit[i].x, unit[i].roomy * 5 + unit[i].y) < dist) {
         dist = getDistance(me, unit[i].roomx * 5 + unit[i].x, unit[i].roomy * 5 + unit[i].y);
         id = unit[i].type + " " + unit[i].id;
@@ -373,10 +371,10 @@ function main () {
       showConsole();
 
       // me.getStat(105) will return real FCR from gear + Config.FCR from char cfg
-      var realFCR = me.getStat(105) - Config.FCR;
-      var realIAS = me.getStat(93) - Config.IAS;
-      var realFBR = me.getStat(102) - Config.FBR;
-      var realFHR = me.getStat(99) - Config.FHR;
+      const realFCR = me.getStat(105) - Config.FCR;
+      const realIAS = me.getStat(93) - Config.IAS;
+      const realFBR = me.getStat(102) - Config.FBR;
+      const realFHR = me.getStat(99) - Config.FHR;
 
       print(
         "ÿc4MF: ÿc0" + me.getStat(80)
@@ -441,6 +439,8 @@ function main () {
       break;
     }
   };
+
+  let quitListDelayTime;
 
   this.gameEvent = function (mode, param1, param2, name1, name2) {
     switch (mode) {
@@ -534,8 +534,6 @@ function main () {
   };
 
   this.scriptEvent = function (msg) {
-    var obj;
-
     switch (msg) {
     case "toggleQuitlist":
       canQuit = !canQuit;
@@ -546,6 +544,8 @@ function main () {
 
       break;
     default:
+      let obj;
+
       try {
         obj = JSON.parse(msg);
       } catch (e) {
@@ -571,7 +571,7 @@ function main () {
 
   // Cache variables to prevent a bug where d2bs loses the reference to Config object
   Config = Misc.copy(Config);
-  tick = getTickCount();
+  let tick = getTickCount();
 
   addEventListener("keyup", this.keyEvent);
   addEventListener("gameevent", this.gameEvent);
@@ -587,6 +587,8 @@ function main () {
   if (Config.QuitListMode > 0) {
     this.initQuitList();
   }
+
+  let ironGolem;
 
   // Start
   while (true) {
@@ -641,8 +643,8 @@ function main () {
         }
 
         if (Config.UseMerc) {
-          mercHP = getMercHP();
-          merc = me.getMerc();
+          const mercHP = getMercHP();
+          const merc = me.getMerc();
 
           if (mercHP > 0 && merc && merc.mode !== 12) {
             if (mercHP < Config.MercChicken) {
@@ -679,7 +681,6 @@ function main () {
       }
     } catch (e) {
       Misc.errorReport(e, "ToolsThread");
-
       quitFlag = true;
     }
 
@@ -695,7 +696,7 @@ function main () {
       try {
         HordeSystem.onToolThreadQuit();
       } catch (e) {
-        print("[ÿc9Warningÿc0] Error in HordeSystem.onToolThreadQuit handler");
+        print("[ÿc9Warningÿc0] Error in HordeSystem.onToolThreadQuit handler: " + e);
         delay(rand(2000, 5000));
       }
 
