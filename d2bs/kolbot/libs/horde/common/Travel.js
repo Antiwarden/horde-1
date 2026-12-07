@@ -497,7 +497,7 @@ var Travel = {
           break;
         }
 
-        HordeDebug.logScriptError("Should travel to act4 by mephisto. please report");
+        HordeDebug.logScriptError("Should travel to Act 4 through red portal by Mephisto. Please report.");
         //this.mephisto();
 
         break;

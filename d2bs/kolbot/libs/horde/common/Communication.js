@@ -244,7 +244,7 @@ var Communication = {
         case "at waypoint":
           Waypoint.playersAtWpCount += 1;
 
-          print("playersAtWPCount = " + Waypoint.playersAtWpCount);
+          //print("playersAtWPCount = " + Waypoint.playersAtWpCount);
 
           break;
         case "ready to drink":
