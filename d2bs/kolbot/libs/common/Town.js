@@ -329,10 +329,11 @@ var Town = {
 
     const beltSize = Storage.BeltSize();
     let col = this.checkColumns(beltSize);
+    let pot;
 
     // HP/MP Buffer
     if (Config.HPBuffer > 0 || Config.MPBuffer > 0) {
-      let pot = me.getItem(-1, 0);
+      pot = me.getItem(-1, 0);
 
       if (pot) {
         do {
@@ -395,7 +396,7 @@ var Town = {
     for (let i = 0; i < 4; i += 1) {
       if (col[i] > 0) {
         //let useShift = this.shiftCheck(col, beltSize);
-        let pot = this.getPotion(npc, Config.BeltColumn[i]);
+        pot = this.getPotion(npc, Config.BeltColumn[i]);
 
         if (pot) {
           //print("ÿc2column ÿc0" + i + "ÿc2 needs ÿc0" + col[i] + " ÿc2potions");
@@ -418,7 +419,7 @@ var Town = {
     // re-check
     if (needBuffer && buffer.hp < Config.HPBuffer) {
       for (let i = 0; i < Config.HPBuffer - buffer.hp; i += 1) {
-        let pot = this.getPotion(npc, "hp");
+        pot = this.getPotion(npc, "hp");
 
         if (Storage.Inventory.CanFit(pot)) {
           pot.buy(false);
@@ -428,7 +429,7 @@ var Town = {
 
     if (needBuffer && buffer.mp < Config.MPBuffer) {
       for (let i = 0; i < Config.MPBuffer - buffer.mp; i += 1) {
-        let pot = this.getPotion(npc, "mp");
+        pot = this.getPotion(npc, "mp");
 
         if (Storage.Inventory.CanFit(pot)) {
           pot.buy(false);
@@ -679,7 +680,7 @@ var Town = {
 
             if (scroll) {
               if (!Storage.Inventory.CanFit(scroll)) {
-                let tpTome = me.findItem(518, 0, 3);
+                const tpTome = me.findItem(518, 0, 3);
 
                 if (tpTome) {
                   tpTomePos = { x: tpTome.x, y: tpTome.y };
@@ -746,7 +747,7 @@ var Town = {
                 print("[ÿc9Townÿc0] Skip selling quest item: " + Pickit.itemColor(item) + item.name.trim());
               }
 
-              let timer = getTickCount() - this.sellTimer; // Shop speedup test
+              const timer = getTickCount() - this.sellTimer; // Shop speedup test
 
               if (timer > 0 && timer < 500) {
                 delay(timer);
@@ -1031,11 +1032,11 @@ var Town = {
     } while (item.getNext());
 
     for (let i = 0; i < items.length; i += 1) {
-      let result = Pickit.checkItem(items[i]);
+      const result = Pickit.checkItem(items[i]);
 
       if (result.result === 1 /*&& Item.autoEquipCheck(items[i])*/) {
         try {
-          let gold = me.getStat(14) + me.getStat(15);
+          const gold = me.getStat(14) + me.getStat(15);
 
           if (Storage.Inventory.CanFit(items[i])
             && gold >= items[i].getItemCost(0)
@@ -1128,7 +1129,7 @@ var Town = {
           me.overhead("Buy: " + items[i].name);
           items[i].buy(false, true);
 
-          let newItem = this.getGambledItem(list);
+          const newItem = this.getGambledItem(list);
 
           if (newItem) {
             const result = Pickit.checkItem(newItem);
@@ -1190,6 +1191,7 @@ var Town = {
   getGambledItem: function (list = []) {
     const items = me.findItems(-1, 0, 3);
 
+    // eslint-disable-next-line prefer-const
     for (let item of items) {
       if (list.indexOf(item.gid) === -1) {
         for (let j = 0; j < 3; j += 1) {
@@ -1386,7 +1388,7 @@ var Town = {
         }
 
         if (me.itemoncursor) {
-          for (let i = 0; i < 3; i += 1) {
+          for (let j = 0; j < 3; j += 1) {
             clickItem(0, bodyLoc);
             delay(me.ping * 2 + 500);
 
@@ -1429,6 +1431,7 @@ var Town = {
 
     let npc;
 
+    // eslint-disable-next-line prefer-const
     for (let action of repairAction) {
       switch (action) {
       case "repair":
@@ -2087,7 +2090,7 @@ var Town = {
         && !Runewords.keepItem(items[i]) // Don't throw runeword ingredients
         && !CraftingSystem.keepItem(items[i]) // Don't throw crafting system ingredients
       ) {
-        let result = Pickit.checkItem(items[i]).result;
+        const result = Pickit.checkItem(items[i]).result;
 
         // Drop old gear without dura
         /*
