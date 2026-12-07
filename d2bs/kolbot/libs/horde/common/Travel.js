@@ -11,7 +11,7 @@ var Travel = {
     Town.repair();
     Town.move("portalspot");
 
-    var j = 0;
+    let j = 0;
 
     while (!Pather.usePortal(targetArea, null)) {
       delay(250);
@@ -37,7 +37,7 @@ var Travel = {
 
       if (!moveSucceeded) {
         print("move to exit failed. retry");
-        let coord = CollMap.getRandCoordinate(me.x, -5, 5, me.y, -5, 5);
+        const coord = CollMap.getRandCoordinate(me.x, -5, 5, me.y, -5, 5);
         Pather.moveTo(coord.x, coord.y);
       }
     }
@@ -117,10 +117,6 @@ var Travel = {
   },
 
   travel: function (goal) { // 0 -> 9, a custom waypoint getter function
-    let homeTown, startAct;
-    let nextAreaIndex, target, destination, unit;
-    let clearPath, wpAreas = [], areaIDs = [];
-
     let walkTravel = false;
 
     // Don't teleport until after Lost City (act 2) if in normal difficulty
@@ -140,6 +136,12 @@ var Travel = {
     default:
       Pather.teleport = true;
     }
+
+    let destination;
+    let wpAreas = [];
+    let areaIDs = [];
+    let homeTown;
+    let startAct;
 
     switch (goal) {
     case 0:
@@ -239,10 +241,10 @@ var Travel = {
     // SiC-666 Commented out because we shouldn't have to activate the waypoint in town before moving somewhere.
     //Pather.getWP(me.area);
 
-    target = Pather.plotCourse(destination, me.area); // Pather.plotCourse(destination area id, starting area id);
-    nextAreaIndex = areaIDs.indexOf(target.course[0]) + 1; // Index of next area
+    const target = Pather.plotCourse(destination, me.area); // Pather.plotCourse(destination area id, starting area id);
+    let nextAreaIndex = areaIDs.indexOf(target.course[0]) + 1; // Index of next area
 
-    print("Travel course: " + target.course);
+    //print("Travel course: " + target.course);
 
     // If next area index is invalid, return true.
     if (nextAreaIndex < areaIDs.length) {
@@ -252,6 +254,8 @@ var Travel = {
       ) {
         Pather.useWaypoint(target.course[0]); //, !Pather.plotCourse_openedWpMenu); function useWaypoint(targetArea, check) check - force the waypoint menu
       }
+
+      let clearPath;
 
       for (nextAreaIndex; nextAreaIndex < areaIDs.length; nextAreaIndex += 1) {
         // If allowed to teleport (determined by the switch above), skip killing monsters.
@@ -357,7 +361,7 @@ var Travel = {
         case 110: // Harrogath -> Bloody Foothills
           Pather.moveTo(5026, 5095);
 
-          unit = getUnit(2, 449); // Gate
+          const unit = getUnit(2, 449); // Gate
 
           if (unit) {
             for (let i = 0; i < 10; i += 1) {
@@ -419,16 +423,15 @@ var Travel = {
   },
 
   changeAct: function (act) {
-    print("change to act " + act);
+    print("Change from act " + (me.act - 1) + " to " + act);
 
-    var npc;
-    var time;
-    var tpTome;
-    var preArea = me.area;
+    const preArea = me.area;
 
     if (me.act === act) {
       return true;
     }
+
+    let npc;
 
     try {
       switch (act) {
@@ -462,22 +465,20 @@ var Travel = {
 
         me.cancel();
 
-        tpTome = me.findItem("tbk", 0, 3);
+        const tpTome = me.findItem("tbk", 0, 3);
 
         if (tpTome && tpTome.getStat(70) > 0) {
           try {
             Pather.moveToExit(50, true);
+
             if (!Pather.usePortal(40, null)) {
-              if (!me.inTown) {
-                Town.goToTown();
-              }
+              !me.inTown && Town.goToTown();
             }
+
           } catch (e) {
             print(e);
           } finally {
-            if (!me.inTown) {
-              Town.goToTown();
-            }
+            !me.inTown && Town.goToTown();
           }
         }
 
@@ -542,7 +543,7 @@ var Travel = {
       return false;
     }
 
-    for (time = 0; time < 100; time += 1) {
+    for (let time = 0; time < 100; time += 1) {
       if (Party.allPlayersInArea()) {
         break;
       }
