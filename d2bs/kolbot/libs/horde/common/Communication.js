@@ -2,7 +2,7 @@
  * @filename  Communication.js
  * @author    Adpist
  * @desc      All about teammates communication
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 var Communication = {
@@ -23,7 +23,7 @@ var Communication = {
     },
 
     onReceiveCommand: function (nick, msg, ingame) {
-      let args = msg.split(" ");
+      const args = msg.split(" ");
 
       if (args.length === 2) {
         this.addTeamReady(nick, args[1]);
@@ -52,7 +52,7 @@ var Communication = {
         }
 
         if (HordeSettings.Debug.Verbose.synchro) {
-          print("" + profile + " is ready for " + synchroType + " - " + this.teamMessages[synchroType].ready.length + "/" + HordeSystem.teamSize);
+          print(profile + " is ready for " + synchroType + " - " + this.teamMessages[synchroType].ready.length + "/" + HordeSystem.teamSize);
         }
       }
     },
@@ -88,7 +88,7 @@ var Communication = {
       }
 
       if (this.teamMessages[synchroType].ready.length < HordeSystem.teamSize) {
-        for (var i = 0; i < HordeSystem.allTeamProfiles.length; i += 1) {
+        for (let i = 0; i < HordeSystem.allTeamProfiles.length; i += 1) {
           if (this.teamMessages[synchroType].ready.indexOf(HordeSystem.allTeamProfiles[i]) === -1) {
             Communication.sendToProfile(HordeSystem.allTeamProfiles[i], "ready " + synchroType + " ask");
           }
@@ -121,16 +121,24 @@ var Communication = {
 
   sendToProfile: function (profile, message, mode = 55) {
     if (profile.toLowerCase() != me.profile.toLowerCase()) {
-      sendCopyData(null, profile, mode, JSON.stringify({ nick: me.profile, msg: message, ingame: this.ingame }));
+      sendCopyData(null, profile, mode, JSON.stringify({
+        nick: me.profile,
+        msg: message,
+        ingame: this.ingame
+      }));
     }
   },
 
   sendToList: function (list, message, mode = 55) {
-    return list.forEach((profileName) => {
+    return list.forEach(function (profileName) {
       if (profileName.toLowerCase() != me.profile.toLowerCase()) {
-        sendCopyData(null, profileName, mode, JSON.stringify({ nick: me.profile, msg: message, ingame: this.ingame }));
+        sendCopyData(null, profileName, mode, JSON.stringify({
+          nick: me.profile,
+          msg: message,
+          ingame: this.ingame
+        }));
       }
-    });
+    }, this);
   },
 
   OrgTorch: {
@@ -140,10 +148,10 @@ var Communication = {
     runDone: false,
 
     onReceiveCommand: function (nick, message) {
-      let args = message.split(" ");
+      const args = message.split(" ");
 
       if (args[1] === "ask") {
-        let isReady = Role.orgTorchCheck();
+        const isReady = Role.orgTorchCheck();
         Communication.sendToProfile(nick, "orgtorch " + (isReady ? "ready" : "notready"));
       } else if (args[1] === "ready") {
         this.receivedReady = true;
@@ -166,7 +174,7 @@ var Communication = {
         Communication.sendToProfile(HordeSystem.uberProfile, "orgtorch ask");
         print("Ask OrgTorch ready to " + HordeSystem.uberProfile);
 
-        let tick = getTickCount();
+        const tick = getTickCount();
 
         while (getTickCount() - tick < 5000 && !this.receivedReady) {
           delay(50);
@@ -191,13 +199,15 @@ var Communication = {
         return;
       }
 
+      let args;
+
       // Sequencer command
       if (msg.indexOf("run ") !== -1) {
-        let args = msg.split(" ");
+        args = msg.split(" ");
 
         if (args.length >= 3) {
-          let sequence = args[1];
-          let timeline = args[2];
+          const sequence = args[1];
+          const timeline = args[2];
 
           Sequencer.receiveSequenceRequest(sequence, timeline);
         } else {
@@ -210,7 +220,7 @@ var Communication = {
         // if a getter confirms receiving a waypoint we are sharing right now,
         // remove him from the getter list and don't wait for him anymore
       } else if (msg.indexOf("waypoint received ") === 0) {
-        let waypointIndex = parseInt(msg.slice("waypoint received ".length), 10);
+        const waypointIndex = parseInt(msg.slice("waypoint received ".length), 10);
 
         if (!isNaN(waypointIndex)) {
           Waypoint.acknowledgeWaypoint(nick, waypointIndex);
@@ -221,7 +231,7 @@ var Communication = {
       } else if (msg.indexOf("sharing ") !== -1) {
         Sharing.onReceiveCommand(nick, msg);
       } else if (msg.indexOf("cain ") !== -1) {
-        var args = msg.split(" ");
+        args = msg.split(" ");
         this.Questing.cainStartPoint = args[1];
       } else {
         switch (msg) {
