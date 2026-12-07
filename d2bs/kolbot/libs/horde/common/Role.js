@@ -40,7 +40,7 @@ var Role = {
       }
     }
 
-    let leaderProfile = DataFile.getStats().hordeLeader;
+    const leaderProfile = DataFile.getStats().hordeLeader;
 
     if (HordeSystem.teamSize > 1) {
       if (leaderProfile !== undefined) {
@@ -54,7 +54,7 @@ var Role = {
   },
 
   getLeaderUnit: function () {
-    let player = getUnit(0, HordeSystem.team.profiles[HordeSystem.teleProfile].character);
+    const player = getUnit(0, HordeSystem.team.profiles[HordeSystem.teleProfile].character);
 
     if (player) {
       do {
@@ -68,7 +68,7 @@ var Role = {
   },
 
   goToLeader: function () {
-    let leader = this.getLeaderUnit();
+    const leader = this.getLeaderUnit();
 
     if (leader) {
       if (this.boProfile) { // Why bo only ?
@@ -110,7 +110,7 @@ var Role = {
   },
 
   getTownFromAct: function (act) {
-    let towns = [1, 40, 75, 103, 109];
+    const towns = [1, 40, 75, 103, 109];
 
     if (act < 1 || act > 5) {
       throw new Error("Role.getTownFromAct: Invalid act");
@@ -124,8 +124,7 @@ var Role = {
       force = true;
     }
 
-    let waitTime = 1000;
-    let townNames = {
+    const townNames = {
       0: "None",
       1: "Rogue Encampment",
       40: "Lut Gholein",
@@ -134,7 +133,9 @@ var Role = {
       109: "Harrogath"
     };
 
-    let targetTown = this.getTownFromAct(me.act);
+    const targetTown = this.getTownFromAct(me.act);
+
+    let waitTime = 1000;
 
     if (!me.inTown && !me.dead) {
       if (me.area === 136) {
@@ -144,7 +145,7 @@ var Role = {
         return true;
       }
 
-      let townName = townNames[targetTown] || "undefined";
+      const townName = townNames[targetTown] || "undefined";
 
       print("[ÿc2Start backToTownÿc0] Take TP to: " + townName);
 
@@ -159,7 +160,7 @@ var Role = {
       }
 
       if (this.canCreateTp()) {
-        let scrollsCount = this.getTpTome().getStat(70);
+        const scrollsCount = this.getTpTome().getStat(70);
 
         //print("[ÿc:Debugÿc0] backToTown: Have " + scrollsCount + " scrolls");
 
@@ -212,7 +213,7 @@ var Role = {
   },
 
   hasTpScrolls: function () {
-    var tpTome = this.getTpTome();
+    const tpTome = this.getTpTome();
 
     if (tpTome) {
       return tpTome.getStat(70);
@@ -243,19 +244,21 @@ var Role = {
 
   mercCheck: function () {
     if (Party.lowestAct >= 2 || me.act >= 2) {
-      var enableMercRebuy = true;
-      var hasAct2NightmareMerc = !!HordeSystem.build.mercAct2Nightmare;
+      const hasAct2NightmareMerc = !!HordeSystem.build.mercAct2Nightmare;
+      let enableMercRebuy = true;
 
       if (HordeSystem.team.disableMercRebuy) {
         enableMercRebuy = false;
       }
+
+      let merc;
 
       if (me.diff === 0 && (me.charlvl < 45 || !hasAct2NightmareMerc)) {
         MercTools.hireMerc(2, HordeSystem.build.mercAct2Normal, false, 2);
 
         // Make sure our merc can get levels
         if (Party.lowestAct === 5) {
-          let merc = me.getMerc();
+          merc = me.getMerc();
 
           if (merc && merc.charlvl < 25 && me.charlvl >= 28) {
             MercTools.hireMerc(2, HordeSystem.build.mercAct2Normal, enableMercRebuy, 25);
@@ -268,7 +271,7 @@ var Role = {
         MercTools.hireMerc(2, HordeSystem.build.mercAct2Nightmare, false, 2);
 
         if (Party.lowestAct === 5) {
-          let merc = me.getMerc();
+          merc = me.getMerc();
 
           if (merc && merc.charlvl <= me.charlvl - 10) {
             MercTools.hireMerc(2, HordeSystem.build.mercAct2Nightmare, enableMercRebuy, me.charlvl - 5);
@@ -279,7 +282,7 @@ var Role = {
   },
 
   hasTorch: function () {
-    var item = me.getItem("cm2");
+    const item = me.getItem("cm2");
 
     if (item) {
       do {
@@ -293,9 +296,9 @@ var Role = {
   },
 
   hasOrgSet: function () {
-    var horns = me.findItems("dhn");
-    var brains = me.findItems("mbr");
-    var eyes = me.findItems("bey");
+    const horns = me.findItems("dhn");
+    const brains = me.findItems("mbr");
+    const eyes = me.findItems("bey");
 
     if (!horns || !brains || !eyes) {
       return false;
@@ -306,9 +309,9 @@ var Role = {
   },
 
   hasKeySet: function () {
-    var tkeys = me.findItems("pk1", 0).length || 0;
-    var hkeys = me.findItems("pk2", 0).length || 0;
-    var dkeys = me.findItems("pk3", 0).length || 0;
+    const tkeys = me.findItems("pk1", 0).length || 0;
+    const hkeys = me.findItems("pk2", 0).length || 0;
+    const dkeys = me.findItems("pk3", 0).length || 0;
 
     //print("[ÿc:Role.jsÿc0] We have keys (Terror: " + tkeys + " - Hate: " + hkeys + " - Destruction: " + dkeys + ")");
 
@@ -316,11 +319,15 @@ var Role = {
   },
 
   getKeysNeeds: function () {
-    var tkeys = me.findItems("pk1", 0).length || 0;
-    var hkeys = me.findItems("pk2", 0).length || 0;
-    var dkeys = me.findItems("pk3", 0).length || 0;
+    const tkeys = me.findItems("pk1", 0).length || 0;
+    const hkeys = me.findItems("pk2", 0).length || 0;
+    const dkeys = me.findItems("pk3", 0).length || 0;
 
-    return { terror: tkeys < 3 ? 3 - tkeys : 0, hate: hkeys < 3 ? 3 - hkeys : 0, dest: dkeys < 3 ? 3 - dkeys : 0 };
+    return {
+      terror: tkeys < 3 ? 3 - tkeys : 0,
+      hate: hkeys < 3 ? 3 - hkeys : 0,
+      dest: dkeys < 3 ? 3 - dkeys : 0
+    };
   },
 
   orgTorchCheck: function () {
