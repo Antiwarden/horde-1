@@ -1,18 +1,18 @@
 /**
  * @filename  tombs.js
  * @author    Adpist
- * @desc      Teleporting Sorc shares Canyon of The Magi waypoint with the others and they each clear to the chest in all of the tombs.
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @desc      Teleporting Sorc shares Canyon of The Magi waypoint with the others
+ *            and they each clear to the chest in all of the tombs.
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function tombs_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(7, 0) || !me.getQuest(13, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("tombs", "andy isn't dead");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 1 or summoner isn't done
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 1, or summoner isn't done
   }
 
   if (!mfRun) {
@@ -22,21 +22,18 @@ function tombs_requirements (mfRun) {
 
   if (me.diff !== 0) {
     HordeDebug.logUserError("tombs", "skipped in nightmare and hell");
-    return Sequencer.skip; // Skip: Normal only
+    return Sequencer.skip; // Skip: normal difficulty only
   }
 
   if (!getWaypoint(Pather.wpAreas.indexOf(46))) {
-    return Sequencer.skip; // Skip: No wp
+    return Sequencer.skip; // Skip: no wp
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function tombs (mfRun) {
-  var i, j, chest;
-  var clearAreas = true;
+  const clearAreas = true; // make it a char config option maybe?
 
   if (!mfRun && Role.teleportingChar) {
     Travel.travel(4);
@@ -51,23 +48,19 @@ function tombs (mfRun) {
   Config.ClearType = 0;
 
   if (Role.teleportingChar) {
-    if (me.area !== 46) {
-      Pather.useWaypoint(46);
-    }
-
+    me.area !== 46 && Pather.useWaypoint(46);
     Role.makeTeamJoinPortal();
   } else {
     if (!getWaypoint(17)) { // Canyon Of The Magi
-      var cain;
-
       Town.goToTown(2);
+
+      let cain;
 
       while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
         Packet.flash(me.gid);
 
         Town.move(NPC.Cain);
         cain = getUnit(1, NPC.Cain);
-
         delay(1000);
       }
 
@@ -75,21 +68,23 @@ function tombs (mfRun) {
 
       Town.move("portalspot");
 
-      print("Waiting for Canyon Of The Magi TP.");
+      print("Waiting for Town Portal in Canyon of the Magi.");
 
-      j = 0;
+      let waitCount = 0;
 
       while (!Pather.usePortal(46, null)) { // Canyon Of The Magi
         delay(250);
 
-        if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+        // Check for team members every 5 seconds.
+        if (waitCount % 20 == 0) {
           Party.wholeTeamInGame();
         }
 
-        j += 1;
+        waitCount += 1;
       }
 
       Waypoint.clickWP();
+      
     } else {
       Pather.useWaypoint(46);
     }
@@ -99,7 +94,7 @@ function tombs (mfRun) {
   Buff.Bo();
   Precast.doPrecast(true);
 
-  for (i = 66; i <= 72; i += 1) {
+  for (let i = 66; i <= 72; i += 1) {
     if (i !== getRoom().correcttomb) {
       Party.wholeTeamInGame();
 
@@ -117,9 +112,9 @@ function tombs (mfRun) {
         Attack.clearLevel(0);
       }
 
-      chest = getPresetUnit(me.area, 2, 397);
+      let chest = getPresetUnit(me.area, 2, 397);
 
-      for (j = 0 ; j < 5 ; j += 1) {
+      for (let j = 0; j < 5; j += 1) {
         chest = getPresetUnit(me.area, 2, 397);
 
         if (chest) {

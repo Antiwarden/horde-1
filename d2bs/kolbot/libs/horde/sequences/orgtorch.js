@@ -2,21 +2,18 @@
  * @filename  orgtorch.js
  * @author    Adpist
  * @desc      Convert keys to organs, make torch if possible
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function orgtorch_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (me.gametype !== 1) {
     HordeDebug.logUserError("orgtorch", "not supported as classic run");
     return Sequencer.stop; // Stop: classic
   }
 
   if (!me.getQuest(28, 0)) {
-    return Sequencer.skip; // Stop: diablo isn't done
+    return Sequencer.skip; // Stop: Diablo isn't done
   }
-
-  /***** END OF REQUIREMENTS ******/
 
   return Communication.OrgTorch.askReady() ? Sequencer.ok : Sequencer.skip;
 }
@@ -29,9 +26,11 @@ function orgtorch (mfRun) {
       Role.backToTown();
     }
 
+    !me.inTown && Role.backToTown();
+
     Town.identify(true);
 
-    var item = me.getItem("cm2");
+    const item = me.getItem("cm2");
 
     if (item) {
       do {
@@ -54,10 +53,9 @@ function orgtorch (mfRun) {
   };
 
   this.openPortal = function (mode) {
-    var portal,
-      item1 = mode === 0 ? me.findItem("pk1", 0) : me.findItem("dhn", 0),
-      item2 = mode === 0 ? me.findItem("pk2", 0) : me.findItem("bey", 0),
-      item3 = mode === 0 ? me.findItem("pk3", 0) : me.findItem("mbr", 0);
+    const item1 = mode === 0 ? me.findItem("pk1", 0) : me.findItem("dhn", 0); // T-Key or Diablo's Horn
+    const item2 = mode === 0 ? me.findItem("pk2", 0) : me.findItem("bey", 0); // H-Key or Baal's Eye
+    const item3 = mode === 0 ? me.findItem("pk3", 0) : me.findItem("mbr", 0); // D-Key or Mephisto's Brain
 
     Town.goToTown(5);
 
@@ -73,7 +71,7 @@ function orgtorch (mfRun) {
       transmute();
       delay(1000);
 
-      portal = getUnit(2, "portal");
+      const portal = getUnit(2, "portal");
 
       if (portal) {
         do {
@@ -109,9 +107,8 @@ function orgtorch (mfRun) {
     Pather.usePortal(null, me.name);
     Pather.makePortal();
 
-    var corpse, rval = false;
-
-    corpse = getUnit(0, me.name, 17);
+    const corpse = getUnit(0, me.name, 17);
+    let rval = false;
 
     if (corpse) {
       do {
@@ -129,10 +126,10 @@ function orgtorch (mfRun) {
   };
 
   this.lure = function (bossId) {
-    var tick, unit = getUnit(1, bossId);
+    const unit = getUnit(1, bossId);
 
     if (unit) {
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 2000) {
         if (getDistance(me, unit) <= 10) {
@@ -147,10 +144,6 @@ function orgtorch (mfRun) {
   };
 
   this.findOrgBoss = function (area, clearPath) {
-    var findLoc = [];
-    var target = 0;
-    var targetFound = false;
-
     if (area === 134 && getUnit(1, 708)) {
       return true;
     }
@@ -171,6 +164,9 @@ function orgtorch (mfRun) {
 
       Pather.usePortal(area, HordeSystem.team.profiles[HordeSystem.teleProfile].character);
     }
+
+    let target = 0;
+    let targetFound = false;
 
     switch (area) {
     case 133: // Matron's Den
@@ -197,10 +193,10 @@ function orgtorch (mfRun) {
         break;
       case 134: // Forgotten Sands
         // eslint-disable-next-line @stylistic/max-len
-        findLoc = [20196, 8694, 20308, 8588, 20187, 8639, 20100, 8550, 20103, 8688, 20144, 8709, 20263, 8811, 20247, 8665];
+        const findLoc = [20196, 8694, 20308, 8588, 20187, 8639, 20100, 8550, 20103, 8688, 20144, 8709, 20263, 8811, 20247, 8665];
 
         if (!getUnit(1, 708)) {
-          for (var i = 0; i < findLoc.length; i += 2) {
+          for (let i = 0; i < findLoc.length; i += 2) {
             Pather.moveTo(findLoc[i], findLoc[i + 1], 2, clearPath);
 
             if (clearPath) {
@@ -248,10 +244,16 @@ function orgtorch (mfRun) {
   };
 
   this.pandemoniumRun = function () {
-    var i, findLoc, skillBackup, firstSynchro = false;
+    const currentArea = me.area;
 
-    var currentArea = me.area, areaDone = false, reachedTarget = false, died = false;
-    var meph = false, dia = false, baal = false;
+    let firstSynchro = false;
+    let areaDone = false;
+    let reachedTarget = false;
+    let died = false;
+
+    let meph = false;
+    let dia = false;
+    let baal = false;
 
     if (Role.uberChar) {
       Communication.sendToList(HordeSystem.allTeamProfiles, "orgtorch area " + me.area);
@@ -398,10 +400,10 @@ function orgtorch (mfRun) {
 
           if (!meph) {
             if (Role.uberChar) {
-              findLoc = [25040, 5200, 25129, 5198, 25122, 5170];
+              const uberFindLoc = [25040, 5200, 25129, 5198, 25122, 5170];
 
-              for (i = 0; i < findLoc.length; i += 2) {
-                Pather.moveTo(findLoc[i], findLoc[i + 1]);
+              for (let i = 0; i < uberFindLoc.length; i += 2) {
+                Pather.moveTo(uberFindLoc[i], uberFindLoc[i + 1]);
               }
 
               Skill.setSkill(125, 0);
@@ -414,10 +416,10 @@ function orgtorch (mfRun) {
 
               Party.waitSynchro("ubermeph", 30000);
             } else {
-              findLoc = [25040, 5101, 25040, 5200];
+              const teamFindLoc = [25040, 5101, 25040, 5200];
 
-              for (i = 0; i < findLoc.length; i += 2) {
-                Pather.moveTo(findLoc[i], findLoc[i + 1]);
+              for (let i = 0; i < teamFindLoc.length; i += 2) {
+                Pather.moveTo(teamFindLoc[i], teamFindLoc[i + 1]);
               }
 
               Party.waitSynchro("ubermeph", 30000);
@@ -435,9 +437,7 @@ function orgtorch (mfRun) {
               break;
             }
 
-            if (!Role.uberChar) {
-              Attack.clear(15);
-            }
+            !Role.uberChar && Attack.clear(15);
 
             try {
               Attack.kill(704);
@@ -445,9 +445,7 @@ function orgtorch (mfRun) {
               //
             }
 
-            if (!Role.uberChar) {
-              Attack.clear(15);
-            }
+            !Role.uberChar && Attack.clear(15);
 
             if (me.dead) {
               break;
@@ -480,9 +478,7 @@ function orgtorch (mfRun) {
               break;
             }
 
-            if (!Role.uberChar) {
-              Attack.clear(30);
-            }
+            !Role.uberChar && Attack.clear(30);
 
             try {
               Attack.kill(709);
@@ -490,9 +486,7 @@ function orgtorch (mfRun) {
               //
             }
 
-            if (!Role.uberChar) {
-              Attack.clear(15);
-            }
+            !Role.uberChar && Attack.clear(30);
 
             if (me.dead) {
               break;
@@ -510,9 +504,7 @@ function orgtorch (mfRun) {
               break;
             }
 
-            if (!Role.uberChar) {
-              Attack.clear(15);
-            }
+            !Role.uberChar && Attack.clear(15);
 
             try {
               Attack.kill(705);
@@ -520,9 +512,7 @@ function orgtorch (mfRun) {
               //
             }
 
-            if (!Role.uberChar) {
-              Attack.clear(15);
-            }
+            !Role.uberChar && Attack.clear(15);
 
             if (me.dead) {
               break;
@@ -532,13 +522,9 @@ function orgtorch (mfRun) {
           }
 
           Pickit.pickItems();
-
           Pather.moveTo(25122, 5141, 1, true);
-
           Pickit.pickItems();
-
           Party.secureWaitSynchro("tristram_done", 30000);
-
           Pickit.pickItems();
 
           areaDone = true;
@@ -562,13 +548,14 @@ function orgtorch (mfRun) {
 
   Town.goToTown(5);
 
-  var oldLifeChicken = Config.LifeChicken,
-    oldTownHP = Config.TownHP,
-    oldManaChicken = Config.ManaChicken,
-    oldMercChicken = Config.MercChicken,
-    oldTownMP = Config.TownMP,
-    oldTownCheck = Config.TownCheck,
-    oldMercWatch = Config.MercWatch;
+  // backup old config
+  const oldLifeChicken = Config.LifeChicken;
+  const oldTownHP = Config.TownHP;
+  const oldManaChicken = Config.ManaChicken;
+  const oldMercChicken = Config.MercChicken;
+  const oldTownMP = Config.TownMP;
+  const oldTownCheck = Config.TownCheck;
+  const oldMercWatch = Config.MercWatch;
 
   if (!me.playertype) { // Don't remove chicken in hardcore
     Config.LifeChicken = 1; // Exit game if life is less or equal to designated percent.
@@ -587,17 +574,17 @@ function orgtorch (mfRun) {
     if (Role.hasKeySet()) {
       HordeDebug.logScriptInfo("OrgTorch", "Converting key set");
 
-      for (var i = 0; i < 3; i += 1) {
+      for (let i = 0; i < 3; i += 1) {
         // Abort if we have a complete set of organs
         // If Config.OrgTorch.MakeTorch is false, check after at least one portal is made
         if (Role.hasOrgSet() && !Role.hasTorch()) {
           break;
         }
 
-        var portal = this.openPortal(0);
+        const keyPortal = this.openPortal(0);
 
-        if (portal) {
-          Pather.usePortal(null, null, portal);
+        if (keyPortal) {
+          Pather.usePortal(null, null, keyPortal);
         }
 
         this.pandemoniumRun();
@@ -606,10 +593,10 @@ function orgtorch (mfRun) {
 
     if (Role.hasOrgSet() && !Role.hasTorch()) {
       HordeDebug.logScriptInfo("OrgTorch", "Converting org set");
-      portal = this.openPortal(1);
+      const organPortal = this.openPortal(1);
 
-      if (portal) {
-        Pather.usePortal(null, null, portal);
+      if (organPortal) {
+        Pather.usePortal(null, null, organPortal);
       }
 
       this.pandemoniumRun();

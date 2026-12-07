@@ -2,11 +2,10 @@
  * @filename  andy.js
  * @author    Adpist
  * @desc      Move to andy & kill her
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function andy_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (mfRun && (!me.getQuest(7, 0) || !getWaypoint(Pather.wpAreas.indexOf(35)))) {
     return Sequencer.skip; // Skip: quest not completed or don't have WP
   }
@@ -15,14 +14,12 @@ function andy_requirements (mfRun) {
     return Sequencer.skip; // Skip: quest already completed
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function andy (mfRun) {
-  var oldPickRange = Config.PickRange;
-  var bugAndy = false; // !mfRun && me.diff !== 0;
+  const oldPickRange = Config.PickRange;
+  const bugAndy = false; // !mfRun && me.diff !== 0; // or should that be a char config option?
 
   Town.goToTown(1);
 
@@ -50,7 +47,7 @@ function andy (mfRun) {
         Buff.prebuffPoisonRes();
       }
 
-      Pather.useWaypoint(35); // Catacombs Level 2
+      Pather.useWaypoint(35); // Catacombs, Level 2
 
       if (me.diff === 0) {
         Party.waitForMembers(me.area, 36);
@@ -92,16 +89,17 @@ function andy (mfRun) {
 
       Town.move("portalspot");
 
-      var j = 0;
+      let waitCount = 0;
 
       while (!Pather.usePortal(37, null)) {
         delay(250);
 
-        if (j % 20 == 0) { // Check for team members every 5 seconds
+        // Check for team members every 5 seconds
+        if (waitCount % 20 == 0) {
           Party.wholeTeamInGame();
         }
 
-        j += 1;
+        waitCount += 1;
       }
     }
 
@@ -138,8 +136,8 @@ function andy (mfRun) {
       Config.PickRange = oldPickRange;
 
       Attack.clear(35);
-    } else {
 
+    } else {
       if (mfRun) {
         Attack.clear(20);
       } else {
@@ -174,6 +172,7 @@ function andy (mfRun) {
       HordeDebug.logScriptInfo("Andy", "Bugging Andy");
       quit();
     }
+
   } else {
     Role.backToTown();
   }

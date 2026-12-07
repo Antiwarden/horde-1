@@ -2,29 +2,28 @@
  * @filename  brain.js
  * @author    Adpist
  * @desc      Get Khalim's brain
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function brain_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(15, 0)) {
-    if (!mfRun)
+    if (!mfRun) {
       HordeDebug.logUserError("brain", "Can't be done before duriel");
-    return mfRun ? Sequencer.skip : Sequencer.stop;//Stop : still Act 2
+    }
+
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
   }
 
   if (mfRun) {
     HordeDebug.logUserError("brain", "not supported as mf run");
-    return Sequencer.skip;//Skip : not supported
+    return Sequencer.skip; // Skip: not supported
   }
 
   if (me.getQuest(18, 0) || me.getItem(555) || me.getItem(174)) {
-    return Sequencer.skip;//Skip: quest completed or item in inventory
+    return Sequencer.skip; // Skip: quest completed, or item in inventory
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok;//We can process sequence
+  return Sequencer.ok;
 }
 
 function brain (mfRun) {
@@ -49,7 +48,7 @@ function brain (mfRun) {
     Travel.clearToExit(89, 91, false);
 
     //Pather.moveToPreset(me.area, 2, 406);
-    var presetUnit = getPresetUnit(91, 2, 406);
+    const presetUnit = getPresetUnit(91, 2, 406);
 
     if (!presetUnit) {
       return Sequencer.fail;
@@ -80,7 +79,6 @@ function brain (mfRun) {
     delay(me.ping > 0 ? me.ping : 50);
 
     Town.openStash();
-    
     Storage.Stash.MoveTo(me.getItem(555));
   }
 

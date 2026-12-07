@@ -2,15 +2,14 @@
  * @filename  heart.js
  * @author    Adpist
  * @desc      Get Khalim's heart
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function heart_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(15, 0)) {
     if (!mfRun)
       HordeDebug.logUserError("heart", "Can't be done before duriel");
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
   }
 
   if (mfRun) {
@@ -22,9 +21,7 @@ function heart_requirements (mfRun) {
     return Sequencer.skip; // Skip: quest completed or item in inventory
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function heart (mfRun) {
@@ -47,7 +44,7 @@ function heart (mfRun) {
     Travel.clearToExit(92, 93, false);
 
     //Pather.moveToPreset(me.area, 2, 405);
-    var presetUnit = getPresetUnit(93, 2, 405);
+    const presetUnit = getPresetUnit(93, 2, 405);
 
     if (!presetUnit) {
       return Sequencer.fail;

@@ -2,11 +2,10 @@
  * @filename  eye.js
  * @author    Adpist
  * @desc      Get Khalim's eye
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function eye_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(15, 0)) {
     if (mfRun) {
       HordeDebug.logUserError("eye", "Can't be done before duriel");
@@ -24,9 +23,7 @@ function eye_requirements (mfRun) {
     return Sequencer.skip; // Skip: quest completed or item in inventory
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok;//We can process sequence
+  return Sequencer.ok;
 }
 
 function eye (mfRun) {
@@ -48,7 +45,7 @@ function eye (mfRun) {
     Travel.clearToExit(76, 85, false);
 
     //Pather.moveToPreset(me.area, 2, 407);
-    var presetUnit = getPresetUnit(85, 2, 407);
+    const presetUnit = getPresetUnit(85, 2, 407);
 
     if (!presetUnit) {
       return Sequencer.fail;

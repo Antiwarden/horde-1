@@ -2,12 +2,11 @@
  * @filename  ancients.js
  * @author    Adpist
  * @desc      Complete anciens quest (no mf)
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  * @todo      see "WTF": handle hardcore + properly backup and restore the settings 
  */
 
 function ancients_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (me.gametype !== 1) {
     HordeDebug.logUserError("ancients", "not supported as classic run");
 
@@ -24,16 +23,14 @@ function ancients_requirements (mfRun) {
 
   if (mfRun) {
     HordeDebug.logUserError("ancients", "not supported as mf run");
-    return Sequencer.skip; // Skip: Not supported
+    return Sequencer.skip; // Skip: not supported
   }
 
   if (!mfRun && me.getQuest(39, 0)) {
-    return Sequencer.skip; // Skip, quest is done
+    return Sequencer.skip; // Skip: quest is done
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function ancients (mfRun) {
@@ -92,13 +89,13 @@ function ancients (mfRun) {
   Buff.Bo();
 
   // Backup config
-  var oldLifeChicken = Config.LifeChicken,
-    oldTownHP = Config.TownHP,
-    oldManaChicken = Config.ManaChicken,
-    oldMercChicken = Config.MercChicken,
-    oldTownMP = Config.TownMP,
-    oldTownCheck = Config.TownCheck,
-    oldMercWatch = Config.MercWatch;
+  const oldLifeChicken = Config.LifeChicken;
+  const oldTownHP = Config.TownHP;
+  const oldManaChicken = Config.ManaChicken;
+  const oldMercChicken = Config.MercChicken;
+  const oldTownMP = Config.TownMP;
+  const oldTownCheck = Config.TownCheck;
+  const oldMercWatch = Config.MercWatch;
 
   if (!me.playertype) { // Don't remove chicken in hardcore
     Config.LifeChicken = 0; // Exit game if life is less or equal to designated percent.
@@ -113,7 +110,7 @@ function ancients (mfRun) {
 
   Pather.teleport = true;
 
-  let altar = getUnit(2, 546);
+  const altar = getUnit(2, 546);
 
   for (let time = 0; time < 80; time += 1) {
     if (Party.allPlayersInArea() || Communication.Questing.waitAncients === 1) {

@@ -2,11 +2,10 @@
  * @filename  pindle.js
  * @author    Adpist
  * @desc      kill pindle (mf only)
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function pindle_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (me.gametype !== 1) {
     HordeDebug.logUserError("pindle", "not supported as classic run");
     return Sequencer.stop; // Stop: classic
@@ -25,16 +24,14 @@ function pindle_requirements (mfRun) {
   }
 
   if (!me.getQuest(37, 1) && !me.getQuest(37, 0)) {
-    return Sequencer.skip; // Skip: anya quest not completed
+    return Sequencer.skip; // Skip: Anya quest not completed
   }
 
   if (Waypoint.hasWaypoint(123)) {
     return Sequencer.skip; // Skip: portal is closed
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function pindle (mfRun) {

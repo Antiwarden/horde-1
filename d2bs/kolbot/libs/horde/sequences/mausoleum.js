@@ -6,24 +6,20 @@
  */
 
 function mausoleum_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!mfRun) {
     HordeDebug.logUserError("mausoleum", "mausoleum isn't a questing run");
-    return Sequencer.skip; // Skip sequence, not a questing run
+    return Sequencer.skip; // Skip: not a questing run
   }
 
   if (me.diff === 0) {
     HordeDebug.logUserError("mausoleum", "mausoleum isn't normal difficulty friendly");
-    return Sequencer.skip; // Skip sequence, not a questing run
+    return Sequencer.skip; // Skip: not a questing run
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function mausoleum (mfRun) {
-
   if (Role.teleportingChar) {
     Town.goToTown(1);
 
@@ -43,20 +39,22 @@ function mausoleum (mfRun) {
 
     Role.makeTeamJoinPortal();
     delay(1750);
+
   } else {
     Town.goToTown(1);
     Town.move("portalspot");
 
-    var j = 0;
+    let waitCount = 0;
     
     while (!Pather.usePortal(19, null)) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+      // Check for team members every 5 seconds.
+      if (waitCount % 20 == 0) {
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
   }
 

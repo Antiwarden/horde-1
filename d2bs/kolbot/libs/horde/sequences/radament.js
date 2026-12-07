@@ -2,18 +2,17 @@
  * @filename  radament.js
  * @author    Adpist
  * @desc      Kill radament, use book and complete quest
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  * @todo      Do the sync for followers
  */
 
 function radament_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(7, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("radament", "andy isn't dead");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 1
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 1
   }
 
   if (mfRun) {
@@ -25,20 +24,14 @@ function radament_requirements (mfRun) {
     return Sequencer.skip; // Skip: quest done
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function radament (mfRun) {
-  var i, radament, book, atma, clearPath,
-    pathX = [5106, 5205, 5205, 5214, 5222],
-    pathY = [5125, 5125, 5152, 5153, 5181];
-
   Town.goToTown(2);
   Party.wholeTeamInGame();
 
-  clearPath = !Party.hasReachedLevel(18);
+  const clearPath = !Party.hasReachedLevel(18);
 
   if (Role.teleportingChar || clearPath) {
     Pather.teleport = Role.teleportingChar && !clearPath;
@@ -57,7 +50,10 @@ function radament (mfRun) {
             Town.goToTown(2);
           }
         } else if (me.area === 40) {
-          for (i = 0; i < pathX.length; i += 1) {
+          const pathX = [5106, 5205, 5205, 5214, 5222];
+          const pathY = [5125, 5125, 5152, 5153, 5181];
+
+          for (let i = 0; i < pathX.length; i += 1) {
             Pather.moveTo(pathX[i], pathY[i]);
             Packet.flash(me.gid);
             delay(me.ping * 2 + 100);
@@ -84,17 +80,19 @@ function radament (mfRun) {
 
     Travel.clearToExit(48, 49, clearPath);
 
-    for (i = 0 ; i < 5 ; i += 1) {
-      radament = getPresetUnit(49, 2, 355); // Chest by Radament.
+    let chestPreset;
 
-      if (radament) {
+    for (let j = 0; j < 5; j += 1) {
+      chestPreset = getPresetUnit(49, 2, 355); // Chest by Radament.
+
+      if (chestPreset) {
         break;
       }
 
       delay(me.ping * 2 + 250);
     }
 
-    while (getDistance(me.x, me.y, radament.roomx * 5 + radament.x, radament.roomy * 5 + radament.y) > 10) {
+    while (getDistance(me.x, me.y, chestPreset.roomx * 5 + chestPreset.x, chestPreset.roomy * 5 + chestPreset.y) > 10) {
       try {
         Pather.moveToPreset(49, 2, 355, 0, 0, clearPath, false);
       } catch (e) {
@@ -107,16 +105,16 @@ function radament (mfRun) {
   } else { // non-teleporting char
     Town.move("portalspot");
 
-    var j = 0;
+    let waitCount = 0;
 
     while (me.area === 40) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+      if (waitCount % 20 == 0) { // Check for Team Members every 5 seconds.
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
 
       Pather.usePortal(49, null);
     }
@@ -134,7 +132,7 @@ function radament (mfRun) {
   }
 
   Quest.getQuestItem(552);
-  book = me.findItem(552);
+  const book = me.findItem(552);
 
   if (book) {
     clickItem(1, book);
@@ -144,7 +142,7 @@ function radament (mfRun) {
 
   if (!mfRun) {
     Town.move(NPC.Atma);
-    atma = getUnit(1, NPC.Atma);
+    const atma = getUnit(1, NPC.Atma);
     atma.openMenu();
 
     me.cancel();

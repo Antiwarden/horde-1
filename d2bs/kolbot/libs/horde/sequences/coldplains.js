@@ -2,19 +2,14 @@
  * @filename  coldplains.js
  * @author    Adpist
  * @desc      navigate while clearing to get cold plains wp (or use it if already have), go back to bloodmoor and clear area
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function coldplains_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok;//We can process sequence
+  return Sequencer.ok;
 }
 
 function coldplains (mfRun) {
-  var i, akara;
-
   Town.goToTown(1);
 
   Pather.teleport = false;

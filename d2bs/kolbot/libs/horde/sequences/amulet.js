@@ -2,11 +2,10 @@
  * @filename  amulet.js
  * @author    Adpist
  * @desc      Get amulet
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function amulet_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (mfRun) {
     HordeDebug.logUserError("amulet", "not supported as mf run");
 
@@ -18,7 +17,7 @@ function amulet_requirements (mfRun) {
       HordeDebug.logUserError("amulet", "andy isn't dead");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Still Act 1
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 1
   }
 
   if (me.getQuest(15, 0) || me.getQuest(10, 0) || (me.getQuest(11, 0)
@@ -29,10 +28,8 @@ function amulet_requirements (mfRun) {
     // amulet or complete staff
     return Sequencer.skip;
   }
-  
-  /***** END OF REQUIREMENTS ******/
 
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function amulet (mfRun) {
@@ -48,7 +45,7 @@ function amulet (mfRun) {
   // The Teleporting Sorc needs to travel to Lost City in Nightmare and Hell,
   // otherwise it's already been done in this.cube();
   if (me.diff !== 0 && Role.teleportingChar) {
-    Travel.travel(2); // Halls Of The Dead Level 2
+    Travel.travel(2); // Halls of the Dead, Level 2
     Travel.travel(3); // Lost City
   }
 
@@ -58,14 +55,14 @@ function amulet (mfRun) {
 
     Precast.doPrecast(true);
 
-    Travel.clearToExit(44, 45, Config.ClearType); // Go to Valley Of Snakes.
+    Travel.clearToExit(44, 45, Config.ClearType); // Go to Valley of Snakes.
     Party.waitForMembers(me.area, 58);
     Buff.Bo();
 
-    Travel.clearToExit(45, 58, Config.ClearType); // Go to Claw Viper Temple Level 1
+    Travel.clearToExit(45, 58, Config.ClearType); // Go to Claw Viper Temple, Level 1
     Party.waitForMembers(me.area, 61);
 
-    Travel.clearToExit(58, 61, Config.ClearType); // Go to Claw Viper Temple Level 2
+    Travel.clearToExit(58, 61, Config.ClearType); // Go to Claw Viper Temple, Level 2
     Party.waitForMembers();
     Buff.Bo();
 
@@ -78,9 +75,9 @@ function amulet (mfRun) {
 
     Pather.useWaypoint(44, true);
 
-    Travel.clearToExit(44, 45, Config.ClearType); // Go to Valley Of Snakes.
-    Travel.clearToExit(45, 58, Config.ClearType); // Go to Claw Viper Temple Level 1
-    Travel.clearToExit(58, 61, Config.ClearType); // Go to Claw Viper Temple Level 2
+    Travel.clearToExit(44, 45, Config.ClearType); // Go to Valley of Snakes.
+    Travel.clearToExit(45, 58, Config.ClearType); // Go to Claw Viper Temple, Level 1
+    Travel.clearToExit(58, 61, Config.ClearType); // Go to Claw Viper Temple, Level 2
 
     Pather.moveTo(15044, 14045, 3); // Tainted Sun Altar
 
@@ -89,16 +86,17 @@ function amulet (mfRun) {
   } else {
     Town.move("portalspot");
 
-    let j = 0;
+    let waitCount = 0;
 
     while (!Pather.usePortal(61, null)) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+      // Check for team members every 5 seconds.
+      if (waitCount % 20 == 0) {
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
   }
 
@@ -125,7 +123,8 @@ function amulet (mfRun) {
     quit();
   }
 
-  while (!drognan || !drognan.openMenu()) { // Try more than once to interact with Drognan.
+  // Try more than once to interact with Drognan.
+  while (!drognan || !drognan.openMenu()) {
     Packet.flash(me.gid);
 
     Town.move(NPC.Drognan);

@@ -2,15 +2,14 @@
  * @filename  anya.js
  * @author    Adpist
  * @desc      rescue anya
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function anya_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (me.gametype !== 1) {
     HordeDebug.logUserError("anya", "not supported as classic run");
 
-    return Sequencer.stop; // Stop: Classic
+    return Sequencer.stop; // Stop: classic
   }
 
   if (!me.getQuest(28, 0)) {
@@ -23,20 +22,18 @@ function anya_requirements (mfRun) {
 
   if (mfRun) {
     HordeDebug.logUserError("anya", "not supported as mf run");
-    return Sequencer.skip; // Skip: Not supported
+    return Sequencer.skip; // Skip: not supported
   }
 
   if (!mfRun && me.getQuest(37, 0)) {
-    return Sequencer.skip; // Skip, quest is done
+    return Sequencer.skip; // Skip: quest is done
   }
-  
-  /***** END OF REQUIREMENTS ******/
 
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function anya (mfRun) {
-  let anya, malah;
+  let anyaUnit, malah;
   let unit;
 
   Town.goToTown(5);
@@ -47,10 +44,8 @@ function anya (mfRun) {
   }
 
   if (!me.getQuest(37, 1)) {
-
     if (Role.teleportingChar) {
       Precast.doPrecast(true);
-
       Pather.useWaypoint(113, false);
 
       let clearType;
@@ -82,10 +77,11 @@ function anya (mfRun) {
 
         while (true) {
           Pather.moveToUnit(unit, 5, 5, false);
-          anya = getUnit(2, 558);
+          anyaUnit = getUnit(2, 558);
 
-          if (anya && getDistance(me, anya) < 35)
+          if (anyaUnit && getDistance(me, anyaUnit) < 35) {
             break;
+          }
         }
       }
 
@@ -106,23 +102,23 @@ function anya (mfRun) {
 
     while (true) {
       Pather.moveToUnit(unit, 5, 5, true);
-      anya = getUnit(2, 558);
+      anyaUnit = getUnit(2, 558);
 
-      if (anya && getDistance(me, anya) < 10) {
+      if (anyaUnit && getDistance(me, anyaUnit) < 10) {
         break;
       }
     }
 
-    if (anya) {
+    if (anyaUnit) {
       if (Role.isLeader) {
-        Pather.moveToUnit(anya);
+        Pather.moveToUnit(anyaUnit);
 
         for (let i = 0; i < 3; i += 1) {
-          if (getDistance(me, anya) > 3) {
-            Pather.moveToUnit(anya);
+          if (getDistance(me, anyaUnit) > 3) {
+            Pather.moveToUnit(anyaUnit);
           }
 
-          anya.interact();
+          anyaUnit.interact();
           delay(300 + me.ping);
 
           me.cancel();
@@ -148,6 +144,7 @@ function anya (mfRun) {
         }
 
         Party.secureWaitSynchro("free_anya", 30000);
+
       } else {
         Party.secureWaitSynchro("free_anya", 30000);
       }
@@ -159,28 +156,29 @@ function anya (mfRun) {
           delay(1000);
         }
 
-        for (let i = 0; i < 3; i += 1) {
-          if (getDistance(me, anya) > 3) {
-            Pather.moveToUnit(anya);
+        for (let j = 0; j < 3; j += 1) {
+          if (getDistance(me, anyaUnit) > 3) {
+            Pather.moveToUnit(anyaUnit);
           }
 
-          anya.interact();
+          anyaUnit.interact();
           delay(300 + me.ping);
 
           me.cancel();
         }
       }
+
     } else {
       HordeDebug.LogScriptError("Anya", "failed to find anya");
       return Sequencer.fail;
     }
 
     Role.backToTown();
-
     Town.move(NPC.Malah);
+
     malah = getUnit(1, NPC.Malah);
 
-    let j = 0;
+    let retryCount = 0;
 
     if (!me.getQuest(37, 0)) {
       while (true) {
@@ -194,48 +192,47 @@ function anya (mfRun) {
 
         delay(1000);
 
-        if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+        if (retryCount % 20 == 0) { // Check for Team Members every 5 seconds.
           Party.wholeTeamInGame();
 
           sendPacket(1, 0x40); // Refresh quest status
           delay(1000);
         }
 
-        if (j > 60) {
+        if (retryCount > 60) {
           return Sequencer.fail;
         }
 
-        j += 1;
+        retryCount += 1;
       }
     }
   }
 
   Town.goToTown(5);
   
-  let scroll = me.getItem(646);
+  const scroll = me.getItem(646);
 
   if (scroll) {
     clickItem(1, scroll);
   }
 
-  anya = getUnit(1, NPC.Anya);
+  anyaUnit = getUnit(1, NPC.Anya);
   Town.move(NPC.Anya);
 
-  if (!anya) {
+  if (!anyaUnit) {
     for (let waitAnya = 0; waitAnya < 30; waitAnya += 1) {
       delay(1000);
-      anya = getUnit(1, NPC.Anya);
+      anyaUnit = getUnit(1, NPC.Anya);
 
-      if (anya) {
+      if (anyaUnit) {
         break;
       }
     }
   }
 
-  if (anya) {
+  if (anyaUnit) {
     Town.move(NPC.Anya);
-    anya.openMenu();
-
+    anyaUnit.openMenu();
     me.cancel();
   }
 

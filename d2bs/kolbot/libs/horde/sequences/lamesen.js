@@ -7,11 +7,10 @@
  */
 
 function lamesen_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(15, 0)) {
     if (!mfRun)
       HordeDebug.logUserError("lamesen", "Can't be done before duriel");
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
   }
 
   if (mfRun) {
@@ -23,16 +22,11 @@ function lamesen_requirements (mfRun) {
     return Sequencer.skip; // Skip: quest is done
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function lamesen (mfRun) {
-  var i, alkor, target;
-
   Town.goToTown(3);
-
   Party.wholeTeamInGame();
 
   if (Role.teleportingChar) {
@@ -42,6 +36,8 @@ function lamesen (mfRun) {
   if (!me.inTown) {
     Town.goToTown();
   }
+
+  let target;
 
   if (Role.teleportingChar) {
     if (me.charlvl >= 18 && me.classid === 1) {
@@ -114,7 +110,7 @@ function lamesen (mfRun) {
     Town.move(NPC.Alkor);
     target = getUnit(1, NPC.Alkor);
 
-    var tries = 0;
+    let tries = 0;
 
     while (target && target.openMenu()) {
       me.cancel();

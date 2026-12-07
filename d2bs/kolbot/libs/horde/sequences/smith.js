@@ -2,27 +2,24 @@
  * @filename  smith.js
  * @author    Adpist
  * @desc      Move to smith, kill it and complete quest
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function smith_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (mfRun) {
     HordeDebug.logUserError("smith", "not supported as mf run");
     return Sequencer.skip; // Skip: not supported
   }
 
   if (me.getQuest(3, 0) || me.getQuest(3, 1)) {
-    return Sequencer.skip; // Skip: quest run & already completed
+    return Sequencer.skip; // Skip: quest run, but quest already completed
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function smith (mfRun) {
-  var i, charsi, clearPath = me.diff === 0;
+  const clearPath = me.diff === 0;
 
   Town.goToTown();
 
@@ -42,7 +39,7 @@ function smith (mfRun) {
       Travel.moveToExit(27, 28, false);
     }
 
-    for (i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       if (Pather.moveToPreset(28, 2, 108, 0, 0, clearPath)) {
         break;
       } else if (i === 4) {
@@ -59,19 +56,19 @@ function smith (mfRun) {
     Town.goToTown(1);
     Town.move("portalspot");
 
-    var j = 0;
+    let waitCount = 0;
 
     while (!Pather.usePortal(28, null)) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+      if (waitCount % 20 == 0) { // Check for Team Members every 5 seconds.
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
 
-    for (i = 0 ; i < 5 ; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       if (Pather.moveToPreset(28, 2, 108, 0, 0, clearPath)) {
         break;
       } else if (i === 4) {
@@ -99,9 +96,9 @@ function smith (mfRun) {
 
   Role.backToTown();
 
-  for (i = 0 ; i < 10 ; i += 1) {
+  for (let i = 0; i < 10; i += 1) {
     Town.move(NPC.Charsi);
-    charsi = getUnit(1, NPC.Charsi);
+    const charsi = getUnit(1, NPC.Charsi);
     charsi.openMenu();
 
     me.cancel();

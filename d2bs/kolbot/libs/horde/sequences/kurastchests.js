@@ -2,17 +2,16 @@
  * @filename  kurastchests.js
  * @author    M
  * @desc      do kurast chests
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function kurastchests_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(15, 0)) {
     if (mfRun) {
       HordeDebug.logUserError("kurastchests", "Can't be done before duriel");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
   }
 
   if (!mfRun) {
@@ -21,9 +20,7 @@ function kurastchests_requirements (mfRun) {
     }
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function kurastchests (mfRun) {
@@ -34,14 +31,15 @@ function kurastchests (mfRun) {
   }
 
   if (Role.teleportingChar) {
-    var ogCainIDEnable = Config.CainID.Enable;
-    var ogCainIDMinGold = Config.CainID.MinGold;
-    var ogCainIDMinUnids = Config.CainID.MinUnids;
+    // backup original config
+    const ogCainIDEnable = Config.CainID.Enable;
+    const ogCainIDMinGold = Config.CainID.MinGold;
+    const ogCainIDMinUnids = Config.CainID.MinUnids;
 
-    var ogHealHP = Config.HealHP;
-    var ogHealMP = Config.HealMP;
+    const ogHealHP = Config.HealHP;
+    const ogHealMP = Config.HealMP;
 
-    var ConfigChestManiaAct3 = [79, 80, 81];//skip sewers when in questline
+    let ConfigChestManiaAct3 = [79, 80, 81]; // skip sewers when in questline
 
     if (!mfRun) {
       Config.HealHP = 60; // Go to a healer if under designated percent of life.
@@ -56,7 +54,7 @@ function kurastchests (mfRun) {
     Travel.travel(6); // Travel to all waypoints up to and including Travincal if I don't have them.
     Pickit.pickItems();
 
-    for (var i = 0; i < ConfigChestManiaAct3.length; i += 1) {
+    for (let i = 0; i < ConfigChestManiaAct3.length; i += 1) {
       Pather.journeyTo(ConfigChestManiaAct3[i]);
       Precast.doPrecast(false);
       Misc.openChestsInArea(ConfigChestManiaAct3[i]);

@@ -2,11 +2,10 @@
  * @filename  cain.js
  * @author    Adpist
  * @desc      Get the scroll, open & enter portal, rescue cain
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function cain_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (mfRun) {
     HordeDebug.logUserError("cain", "not supported as mf run");
     return Sequencer.skip; // Skip: not supported
@@ -16,40 +15,39 @@ function cain_requirements (mfRun) {
     return Sequencer.skip; // Skip: quest is completed
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function cain (mfRun) { // Dark-f: rewrite rescue cain
-  var i, j, akara, cain, slave, scroll1, scroll2, stoneA, stoneB, stoneC, stoneD, stoneE;
-
   Communication.Questing.cainStartPoint = "none";
 
   Party.wholeTeamInGame();
   Party.waitSynchro("cain_start_point");
 
   // Compute cain sequence start point
-  if (Role.isLeader) {
-    if (!me.getQuest(4, 1)) { // Cain isn't rescued yet
-      if (!me.getQuest(4, 4) ) { // red portal isn't open
-        if (!me.getItem(524)) {
-          Communication.Questing.cainStartPoint = "scroll";
-        } else {
-          Communication.Questing.cainStartPoint = "tristram";
-        }
-      } else {
-        Communication.Questing.cainStartPoint = "tristram";
-      }
-    } else {
-      Communication.Questing.cainStartPoint = "completion";
-    }
+  const isLeader = Role.isLeader;
+  const cainRescued = isLeader && me.getQuest(4, 1);
+  const redPortalOpen = isLeader && !cainRescued && me.getQuest(4, 4);
+  const scrollItem = isLeader && !cainRescued && !redPortalOpen && me.getItem(524);
 
+  if (cainRescued) {
+    Communication.Questing.cainStartPoint = "completion";
+  }
+
+  if (isLeader && !cainRescued && !redPortalOpen && !scrollItem) {
+    Communication.Questing.cainStartPoint = "scroll";
+  }
+
+  if (redPortalOpen || scrollItem) {
+    Communication.Questing.cainStartPoint = "tristram";
+  }
+
+  if (isLeader) {
     Communication.sendToList(HordeSystem.allTeamProfiles, "cain " + Communication.Questing.cainStartPoint);
-  } else {
-    while (Communication.Questing.cainStartPoint === "none") {
-      delay(100);
-    }
+  }
+
+  while (!isLeader && Communication.Questing.cainStartPoint === "none") {
+    delay(100);
   }
 
   Party.waitSynchro("cain_ready");
@@ -63,30 +61,31 @@ function cain (mfRun) { // Dark-f: rewrite rescue cain
       }
     }
 
-    if (Communication.Questing.cainStartPoint === "scroll") { // Scroll of Inifuss
+    if (Communication.Questing.cainStartPoint === "scroll") {
       if (!me.inTown) {
         Role.backToTown();
       }
 
       if (me.diff === 0 ) {
-        Pather.useWaypoint(5); // dark wood
+        Pather.useWaypoint(5); // Dark Wood
       } else {
         if (Role.teleportingChar ) {
-          Pather.useWaypoint(5); // dark wood
+          Pather.useWaypoint(5); // Dark Wood
           Pather.makePortal();
         } else {
           Town.move("portalspot");
 
-          var j = 0;
+          let waitCount = 0;
 
           while (!Pather.usePortal(5, null)) {
             delay(250);
 
-            if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+            // Check for team members every 5 seconds.
+            if (waitCount % 20 == 0) {
               Party.wholeTeamInGame();
             }
 
-            j += 1;
+            waitCount += 1;
           }
         }
       }
@@ -124,9 +123,9 @@ function cain (mfRun) { // Dark-f: rewrite rescue cain
       Role.backToTown();
 
       Town.move(NPC.Akara);
-      akara = getUnit(1, NPC.Akara);
+      const leaderAkara = getUnit(1, NPC.Akara);
 
-      if (akara && akara.openMenu()) {
+      if (leaderAkara && leaderAkara.openMenu()) {
         me.cancel();
       }
     }
@@ -174,13 +173,13 @@ function cain (mfRun) { // Dark-f: rewrite rescue cain
     Attack.clear(20);
 
     if (Role.isLeader && !me.getQuest(4, 4) ) { // red portal already open
-      stoneA = getUnit(2, 17);
-      stoneB = getUnit(2, 18);
-      stoneC = getUnit(2, 19);
-      stoneD = getUnit(2, 20);
-      stoneE = getUnit(2, 21);
+      const stoneA = getUnit(2, 17);
+      const stoneB = getUnit(2, 18);
+      const stoneC = getUnit(2, 19);
+      const stoneD = getUnit(2, 20);
+      const stoneE = getUnit(2, 21);
 
-      for (i = 0; i < 5; i += 1) {
+      for (let i = 0; i < 5; i += 1) {
         Misc.openChest(stoneA);
         Misc.openChest(stoneB);
         Misc.openChest(stoneC);
@@ -194,7 +193,7 @@ function cain (mfRun) { // Dark-f: rewrite rescue cain
       if (Role.isLeader) {
         Pather.teleport = true;
 
-        for (i = 0; i < 5; i += 1) {
+        for (let j = 0; j < 5; j += 1) {
           if (Pather.usePortal(38)) {
             break;
           }
@@ -203,19 +202,19 @@ function cain (mfRun) { // Dark-f: rewrite rescue cain
         }
 
         Pather.moveTo(25175, 5160, 3, false); // Dark-f: close the slave
-        slave = getUnit(2, 26);
+        const leaderSlave = getUnit(2, 26);
         
-        if (!slave) {
+        if (!leaderSlave) {
           return Sequencer.fail;
         }
         
-        for (i = 0; i < 5; i += 1) {
-          if (getDistance(me, slave) > 3) {
-            Pather.moveToUnit(slave);
+        for (let k = 0; k < 5; k += 1) {
+          if (getDistance(me, leaderSlave) > 3) {
+            Pather.moveToUnit(leaderSlave);
           }
         }
 
-        Misc.openChest(slave);
+        Misc.openChest(leaderSlave);
         
         if (!Pather.usePortal(null, null)) {
           Town.goToTown();
@@ -229,7 +228,7 @@ function cain (mfRun) { // Dark-f: rewrite rescue cain
       Party.secureWaitSynchro("enter_tristram");
 
       // all team
-      for (i = 0; i < 5; i += 1) {
+      for (let l = 0; l < 5; l += 1) {
         if (Pather.usePortal(38)) {
           break;
         }
@@ -238,13 +237,13 @@ function cain (mfRun) { // Dark-f: rewrite rescue cain
       }
 
       Pather.moveTo(25175, 5160, 3, false); // Dark-f: close the slave
-      slave = getUnit(2, 26);
+      const slave = getUnit(2, 26);
       
       if (!slave) {
         return Sequencer.fail;
       }
       
-      for (i = 0; i < 10; i += 1) {
+      for (let m = 0; m < 10; m += 1) {
         if (getDistance(me, slave) > 3) {
           Pather.moveToUnit(slave);
         }
@@ -254,12 +253,12 @@ function cain (mfRun) { // Dark-f: rewrite rescue cain
       Misc.openChest(slave);
 
       // Clear tristram
-      var xx = [ 25175, 25147, 25149, 25127, 25128, 25150, 25081, 25115],
-        yy = [ 5187, 5201, 5172, 5188, 5144, 5123, 5137, 5070];
+      const xx = [ 25175, 25147, 25149, 25127, 25128, 25150, 25081, 25115];
+      const yy = [ 5187, 5201, 5172, 5188, 5144, 5123, 5137, 5070];
 
-      for (var coord = 0; coord < xx.length; coord += 1) {
-        Pather.moveTo(xx[coord], yy[coord], 3, true);
-        Party.secureWaitSynchro("clear_trist_" + coord);
+      for (let n = 0; n < xx.length; n += 1) {
+        Pather.moveTo(xx[n], yy[n], 3, true);
+        Party.secureWaitSynchro("clear_trist_" + n);
         Attack.clear(30);
       }
 
@@ -268,16 +267,16 @@ function cain (mfRun) { // Dark-f: rewrite rescue cain
   }
 
   Town.move(NPC.Akara);
-  akara = getUnit(1, NPC.Akara);
+  const completionAkara = getUnit(1, NPC.Akara);
   
-  if (akara && akara.openMenu()) {
+  if (completionAkara && completionAkara.openMenu()) {
     me.cancel();
   }
 
   Town.move(NPC.Cain);
-  cain = getUnit(1, NPC.Cain);
+  const cainUnit = getUnit(1, NPC.Cain);
   
-  if (cain && cain.openMenu()) {
+  if (cainUnit && cainUnit.openMenu()) {
     me.cancel();
   }
 

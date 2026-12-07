@@ -2,26 +2,23 @@
  * @filename  countess.js
  * @author    Adpist
  * @desc      Move to countess (clearing path if normal) and kill countess
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function countess_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!mfRun && me.getQuest(5, 0)) {
-    return Sequencer.skip; // Skip: quest run and already completed
+    return Sequencer.skip; // Skip: quest run, and already completed
   }
 
   if (mfRun && !me.getQuest(5, 0) && !me.getQuest(7, 0)) {
-    return Sequencer.skip; // Skip: mf run and countess and andy quest are not done
+    return Sequencer.skip; // Skip: mf run, and Countess and Andy quest are not done
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function countess (mfRun) {
-  let clearPath = me.diff === 0;
+  const clearPath = me.diff === 0;
 
   Pather.teleport = !clearPath;
 
@@ -56,6 +53,7 @@ function countess (mfRun) {
       Party.waitForMembers();
 
       Travel.clearToExit(24, 25, clearPath);
+
     } else {
       Travel.moveToExit(6, 20, clearPath);
       Travel.moveToExit(20, 21, clearPath);
@@ -66,7 +64,7 @@ function countess (mfRun) {
     }
 
     if (Role.teleportingChar && me.diff !== 0) {
-      let poi = getPresetUnit(me.area, 2, 580);
+      const poi = getPresetUnit(me.area, 2, 580);
 
       if (poi) {
         switch (poi.roomx * 5 + poi.x) {

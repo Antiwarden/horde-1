@@ -2,11 +2,10 @@
  * @filename  shenk.js
  * @author    Adpist
  * @desc      Kill shenk
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function shenk_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (me.gametype !== 1) {
     HordeDebug.logUserError("shenk", "not supported as classic run");
     return Sequencer.stop; // Stop: classic
@@ -17,24 +16,22 @@ function shenk_requirements (mfRun) {
       HordeDebug.logUserError("shenk", "diablo is not dead");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: diablo isn't done
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Diablo isn't done
   }
 
   if (mfRun && !me.getQuest(35, 0) && !me.getQuest(35, 1)) {
-    return Sequencer.skip; // Skip: Mf, and quest isn't completed
+    return Sequencer.skip; // Skip: mf run, and quest isn't completed
   }
 
   if (!mfRun && (me.getQuest(35, 0) || me.getQuest(35, 1))) {
-    return Sequencer.skip; // Skip: Questing and quest is completed
+    return Sequencer.skip; // Skip: quest run, but quest is already completed
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function shenk (mfRun) { // SiC-666 TODO: Rewrite this.
-  var killEldritch = false;
+  const killEldritch = false; // make it a char config option maybe?
 
   Town.goToTown(4);
 

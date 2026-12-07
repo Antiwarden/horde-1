@@ -6,20 +6,17 @@
  */
 
 function ancienttunnels_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!mfRun) {
     HordeDebug.logUserError("ancientstunnels", "ancientstunnels isn't a questing run");
 
-    return Sequencer.skip; // Skip sequence, not a questing run
+    return Sequencer.skip; // Skip: not a questing run
   }
 
   if (!me.getQuest(7, 0)) {
-    return Sequencer.skip; // Stop: still Act 1
+    return Sequencer.skip; // Stop: still act 1
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function ancienttunnels (mfRun) {
@@ -42,6 +39,7 @@ function ancienttunnels (mfRun) {
     } else {
       Role.makeTeamJoinPortal();
     }
+
   } else {
     Town.goToTown(2);
 
@@ -51,9 +49,9 @@ function ancienttunnels (mfRun) {
 
         let cain;
 
-        while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
+        // Try more than once to interact with Deckard Cain.
+        while (!cain || !cain.openMenu()) {
           Packet.flash(me.gid);
-
           Town.move(NPC.Cain);
           cain = getUnit(1, NPC.Cain);
           delay(1000);
@@ -64,22 +62,24 @@ function ancienttunnels (mfRun) {
         Town.move("portalspot");
         print("Waiting for TP.");
 
-        let j = 0;
+        let waitCount = 0;
 
         while (!Pather.usePortal(44, null)) {
           delay(250);
 
-          if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+          if (waitCount % 20 == 0) { // Check for team members every 5 seconds.
             Party.wholeTeamInGame();
           }
 
-          j += 1;
+          waitCount += 1;
         }
 
         Waypoint.clickWP();
+
       } else {
         Pather.useWaypoint(44);
       }
+      
     } else {
       Town.move("portalspot");
 
@@ -88,7 +88,7 @@ function ancienttunnels (mfRun) {
       while (!Pather.usePortal(65, null)) {
         delay(250);
 
-        if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+        if (j % 20 == 0) { // Check for team members every 5 seconds.
           Party.wholeTeamInGame();
         }
 

@@ -2,23 +2,18 @@
  * @filename  cave.js
  * @author    Adpist
  * @desc      Travel to cave in cold plains and clear lvl 2
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function cave_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
-
   if (!me.getQuest(1, 0)) {
-    return Sequencer.skip; // Den is not done
+    return Sequencer.skip; // Skip: Den of Evil not done
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function cave (mfRun) {
-
   Pather.teleport = false;
 
   if (!getWaypoint(1)) {

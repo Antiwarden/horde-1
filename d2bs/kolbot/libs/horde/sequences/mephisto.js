@@ -2,41 +2,38 @@
  * @filename  mephisto.js
  * @author    Adpist
  * @desc      Kill mephisto and take portal
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function mephisto_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(15, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("mephisto", "Can't be done before duriel");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Still Act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
   }
 
   if (mfRun && !me.getQuest(23, 0)) {
-    return Sequencer.skip; // Skip: Mephisto is not dead
+    return Sequencer.skip; // Skip: Mephisto isn't dead
   }
 
   if (!mfRun) {
     if (me.getQuest(23, 0)) {
-      return Sequencer.skip; // Skip: Quest already completed
+      return Sequencer.skip; // Skip: quest already completed
     }
 
     if (!me.getQuest(18, 0) || !me.getQuest(21, 0)) {
       HordeDebug.logScriptError("mephisto", "Can't complete quest");
-      return Sequencer.stop; // Stop: Can't complete quest
+      return Sequencer.stop; // Stop: can't complete quest
     }
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function mephisto (mfRun) {
-  let clearLvl3 = false;
+  const clearLvl3 = false; // needs a char config option maybe?
   let redPortal;
 
   Town.repair();
@@ -51,13 +48,14 @@ function mephisto (mfRun) {
 
     Pather.moveTo(17566, 8069);
     Pather.makePortal();
+
   } else {
     Town.goToTown(3);
 
     if (mfRun) {
       Town.move(NPC.Cain);
 
-      let cain = getUnit(1, NPC.Cain);
+      const cain = getUnit(1, NPC.Cain);
 
       if (!cain || !cain.openMenu()) {
         return Sequencer.fail;
@@ -68,16 +66,17 @@ function mephisto (mfRun) {
 
     Town.move("portalspot");
 
-    let j = 0;
+    let waitCount = 0;
 
     while (!Pather.usePortal(102, null)) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for team members every 5 seconds.
+      // Check for team members every 5 seconds.
+      if (waitCount % 20 == 0) {
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
 
     if (mfRun) {
@@ -125,7 +124,7 @@ function mephisto (mfRun) {
 
   while (me.area === 102) {
     redPortal = getUnit(2, 342);
-    Pather.usePortal(null, null, redPortal); // Go to Act 4.
+    Pather.usePortal(null, null, redPortal); // go to act 4
   }
 
   //Pather.teleport = false;

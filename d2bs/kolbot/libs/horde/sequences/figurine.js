@@ -2,11 +2,10 @@
  * @filename  figurine.js
  * @author    Adpist
  * @desc      Perform the Golden Bird quest or wait for another character to do so, then drink the potion.
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function figurine_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(15, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("figurine", "Can't be done before duriel");
@@ -16,21 +15,17 @@ function figurine_requirements (mfRun) {
   }
 
   if (me.getQuest(20, 0)) {
-    return Sequencer.skip; // Skip: Completed the quest
+    return Sequencer.skip; // Skip: quest already completed
   }
 
   if (!me.getItem(546) && !me.getItem(547)) {
     return Sequencer.skip; // Skip: I don't have figurine
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok;//We can process sequence
+  return Sequencer.ok;
 }
 
 function figurine (mfRun) {
-  var cain, alkor, meshif, potion;
-
   /**
    * ------- SiC-666 NOTES ------
    * me.getQuest(20, 6) = ask cain about the jade figurine (persists after talking to cain)
@@ -46,13 +41,15 @@ function figurine (mfRun) {
 
   Town.goToTown(3);
 
+  let cainUnit;
+
   if (me.getItem(546)) { // Have A Jade Figurine.
     if (!me.getQuest(20, 2)) { // Not at the "Show Meshif the Figurine" stage yet. Need to talk to Cain.
-      while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
+      while (!cainUnit || !cainUnit.openMenu()) { // Try more than once to interact with Deckard Cain.
         Packet.flash(me.gid);
 
         Town.move(NPC.Cain);
-        cain = getUnit(1, NPC.Cain);
+        cainUnit = getUnit(1, NPC.Cain);
         delay(1000);
       }
 
@@ -60,17 +57,17 @@ function figurine (mfRun) {
     }
 
     Town.move(NPC.Meshif);
-    meshif = getUnit(1, NPC.Meshif);
-    meshif.openMenu();
+    const meshifUnit = getUnit(1, NPC.Meshif);
+    meshifUnit.openMenu();
   }
 
   if (me.getItem(547)) { // Have The Golden Bird.
     if (!me.getQuest(20, 4)) { // Not at the "Give Golden Bird to Alkor" stage yet. Need to talk to Cain.
-      while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
+      while (!cainUnit || !cainUnit.openMenu()) { // Try more than once to interact with Deckard Cain.
         Packet.flash(me.gid);
 
         Town.move(NPC.Cain);
-        cain = getUnit(1, NPC.Cain);
+        cainUnit = getUnit(1, NPC.Cain);
         delay(1000);
       }
 
@@ -78,38 +75,38 @@ function figurine (mfRun) {
     }
 
     Town.move(NPC.Alkor);
-    alkor = getUnit(1, NPC.Alkor);
-    alkor.openMenu();
+    const goldenBirdAlkor = getUnit(1, NPC.Alkor);
+    goldenBirdAlkor.openMenu();
 
     me.cancel();
   }
 
   if (!me.getQuest(20, 1) && !me.getQuest(20, 0)) {
-    var j = 0 ;
+    let waitCount = 0;
 
     while (!me.getQuest(20, 1) && !me.getQuest(20, 0)) { // Haven't done the Jade Figurine quest yet. It's possible another character has the Jade Figurine. After checking myself for it and processing if it had it, I should wait here until the "Return to Alkor for reward" stage.
       sendPacket(1, 0x40); // This is likely required to refresh the status of me.getQuest(20, 1) as has been tested with me.getQuest(18, 0) in this.travincal()
       delay(1000);
 
-      if (j % 5 == 0) { // Check for Team Members every 5 seconds.
+      if (waitCount % 5 == 0) { // Check for Team Members every 5 seconds.
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
   }
 
   if (!me.getQuest(20, 0)) {
     Town.move(NPC.Alkor);
-    alkor = getUnit(1, NPC.Alkor);
-    alkor.openMenu();
+    const rewardAlkor = getUnit(1, NPC.Alkor);
+    rewardAlkor.openMenu();
 
     me.cancel();
   }
 
   delay(500);
 
-  potion = me.getItem(545);
+  const potion = me.getItem(545);
 
   if (potion) {
     if (potion.location > 3) {

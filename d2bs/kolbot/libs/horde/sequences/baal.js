@@ -2,15 +2,14 @@
  * @filename  baal.js
  * @author    Adpist
  * @desc      baalrun
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function baal_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (me.gametype !== 1) {
     HordeDebug.logUserError("baal", "not supported as classic run");
 
-    return Sequencer.stop; // Stop: Classic
+    return Sequencer.stop; // Stop: classic
   }
 
   if (!me.getQuest(28, 0)) {
@@ -22,16 +21,14 @@ function baal_requirements (mfRun) {
   }
 
   if (mfRun && !me.getQuest(40, 0)) {
-    return Sequencer.skip; // Skip: Mf and quest isn't completed
+    return Sequencer.skip; // Skip: mf run, and quest isn't completed
   }
 
   if (!mfRun && me.getQuest(40, 0)) {
-    return Sequencer.skip; // Skip: Quest is done
+    return Sequencer.skip; // Skip: quest is done
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function baal (mfRun) {
@@ -40,15 +37,11 @@ function baal (mfRun) {
   }
 
   Party.wholeTeamInGame();
-
-  let tick;
-  let quest = false;
-
   Town.goToTown(5);
 
   this.monsterChickenCheck = function () {
-    let quitOnDolls = me.diff === 2 && me.playertype;
-    let quitOnSouls = me.diff === 2 && me.playerType;
+    const quitOnDolls = me.diff === 2 && me.playertype;
+    const quitOnSouls = me.diff === 2 && me.playerType;
 
     if (quitOnDolls && getUnit(1, 691)) {
       HordeDebug.logScriptInfo("Baal", "Dolls found, leaving");
@@ -71,8 +64,8 @@ function baal (mfRun) {
     switch (me.classid) {
     case 1: // Sorceress
       switch (Config.AttackSkill[1]) {
-      case 49: // Lightening
-      case 53: // Chain Lightening
+      case 49: // Lightning
+      case 53: // Chain Lightning
       case 56: // Meteor
       case 59: // Blizzard
       case 64: // Frozen Orb
@@ -106,7 +99,7 @@ function baal (mfRun) {
       break;
     case 6: // Assassin
       if (Config.UseTraps) {
-        let check = ClassAttack.checkTraps({ x: 15094, y: 5028 });
+        const check = ClassAttack.checkTraps({ x: 15094, y: 5028 });
 
         if (check) {
           return ClassAttack.placeTraps({ x: 15094, y: 5028 }, 5);
@@ -124,7 +117,7 @@ function baal (mfRun) {
   };
 
   this.checkThrone = function () {
-    let monster = getUnit(1);
+    const monster = getUnit(1);
 
     if (monster) {
       do {
@@ -156,11 +149,11 @@ function baal (mfRun) {
   };
 
   this.clearThrone = function () {
-    let monList = [];
-    let pos = [15094, 5022, 15094, 5041, 15094, 5060, 15094, 5041, 15094, 5022];
+    const monList = [];
+    const pos = [15094, 5022, 15094, 5041, 15094, 5060, 15094, 5041, 15094, 5022];
 
     // Avoid dolls
-    let monster = getUnit(1, 691);
+    const monster = getUnit(1, 691);
 
     if (monster) {
       do {
@@ -187,7 +180,7 @@ function baal (mfRun) {
   };
 
   this.checkHydra = function () {
-    let monster = getUnit(1, "hydra");
+    const monster = getUnit(1, "hydra");
 
     if (monster) {
       do {
@@ -213,6 +206,8 @@ function baal (mfRun) {
 
     return true;
   };
+
+  let quest = false;
 
   for (let questTry = 0; questTry < 10; questTry += 1) {
     if (me.getQuest(40, 0)) {
@@ -354,7 +349,7 @@ function baal (mfRun) {
     Pather.moveTo(15095, 5029, 5, Config.ClearType);
   }
 
-  let ogFindItem = Config.FindItem;
+  const ogFindItem = Config.FindItem;
 
   if (me.classid === 4) {
     Config.FindItem = true;
@@ -365,7 +360,7 @@ function baal (mfRun) {
   Attack.clear(15);
   this.clearThrone();
 
-  tick = getTickCount();
+  let tick = getTickCount();
 
   if (HordeSystem.team.walkThroneRoomNorm && me.diff === 0) {
     Pather.teleport = false;
@@ -455,7 +450,7 @@ function baal (mfRun) {
 
   Party.wholeTeamInGame();
 
-  let hasQuestDropProfile = me.diff === 2 && HordeSystem.questDropProfile !== "";
+  const hasQuestDropProfile = me.diff === 2 && HordeSystem.questDropProfile !== "";
 
   if (!Role.questDropChar || !hasQuestDropProfile) {
     for (let questTry = 0; questTry < 10; questTry += 1) {
@@ -482,7 +477,7 @@ function baal (mfRun) {
       delay(500);
     }
 
-    let portal = getUnit(2, 563);
+    const portal = getUnit(2, 563);
 
     if (portal) {
       Pather.usePortal(null, null, portal);
@@ -505,13 +500,11 @@ function baal (mfRun) {
     Pather.moveTo(15134, 5923);
 
     let baalded = false;
-    let baalloop = getTickCount() + 3 * 6e4;
+    const baalloop = getTickCount() + 3 * 6e4;
 
     while (!baalded && getTickCount() < baalloop) {
       try {
-        if (Attack.kill(544)) {
-          baalded = true;
-        }
+        Attack.kill(544) && (baalded = true);
       } catch (e) {
         delay(1000);
         print(e);

@@ -2,11 +2,10 @@
  * @filename  den.js
  * @author    Adpist
  * @desc      clear den and complete quest
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function den_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (mfRun) {
     HordeDebug.logUserError("den", "not supported as mf run");
     return Sequencer.skip; // Skip: not supported
@@ -16,14 +15,10 @@ function den_requirements (mfRun) {
     return Sequencer.skip; // Skip: quest is completed
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok;//We can process sequence
+  return Sequencer.ok;
 }
 
 function den (mfRun) {
-  var i, akara;
-
   // All characters grab Cold Plains Waypoint in Normal.
   // Only the Teleporting Sorc grabs it in Nightmare and Hell.
   if (me.diff === 0) {
@@ -52,7 +47,7 @@ function den (mfRun) {
     Party.waitForMembers();
     Buff.Bo();
 
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       Party.wholeTeamInGame();
 
       Attack.clearLevel();
@@ -115,15 +110,13 @@ function den (mfRun) {
       Buff.Bo();
     }
 
-    for (i = 0; i < 3; i += 1) {
-      print("clearing - try number " + i);
+    for (let i = 0; i < 3; i += 1) {
+      print("Clearing - attempt: " + i);
 
       Party.wholeTeamInGame();
-
       Attack.clearLevel();
 
       sendPacket(1, 0x40); // Refresh quest status
-
       delay(me.ping * 2 + 250);
 
       if (me.getQuest(1, 1)) { // Den is cleared. Return to Akara for a Reward.
@@ -140,21 +133,23 @@ function den (mfRun) {
 
   if (me.inTown) {
     if (!me.getQuest(1, 1)) {
-      var j = 0;
+      let waitCount = 0;
 
-      while (!me.getQuest(1, 1) && !me.getQuest(1, 0)) { // Meant to make sorc wait for all the immune monsters to be killed before talking to Akara in hell difficulty.
+      // Meant to make sorc wait for all the immune monsters to be killed before talking to Akara in hell difficulty.
+      while (!me.getQuest(1, 1) && !me.getQuest(1, 0)) {
         delay(250);
 
-        if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+        // Check for team members every 5 seconds.
+        if (waitCount % 20 == 0) {
           Party.wholeTeamInGame();
         }
 
-        j += 1;
+        waitCount += 1;
       }
     }
 
     Town.move(NPC.Akara);
-    akara = getUnit(1, NPC.Akara);
+    const akara = getUnit(1, NPC.Akara);
     akara.openMenu();
 
     me.cancel();

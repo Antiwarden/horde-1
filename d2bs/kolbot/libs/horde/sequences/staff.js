@@ -2,17 +2,16 @@
  * @filename  staff.js
  * @author    Adpist
  * @desc      Get staff
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function staff_requirements (mfRun) {
-/***** REQUIREMENTS ******/
   if (!me.getQuest(7, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("staff", "andy isn't dead");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 1
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 1
   }
 
   if (mfRun) {
@@ -24,9 +23,7 @@ function staff_requirements (mfRun) {
     return Sequencer.skip; // Skip: have staff or quest
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function staff (mfRun) {
@@ -39,40 +36,22 @@ function staff (mfRun) {
     Pather.useWaypoint(43, true);
     Precast.doPrecast(true);
 
-    // Dark-f
-    if (me.classid === 1 ) {
-      Pather.teleport = true;
+    const tele = me.classid === 1;
+    Pather.teleport = tele;
 
-      Travel.clearToExit(43, 62, false);
-      Travel.clearToExit(62, 63, false);
-      Travel.clearToExit(63, 64, false);
+    !tele && Town.repair();
 
-      var presetUnit = getPresetUnit(64, 2, 356);
+    Travel.clearToExit(43, 62, !tele);
+    Travel.clearToExit(62, 63, !tele);
+    Travel.clearToExit(63, 64, !tele);
 
-      if (!presetUnit) {
-        return Sequencer.fail;
-      }
+    const presetUnit = getPresetUnit(64, 2, 356);
 
-      Pather.moveTo(presetUnit.roomx * 5 + presetUnit.x, presetUnit.roomy * 5 + presetUnit.y, 15, false);
-
-    } else {
-
-      Pather.teleport = false;
-
-      Town.repair();
-
-      Travel.clearToExit(43, 62, true);
-      Travel.clearToExit(62, 63, true);
-      Travel.clearToExit(63, 64, true);
-
-      var presetUnit = getPresetUnit(64, 2, 356);
-
-      if (!presetUnit) {
-        return Sequencer.fail;
-      }
-
-      Pather.moveTo(presetUnit.roomx * 5 + presetUnit.x, presetUnit.roomy * 5 + presetUnit.y, 15, true);
+    if (!presetUnit) {
+      return Sequencer.fail;
     }
+
+    Pather.moveTo(presetUnit.roomx * 5 + presetUnit.x, presetUnit.roomy * 5 + presetUnit.y, 15, !tele);
 
     if (Role.isLeader) {
       Quest.getQuestItem(92, 356);
@@ -97,16 +76,17 @@ function staff (mfRun) {
     Town.goToTown(2);
     Town.move("portalspot");
 
-    var j = 0;
+    let waitCount = 0;
 
     while (!Pather.usePortal(64, null)) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+      // Check for team members every 5 seconds.
+      if (waitCount % 20 == 0) {
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
 
     Quest.getQuestItem(92, 356);

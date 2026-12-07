@@ -2,11 +2,10 @@
  * @filename  izual.js
  * @author    Adpist
  * @desc      Kill izual & complete quest
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function izual_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(23, 0)) {
     if (!mfRun)
       HordeDebug.logUserError("izual", "mephisto isn't dead");
@@ -14,21 +13,17 @@ function izual_requirements (mfRun) {
   }
 
   if (mfRun && !me.getQuest(25, 0)) {
-    return Sequencer.skip; // Skip: mf run and izual quest isn't completed
+    return Sequencer.skip; // Skip: mf run, and quest isn't completed
   }
 
   if ((!mfRun && me.getQuest(25, 0))) {
     return Sequencer.skip; // Skip: quest already complete
   }
-  
-  /***** END OF REQUIREMENTS ******/
 
-  return Sequencer.ok;//We can process sequence
+  return Sequencer.ok;
 }
 
 function izual (mfRun) {
-  var tyrael;
-
   Town.goToTown(4);
 
   if (Role.teleportingChar) {
@@ -50,7 +45,7 @@ function izual (mfRun) {
       Travel.clearToExit(104, 105, false); // Plains Of Despair
 
       //Pather.moveToPreset(105, 1, 256);
-      var presetUnit = getPresetUnit(105, 1, 256);
+      const presetUnit = getPresetUnit(105, 1, 256);
 
       if (!presetUnit) {
         return Sequencer.fail;
@@ -63,20 +58,21 @@ function izual (mfRun) {
       }
 
       Role.makeTeamJoinPortal();
+
     } else {
       Town.goToTown(4);
       Town.move("portalspot");
 
-      var j = 0;
+      let waitCount = 0;
 
       while (!Pather.usePortal(105, null)) {
         delay(250);
 
-        if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+        if (waitCount % 20 == 0) { // Check for Team Members every 5 seconds.
           Party.wholeTeamInGame();
         }
 
-        j += 1;
+        waitCount += 1;
       }
     }
 
@@ -95,7 +91,7 @@ function izual (mfRun) {
 
   if (!mfRun) {
     Town.move(NPC.Tyrael);
-    tyrael = getUnit(1, NPC.Tyrael);
+    const tyrael = getUnit(1, NPC.Tyrael);
     tyrael.openMenu();
     
     me.cancel();

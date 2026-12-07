@@ -6,19 +6,16 @@
  */
 
 function pits_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!mfRun) {
     HordeDebug.logUserError("pits", "pits isn't a questing run");
-    return Sequencer.skip; // Skip sequence: not a questing run
+    return Sequencer.skip; // Skip: not a questing run
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function pits (mfRun) {
-  let startLvl2 = true;
+  const startLvl2 = true; // make it a char config option maybe?
 
   if (Role.teleportingChar) {
     Town.goToTown();
@@ -51,16 +48,17 @@ function pits (mfRun) {
     Town.goToTown(1);
     Town.move("portalspot");
 
-    let j = 0;
+    let waitCount = 0;
 
     while (!Pather.usePortal(startLvl2 ? 16 : 12, null)) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for team embers every 5 seconds.
+      // Check for team embers every 5 seconds.
+      if (waitCount % 20 == 0) {
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
   }
 

@@ -6,7 +6,6 @@
  */
 
 function hellforge_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(23, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("hellforge", "mephisto isn't dead");
@@ -16,21 +15,18 @@ function hellforge_requirements (mfRun) {
   }
 
   if (mfRun) {
-    return Sequencer.skip; // Skip: not supported as mf run
+    return Sequencer.skip; // Skip: mf run not supported
   }
 
   if (!mfRun && me.getQuest(27, 0)) {
     return Sequencer.skip; // Skip: quest already complete
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function hellforge (mfRun) {
-  var leaveParty = false; //me.diff !== 0; // wanna do the quest separately
-  var cain;
+  const leaveParty = false; //me.diff !== 0; // wanna do the quest separately?
 
   Town.goToTown(4);
 
@@ -50,22 +46,21 @@ function hellforge (mfRun) {
 
     Role.makeTeamJoinPortal();
     Party.waitSynchro("hellforge_portal");
+
   } else {
-
     Town.move("portalspot");
-
-    var j = 0;
-
     Party.waitSynchro("hellforge_portal");
+
+    let waitCount = 0;
 
     while (!Pather.usePortal(107, null)) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+      if (waitCount % 20 == 0) { // Check for Team Members every 5 seconds.
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
   }
 
@@ -87,6 +82,8 @@ function hellforge (mfRun) {
 
   Pather.moveToPreset(me.area, 2, 376, 0, 0, true, false);
   Party.secureWaitSynchro("secure_hellforge");
+
+  let cain;
 
   if (!mfRun) {
     delay(me.ping * 2 + 500);
@@ -110,7 +107,8 @@ function hellforge (mfRun) {
         Town.goToTown();
         cain = getUnit(1, NPC.Cain);
 
-        while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
+        // Try more than once to interact with Deckard Cain.
+        while (!cain || !cain.openMenu()) {
           Packet.flash(me.gid);
 
           Town.move(NPC.Cain);
@@ -131,7 +129,7 @@ function hellforge (mfRun) {
         Pather.usePortal(107, me.name);
         Pather.moveToPreset(me.area, 2, 376);
 
-        var forge = getUnit(2, 376);
+        const forge = getUnit(2, 376);
 
         if (leaveParty) {
           Party.secureWaitSynchro("hellforge_left_party");
@@ -141,7 +139,7 @@ function hellforge (mfRun) {
         Quest.smashPresetUnit(376);
         delay(me.ping * 2 + 5000);
 
-        for (var i = 0 ; i < 5 ; i += 1) {
+        for (let i = 0; i < 5; i += 1) {
           Pickit.pickItems();
           delay(1000);
         }
@@ -177,7 +175,7 @@ function hellforge (mfRun) {
 
         delay(2500);
 
-        for (var i = 0 ; i < 3 ; i += 1) {
+        for (let i = 0; i < 3; i += 1) {
           if (Party.joinHordeParty()) {
             break;
           }
@@ -217,11 +215,13 @@ function hellforge (mfRun) {
     Item.autoEquip(); // For leader to re-equip her weapon.
   }
 
+  // complete the quest
   if ((Role.isLeader || !leaveParty) && !mfRun) {
     if (!me.getQuest(27, 0)) {
-      //Complete quest
       cain = getUnit(1, NPC.Cain);
-      while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
+
+      // Try more than once to interact with Deckard Cain.
+      while (!cain || !cain.openMenu()) {
         Packet.flash(me.gid);
 
         Town.move(NPC.Cain);

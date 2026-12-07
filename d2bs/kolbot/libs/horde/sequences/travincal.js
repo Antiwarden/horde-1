@@ -2,56 +2,53 @@
  * @filename  travincal.js
  * @author    Adpist
  * @desc      Kill concil and complete quest
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  * @todo      check for mf run
  */
 
 function travincal_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(15, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("travincal", "Can't be done before duriel");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
   }
 
   if (!mfRun) {
     if (me.getQuest(21, 0) && (me.getQuest(18, 0) || me.getQuest(23, 0))) {
-      return Sequencer.skip; // quest done
+      return Sequencer.skip; // Skip: quest done
     }
 
     if (Role.teleportingChar && ((!me.getItem(555) || !me.getItem(553) || !me.getItem(554)) && !me.getItem(174))) {
       HordeDebug.logUserError("travincal", "can't complete quest, don't have items");
-      return Sequencer.stop; // can't complete quest, don't have items
+      return Sequencer.stop; // Stop: can't complete quest, don't have items
     }
 
   } else {
     if (!(me.getQuest(21, 0) && (me.getQuest(18, 0) || me.getQuest(23, 0)))) {
-      return Sequencer.skip; // quest isn't done, skip
+      return Sequencer.skip; // Skip: quest isn't done
     }
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function travincal (mfRun) {
-
-  var cain, orgX, orgY, preArea,
-    startNearWp = !mfRun; //For now we always start near wp when questing for safety reasons. could be added as an option when sequence parameters are a thing.
+  const startNearWp = !mfRun; //For now we always start near wp when questing for safety reasons. could be added as an option when sequence parameters are a thing.
   
   Town.repair();
 
-  var ogFastPick = Config.FastPick;
-  var ogUseTelekinesis = Config.UseTelekinesis;
-  var ogUseMerc = Config.UseMerc;
-  var ogMercWatch = Config.MercWatch;
-  var ogHPBuffer = Config.HPBuffer;
+  // backup original config
+  const ogFastPick = Config.FastPick;
+  const ogUseTelekinesis = Config.UseTelekinesis;
+  const ogUseMerc = Config.UseMerc;
+  const ogMercWatch = Config.MercWatch;
+  const ogHPBuffer = Config.HPBuffer;
 
   this.buildList = function (checkColl) {
-    var monsterList = [], monster = getUnit(1);
+    const monsterList = [];
+    const monster = getUnit(1);
 
     if (monster) {
       do {
@@ -68,7 +65,6 @@ function travincal (mfRun) {
   };
 
   Party.wholeTeamInGame();
-
   Town.goToTown(3);
 
   if (!mfRun) {
@@ -83,7 +79,8 @@ function travincal (mfRun) {
   Party.allPlayersInArea(); // get team ready for portal
 
   if (!mfRun) {
-    var tries = 0;
+    let cain;
+    let tries = 0;
 
     while (!cain || !cain.openMenu()) { // Try more than once to interact with Deckard Cain.
       Packet.flash(me.gid);
@@ -117,8 +114,8 @@ function travincal (mfRun) {
     Pather.useWaypoint(83);
     Precast.doPrecast(true);
 
-    orgX = me.x;
-    orgY = me.y;
+    const portalStartX = me.x;
+    const portalStartY = me.y;
 
     if (!mfRun) {
       Party.wholeTeamInGame();
@@ -126,9 +123,9 @@ function travincal (mfRun) {
 
     // Make starting next to council configurable for questing
     if (!startNearWp) {
-      Pather.moveTo(orgX + 129, orgY - 92, 5, false); // (<3 kolton)
+      Pather.moveTo(portalStartX + 129, portalStartY - 92, 5, false); // (<3 kolton)
     } else {
-      Pather.moveTo(orgX + 17, orgY - 5, 5, false); // just outside wp room
+      Pather.moveTo(portalStartX + 17, portalStartY - 5, 5, false); // just outside wp room
     }
 
     Role.makeTeamJoinPortal();
@@ -137,21 +134,21 @@ function travincal (mfRun) {
     Town.goToTown(3);
     Town.move("portalspot");
 
-    var j = 0;
+    let waitCount = 0;
 
     while (!Pather.usePortal(83, null)) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+      if (waitCount % 20 == 0) { // Check for Team Members every 5 seconds.
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
   }
 
-  orgX = me.x;
-  orgY = me.y;
+  const orgX = me.x;
+  const orgY = me.y;
 
   if (startNearWp) {
     // try to move progressivelly to council
@@ -220,7 +217,7 @@ function travincal (mfRun) {
         Quest.getQuestItem(173); // Pick up Khalim's Flail.
       }
 
-      preArea = me.area;
+      const preArea = me.area;
 
       if (!me.inTown) {
         Town.goToTown();
@@ -256,9 +253,9 @@ function travincal (mfRun) {
       Party.secureWaitSynchro("after_flail");
     }
 
-    var unit = getUnit(4, 546);
+    const flail = getUnit(4, 546);
 
-    if (unit && Role.isLeader) {
+    if (flail && Role.isLeader) {
       Quest.getQuestItem(546);
     }
   }
@@ -277,6 +274,7 @@ function travincal (mfRun) {
     Item.autoEquip(); // For Role.teleportingChar to re-equip her weapon.
   }
 
+  // restore config
   Config.FastPick = ogFastPick;
   Config.UseTelekinesis = ogUseTelekinesis;
   Config.UseMerc = ogUseMerc;

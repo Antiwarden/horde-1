@@ -3,7 +3,7 @@
  * @filename  diablo.js
  * @author    Adpist
  * @desc      Diarun
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function diablo_requirements (mfRun) {
@@ -84,7 +84,7 @@ function diablo (mfRun) {
 
   // general functions
   this.getLayout = function (seal, value) {
-    let sealPreset = getPresetUnit(108, 2, seal);
+    const sealPreset = getPresetUnit(108, 2, seal);
 
     if (!seal) {
       throw new Error("Seal preset not found. Can't continue.");
@@ -107,7 +107,7 @@ function diablo (mfRun) {
     for (let i = 0; i < 5; i += 1) {
       Pather.moveToPreset(108, 2, classid, classid === 394 ? 5 : 2, classid === 394 ? 5 : 0);
 
-      let seal = getUnit(2, classid);
+      const seal = getUnit(2, classid);
 
       if (!seal) {
         return false;
@@ -144,13 +144,13 @@ function diablo (mfRun) {
   this.chaosPreattack = function (name, amount) {
     switch (me.classid) {
     case 3:
-      let target = getUnit(1, name);
+      const target = getUnit(1, name);
 
       if (!target) {
         return;
       }
 
-      let positions = [[6, 11], [0, 8], [8, -1], [-9, 2], [0, -11], [8, -8]];
+      const positions = [[6, 11], [0, 8], [8, -1], [-9, 2], [0, -11], [8, -8]];
 
       for (let i = 0; i < positions.length; i += 1) {
         if (Attack.validSpot(target.x + positions[i][0], target.y + positions[i][1])) { // check if we can move there
@@ -172,10 +172,10 @@ function diablo (mfRun) {
   };
 
   this.getBoss = function (name) {
-    let glow = getUnit(2, 131);
+    const glow = getUnit(2, 131);
 
     for (let i = 0; i < 16; i += 1) {
-      let boss = getUnit(1, name);
+      const boss = getUnit(1, name);
 
       if (boss) {
         this.chaosPreattack(name, 8);
@@ -309,7 +309,7 @@ function diablo (mfRun) {
   };
 
   this.diabloPrep = function () {
-    var tick = getTickCount();
+    const tick = getTickCount();
 
     while (getTickCount() - tick < 30000) {
       if (getTickCount() - tick >= 8000) {
@@ -348,7 +348,7 @@ function diablo (mfRun) {
           break;
         case 6: // Assassin
           if (Config.UseTraps) {
-            let trapCheck = ClassAttack.checkTraps({ x: 7793, y: 5293 });
+            const trapCheck = ClassAttack.checkTraps({ x: 7793, y: 5293 });
 
             if (trapCheck) {
               ClassAttack.placeTraps({ x: 7793, y: 5293, classid: 243 }, trapCheck);
@@ -398,8 +398,8 @@ function diablo (mfRun) {
   };
 
   this.clearStrays = function () {
-    let oldPos = { x: me.x, y: me.y };
-    let monster = getUnit(1);
+    const oldPos = { x: me.x, y: me.y };
+    const monster = getUnit(1);
 
     if (monster) {
       do {
@@ -599,24 +599,26 @@ function diablo (mfRun) {
     Pather.usePortal(108, null);
   }
 
+  let dia;
+
   try {
     Attack.kill(243); // Diablo
   } catch (e) {
     print(e);
 
-    let diablo = getUnit(1, 243);
+    dia = getUnit(1, 243);
 
-    if (diablo) {
-      while (Attack.checkMonster(diablo)) {
+    if (dia) {
+      while (Attack.checkMonster(dia)) {
         delay(250);
       }
     }
   }
 
   if (me.dead) { // It is possible to die after ToolsThread.js is paused (no potions and no chicken).
-    let diablo = getUnit(1, 243);
+    dia = getUnit(1, 243);
 
-    while (Attack.checkMonster(diablo)) {
+    while (Attack.checkMonster(dia)) {
       delay(250);
     }
   }

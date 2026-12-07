@@ -2,35 +2,30 @@
  * @filename  cube.js
  * @author    Adpist
  * @desc      Get cube
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function cube_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(7, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("cube", "andy isn't dead");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 1
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Skip if mf run, stop if still act 1
   }
 
   if (mfRun && !me.getItem(549)) {
-    return Sequencer.skip; // MF run but we don't have cube
+    return Sequencer.skip; // Skip: mf run, but we don't have cube
   }
 
   if (!mfRun && me.getItem(549)) {
     return Sequencer.skip; // I already have cube and nobody requested quest
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok;//We can process sequence
+  return Sequencer.ok;
 }
 
 function cube (mfRun) { // Only called in Normal Difficulty.
-  var i, chest, cube;
-
   Party.wholeTeamInGame();
 
   Travel.travel(2); // Halls Of The Dead Level 2
@@ -51,7 +46,9 @@ function cube (mfRun) { // Only called in Normal Difficulty.
   Travel.clearToExit(57, 60, Config.ClearType);
   Party.waitForMembers();
 
-  for (i = 0; i < 5; i += 1) {
+  let chest;
+
+  for (let i = 0; i < 5; i += 1) {
     chest = getPresetUnit(60, 2, 354);
 
     if (chest) {

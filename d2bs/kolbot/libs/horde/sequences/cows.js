@@ -2,62 +2,57 @@
  * @filename  cows.js
  * @author    M
  * @desc      Kill cows
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 function cows_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
-
   switch (me.gametype) {
   case 0: // classic
-    if (!me.getQuest(26, 0)) { // diablo not completed
+    if (!me.getQuest(26, 0)) { // Skip: Diablo not completed
       return Sequencer.skip;
     }
 
     break;
   case 1: // expansion
-    if (!me.getQuest(40, 0)) { // baal not completed
+    if (!me.getQuest(40, 0)) { // Skip: Baal not completed
       return Sequencer.skip;
     }
 
     break;
   }
 
-  if (me.getQuest(4, 10)) { // king dead or cain not saved
+  if (me.getQuest(4, 10)) { // Skip: Cow King dead, or Cain not saved
     return Sequencer.skip;
   }
 
-  if (!me.getQuest(4, 0)) { // Cain quest incomplete
+  if (!me.getQuest(4, 0)) { // Skip: Cain quest incomplete
     return Sequencer.skip;
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function cows (mfRun) { // SiC-666 TODO: Rewrite this.
   this.buildCowRooms = function () {
-    var i, j, room, kingPreset, badRooms, badRooms2,
-      finalRooms = [],
-      indexes = [];
+    const indices = [];
 
-    kingPreset = getPresetUnit(me.area, 1, 773);
-    badRooms = getRoom(kingPreset.roomx * 5 + kingPreset.x, kingPreset.roomy * 5 + kingPreset.y).getNearby();
+    const kingPreset = getPresetUnit(me.area, 1, 773);
+    const badRooms = getRoom(kingPreset.roomx * 5 + kingPreset.x, kingPreset.roomy * 5 + kingPreset.y).getNearby();
 
-    for (i = 0; i < badRooms.length; i += 1) {
-      badRooms2 = badRooms[i].getNearby();
+    for (let i = 0; i < badRooms.length; i += 1) {
+      const badRooms2 = badRooms[i].getNearby();
 
-      for (j = 0; j < badRooms2.length; j += 1) {
-        if (indexes.indexOf(badRooms2[j].x + "" + badRooms2[j].y) === -1) {
-          indexes.push(badRooms2[j].x + "" + badRooms2[j].y);
+      for (let j = 0; j < badRooms2.length; j += 1) {
+        if (indices.indexOf(badRooms2[j].x + "" + badRooms2[j].y) === -1) {
+          indices.push(badRooms2[j].x + "" + badRooms2[j].y);
         }
       }
     }
 
-    room = getRoom();
+    const finalRooms = [];
+    const room = getRoom();
 
     do {
-      if (indexes.indexOf(room.x + "" + room.y) === -1) {
+      if (indices.indexOf(room.x + "" + room.y) === -1) {
         finalRooms.push([room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2]);
       }
     } while (room.getNext());
@@ -66,12 +61,14 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
   };
 
   this.clearCowLevel = function () {
-    var room, result, myRoom,
-      rooms = this.buildCowRooms();
+    const rooms = this.buildCowRooms();
+    let myRoom;
 
     function RoomSort (a, b) {
       return getDistance(myRoom[0], myRoom[1], a[0], a[1]) - getDistance(myRoom[0], myRoom[1], b[0], b[1]);
     }
+
+    let room;
 
     while (rooms.length > 0) {
       // get the first room + initialize myRoom var
@@ -90,7 +87,7 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
       rooms.sort(RoomSort);
       room = rooms.shift();
 
-      result = Pather.getNearestWalkable(room[0], room[1], 10, 2);
+      const result = Pather.getNearestWalkable(room[0], room[1], 10, 2);
 
       if (result) {
         Pather.moveTo(result[0], result[1], 3);
@@ -105,8 +102,6 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
   };
 
   this.getLeg = function () {
-    var i, portal, wirt, leg, gid;
-
     if (me.getItem(88)) {
       return me.getItem(88);
     }
@@ -115,7 +110,9 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
     Precast.doPrecast(true);
     Pather.moveToPreset(me.area, 1, 737, 8, 8);
 
-    for (i = 0; i < 6; i += 1) {
+    let portal;
+
+    for (let i = 0; i < 6; i += 1) {
       portal = Pather.getPortal(38);
 
       if (portal) {
@@ -132,21 +129,19 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
     }
 
     Pather.moveTo(25048, 5177);
-    wirt = getUnit(2, 268);
+    const wirt = getUnit(2, 268);
 
-    for (i = 0; i < 8; i += 1) {
+    for (let j = 0; j < 8; j += 1) {
       wirt.interact();
       delay(500);
 
-      leg = getUnit(4, 88);
+      const leg = getUnit(4, 88);
 
       if (leg) {
-        gid = leg.gid;
-
         Pickit.pickItem(leg);
         Town.goToTown();
 
-        return me.getItem(-1, -1, gid);
+        return me.getItem(-1, -1, leg.gid);
       }
     }
 
@@ -154,11 +149,9 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
   };
 
   this.getTome = function () {
-    var tome,
-      myTome = me.findItem("tbk", 0, 3),
-      akara = Town.initNPC("Shop", "buyTome");
-
-    tome = me.getItem("tbk");
+    const myTome = me.findItem("tbk", 0, 3);
+    const akara = Town.initNPC("Shop", "buyTome");
+    let tome = me.getItem("tbk");
 
     if (tome) {
       do {
@@ -190,8 +183,6 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
   };
 
   this.openPortal = function (leg, tome) {
-    var i;
-
     if (!Town.openStash()) {
       throw new Error("Failed to open stash");
     }
@@ -207,7 +198,7 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
     transmute();
     delay(500);
 
-    for (i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       if (Pather.getPortal(39)) {
         return true;
       }
@@ -221,9 +212,8 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
   Town.goToTown(1);
 
   if (Role.teleportingChar) {
-    var leg, tome;
-    leg = this.getLeg();
-    tome = this.getTome();
+    const leg = this.getLeg();
+    const tome = this.getTome();
     
     this.openPortal(leg, tome);
     delay(1000);
@@ -232,6 +222,7 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
     delay(1000);
 
     Pather.makePortal();
+    
   } else {
     Town.move("portalspot");
   }

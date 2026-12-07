@@ -2,33 +2,28 @@
  * @filename  blood.js
  * @author    Adpist
  * @desc      Kill blood raven and complete quest
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function blood_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (mfRun) {
     HordeDebug.logUserError("blood", "not supported as mf run");
-    return Sequencer.skip;//Skip : not supported
+    return Sequencer.skip; // Skip: not supported
   }
 
   if (mfRun || me.getQuest(2, 0)) {
-    return Sequencer.skip;//Skip : quest completed
+    return Sequencer.skip; // Skip: quest completed
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok;//We can process sequence
+  return Sequencer.ok;
 }
 
 function blood (mfRun) {
-  var kashya;
-
   Town.repair();
   Party.wholeTeamInGame();
 
   if (!me.getQuest(2, 1)) {
-    if (me.diff === 0) { // All characters grab Cold Plains Waypoint in Normal. Only the Teleporting Sorc grabs it in Nightmare and Hell.
+    if (me.diff === 0) { // All characters grab Cold Plains WP in normal difficulty. Only the teleporting Sorc grabs it in nightmare and hell.
       Pather.teleport = false;
 
       Pather.useWaypoint(3);
@@ -36,6 +31,7 @@ function blood (mfRun) {
       Precast.doPrecast(true);
 
       Travel.clearToExit(3, 17, true);
+
     } else {
       Town.goToTown(1);
 
@@ -72,7 +68,10 @@ function blood (mfRun) {
     Role.backToTown();
   }
 
-  while (!kashya || !kashya.openMenu()) { // Try more than once to interact with Kashya.
+  let kashya;
+
+  // Try more than once to interact with Kashya.
+  while (!kashya || !kashya.openMenu()) {
     Packet.flash(me.gid);
 
     Town.move(NPC.Kashya);

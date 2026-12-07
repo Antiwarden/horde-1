@@ -2,11 +2,10 @@
  * @filename  nihlathak.js
  * @author    Adpist
  * @desc      kill nihlathak (quest & mf)
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function nihlathak_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (me.gametype !== 1) {
     HordeDebug.logUserError("nihlathak", "not supported as classic run");
     return Sequencer.stop; // Stop: classic
@@ -15,28 +14,26 @@ function nihlathak_requirements (mfRun) {
   if (!me.getQuest(28, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("nihlathak", "diablo is not dead");
-      return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: diablo isn't done
+      return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Diablo isn't done
     }
   }
 
   if (!me.getQuest(37, 1) && !me.getQuest(37, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("nihlathak", "anya is not done");
-      return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: anya isn't done
+      return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Anya isn't done
     }
   }
 
   if (!mfRun && (me.getQuest(38, 0) || me.getQuest(38, 1))) {
-    return Sequencer.skip; // not mf run and quest is already done
+    return Sequencer.skip; // Skip: not an mf run and quest is already done
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok;//We can process sequence
+  return Sequencer.ok;
 }
 
 function nihlathak (mfRun) {
-  var useWaypoint = false;
+  const useWaypoint = false; // make it a char config maybe?
 
   Town.goToTown(5);
 
@@ -49,7 +46,7 @@ function nihlathak (mfRun) {
       Town.move(NPC.Anya);
 
       if (!Pather.getPortal(121) && me.getQuest(37, 1)) {
-        anya = getUnit(1, NPC.Anya);
+        const anya = getUnit(1, NPC.Anya);
 
         if (anya) {
           anya.openMenu();
@@ -64,6 +61,7 @@ function nihlathak (mfRun) {
         } else {
           throw new Error("Failed to use portal.");
         }
+        
       } else {
         Precast.doPrecast(true);
         Pather.moveToExit(122, true);

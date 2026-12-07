@@ -2,11 +2,10 @@
  * @filename  gibdinn.js
  * @author    Adpist
  * @desc      complete the gidbinn quest
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
 function gidbinn_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(15, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("gibdinn", "Can't be done before duriel");
@@ -24,14 +23,10 @@ function gidbinn_requirements (mfRun) {
     return Sequencer.skip; // Skip: quest is done
   }
 
-  /***** END OF REQUIREMENTS ******/
-
-  return Sequencer.ok;//We can process sequence
+  return Sequencer.ok;
 }
 
 function gidbinn (mfRun) {
-  var i, alkor, target, altar;
-
   Town.goToTown(3);
   Party.wholeTeamInGame();
 
@@ -64,21 +59,21 @@ function gidbinn (mfRun) {
   } else {
     Town.move("portalspot");
 
-    var j = 0;
+    let waitCount = 0;
 
     while (!Pather.usePortal(78, null)) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+      if (waitCount % 20 == 0) { // Check for Team Members every 5 seconds.
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
   }
 
   //altar = getPresetUnit(me.area, 2, 252);
-  altar = getUnit(2, 252);
+  const altar = getUnit(2, 252);
 
   Attack.clear(30);
   delay(me.ping * 2 + 250);
@@ -91,7 +86,7 @@ function gidbinn (mfRun) {
   delay(me.ping * 2 + 5000);
 
   // Clear
-  for (var i = 0 ; i < 5 ; i += 1) {
+  for (let i = 0; i < 5; i += 1) {
     Attack.clear(50);
     Pather.moveToUnit(altar);
     delay(me.ping * 2 + 2000);
@@ -110,13 +105,12 @@ function gidbinn (mfRun) {
 
   //print("quest[19,0] : " + me.getQuest(19, 0) + " ; quest[19,1] : " + me.getQuest(19, 1) + " ; quest[19,2] : " + me.getQuest(19, 2));
   
+  let ormusTries = 0;
+
   Town.move(NPC.Ormus);
+  const ormus = getUnit(1, NPC.Ormus);
 
-  target = getUnit(1, NPC.Ormus);
-
-  var tries = 0;
-
-  while (target && target.openMenu()) {
+  while (ormus && ormus.openMenu()) {
     me.cancel();
     sendPacket(1, 0x40); // to refresh the status of me.getQuest(19, 0).
 
@@ -124,24 +118,23 @@ function gidbinn (mfRun) {
       break;
     }
 
-    tries += 1;
+    ormusTries += 1;
 
     delay(1000);
 
-    if (tries > 10) {
+    if (ormusTries > 10) {
       break;
     }
   }
 
   //print("quest[19,0] : " + me.getQuest(19, 0) + " ; quest[19,1] : " + me.getQuest(19, 1) + " ; quest[19,2] : " + me.getQuest(19, 2));
   
+  let ashearaTries = 0;
+  
   Town.move(NPC.Asheara);
+  const asheara = getUnit(1, NPC.Asheara);
 
-  target = getUnit(1, NPC.Asheara);
-
-  var tries = 0;
-
-  while (target && target.openMenu()) {
+  while (asheara && asheara.openMenu()) {
     me.cancel();
     sendPacket(1, 0x40); //to refresh the status of me.getQuest(19, 0).
 
@@ -149,11 +142,11 @@ function gidbinn (mfRun) {
       break;
     }
 
-    tries += 1;
+    ashearaTries += 1;
 
     delay(1000);
     
-    if (tries > 10) {
+    if (ashearaTries > 10) {
       break;
     }
   }
