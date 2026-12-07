@@ -49,7 +49,7 @@ export default [
         ignoreStrings: true
       }],
 
-      "prefer-const": "warn",
+      "prefer-const": ["warn", { destructuring: "all" }],
       "no-redeclare": "warn",
       "no-shadow": "warn",
       "no-restricted-syntax": ["warn", {
