@@ -65,7 +65,7 @@ var HordeSystem = {
   },
 
   setupBuild: function (buildName) {
-    let className = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"][me.classid];
+    const className = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"][me.classid];
 
     if (!include("horde/builds/templates/stats/" + className + ".js")) {
       throw new Error("Failed to find stats build templates for class " + className);
@@ -77,8 +77,8 @@ var HordeSystem = {
 
     this.build = this.getBuild(buildName, className);
 
-    let statBuild = StatsBuilds[this.build.statsBuild];
-    let skillsBuild = SkillsBuilds[this.build.skillsBuild];
+    const statBuild = StatsBuilds[this.build.statsBuild];
+    const skillsBuild = SkillsBuilds[this.build.skillsBuild];
 
     if (statBuild === undefined) {
       throw new Error("invalid stats build " + this.build.statsBuild + " for class " + className);
@@ -129,7 +129,8 @@ var HordeSystem = {
   },
 
   trimBaseName: function (name) {
-    let splitted = name.split(" "), result = "";
+    const splitted = name.split(" ");
+    let result = "";
 
     for (let i = 0; i < splitted.length; i += 1) {
       result += splitted[i].toLowerCase();
@@ -141,12 +142,13 @@ var HordeSystem = {
   pushedRunewords: [],
 
   setupRunewordLocation: function (locationName, runewordLocation, merc) {
-    let runewords = Object.keys(runewordLocation), runeword, pickitLine;
-    let bodyLocMap = { "auricshields": 5, "shield": 5, "armor": 3, "helm": 1 };
-    let defaultBodyLoc = 4;
+    const runewords = Object.keys(runewordLocation);
+    const bodyLocMap = { "auricshields": 5, "shield": 5, "armor": 3, "helm": 1 };
+    const defaultBodyLoc = 4;
 
     for (let i = 0; i < runewords.length; i += 1) {
-      runeword = runewordLocation[runewords[i]];
+      const runeword = runewordLocation[runewords[i]];
+
       if (runeword.skipIf === undefined || runeword.skipIf === "" || !eval(runeword.skipIf)) {
         let runewordBodyLoc = defaultBodyLoc;
 
@@ -154,7 +156,7 @@ var HordeSystem = {
           runewordBodyLoc = bodyLocMap[locationName];
         }
 
-        let currentItemTier = merc
+        const currentItemTier = merc
           ? Item.getEquippedItemMerc(runewordBodyLoc).tier
           : Item.getEquippedItem(runewordBodyLoc).tier;
 
@@ -180,7 +182,7 @@ var HordeSystem = {
           Config.KeepRunewords.push(itemTypeCondition + " # " + runeword.statCondition);
 
           for (let j = 0; j < runeword.bases.length; j += 1) {
-            let lowerCaseName = this.trimBaseName(runeword.bases[j]);
+            const lowerCaseName = this.trimBaseName(runeword.bases[j]);
 
             Config.Runewords.push([runeword.runeword, runeword.bases[j], runeword.roll]);
 
@@ -192,7 +194,7 @@ var HordeSystem = {
               }
             }
 
-            pickitLine = "[name] == " + lowerCaseName;
+            let pickitLine = "[name] == " + lowerCaseName;
 
             if (runeword.qualityCondition !== undefined) {
               pickitLine += " && " + runeword.qualityCondition;
@@ -234,7 +236,7 @@ var HordeSystem = {
   },
 
   setupRunewordCategory: function (category, merc) {
-    let locations = Object.keys(category);
+    const locations = Object.keys(category);
 
     for (let i = 0; i < locations.length; i += 1) {
       this.setupRunewordLocation(locations[i], category[locations[i]], merc);
@@ -263,10 +265,10 @@ var HordeSystem = {
     this.setupRunewordCategory(RunewordProfile.merc, true);
 
     if (RunewordProfile.runes.stock) {
-      let requirements = {};
+      const requirements = {};
 
       for (let i = 0; i < this.pushedRunewords.length; i += 1) {
-        let runeword = this.pushedRunewords[i];
+        const runeword = this.pushedRunewords[i];
 
         for (let j = 0; j < runeword.length; j += 1) {
           if (!requirements[runeword[j]]) {
@@ -277,11 +279,11 @@ var HordeSystem = {
         }
       }
 
-      let runes = Object.keys(requirements);
+      const runes = Object.keys(requirements);
 
       for (let i = 0; i < runes.length; i += 1) {
-        let rune = requirements[runes[i]];
-        let runeLine = "[name] == " + rune.rune + " ## [maxquantity] == " + (RunewordProfile.runes.stockAllRecipes ? rune.quantity : 1);
+        const rune = requirements[runes[i]];
+        const runeLine = "[name] == " + rune.rune + " ## [maxquantity] == " + (RunewordProfile.runes.stockAllRecipes ? rune.quantity : 1);
 
         if (HordeSettings.Debug.Verbose.crafting) {
           print("push rune " + runeLine);
@@ -297,8 +299,8 @@ var HordeSystem = {
       print("[ÿc8Horde.jsÿc0] Setup common pickits");
 
       for (let i = 0; i < this.team.commonPickits.length; i += 1) {
+        const commonPickit = this.team.commonPickits[i];
         let conditionResult = true;
-        let commonPickit = this.team.commonPickits[i];
 
         if (!!commonPickit.condition && commonPickit.condition !== "") {
           conditionResult = eval(commonPickit.condition);
@@ -351,7 +353,6 @@ var HordeSystem = {
       }
     }
 
-    let isTeleportChar = false;
     this.leaderProfile = DataFile.getStats().hordeLeader;
 
     this.team = HordeTeam;
@@ -361,7 +362,7 @@ var HordeSystem = {
       throw new Error("Couldn't find horde team: " + teamName);
     }
 
-    var profiles = Object.keys(this.team.profiles);
+    const profiles = Object.keys(this.team.profiles);
 
     if (this.team.profiles[me.profile] === undefined) {
       D2Bot.printToConsole(me.profile + " isn't in " + teamName + " team", 6);
@@ -370,7 +371,7 @@ var HordeSystem = {
 
     // Parse each team member
     profiles.forEach(function (profile) {
-      var profileData = HordeSystem.team.profiles[profile];
+      const profileData = HordeSystem.team.profiles[profile];
 
       switch (profileData.role) {
       case "teleport":
@@ -408,7 +409,7 @@ var HordeSystem = {
       HordeSystem.teamSize += 1;
     });
 
-    isTeleportChar = this.teleProfile === me.profile;
+    const isTeleportChar = this.teleProfile === me.profile;
 
     if (isTeleportChar) { // For non horde hooks
       Config.Horde.RoleteleportingChar = true;
@@ -528,7 +529,7 @@ var HordeSystem = {
   },
 
   toggleThreadsPause: function () {
-    let scripts = [
+    const scripts = [
       "tools/townchicken.js",
       "tools/antihostile.js",
       "tools/party.js",
@@ -537,7 +538,7 @@ var HordeSystem = {
     ];
 
     for (let i = 0; i < scripts.length; i += 1) {
-      let script = getScript(scripts[i]);
+      const script = getScript(scripts[i]);
 
       if (script) {
         if (script.running) {
@@ -559,8 +560,8 @@ var HordeSystem = {
     Communication.Synchro.cleanup();
 
     if (!this.team.instantQuitList) {
+      const midChicken = (Config.LifeChicken + 100) / 2;
       let baseDelay = 250;
-      var midChicken = (Config.LifeChicken + 100) / 2;
 
       if (Config.LifeChicken > 0 && me.hp <= Math.floor(me.hpmax * Config.LifeChicken / 100)) {
         return;
@@ -573,7 +574,7 @@ var HordeSystem = {
         }
       }
 
-      let minDelay = baseDelay + (baseDelay * (this.getTeamIndex(me.profile) + 1));
+      const minDelay = baseDelay + (baseDelay * (this.getTeamIndex(me.profile) + 1));
       delay(minDelay, minDelay + baseDelay / 4);
     }
   }
