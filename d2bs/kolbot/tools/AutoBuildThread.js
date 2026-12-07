@@ -5,7 +5,6 @@
  *            character build table. Point spending occurs on level up. Additional skill and stat points
  *            rewarded by quests are currently not used by this script.
  */
-
 js_strict(true);
 
 // system libs
@@ -29,8 +28,8 @@ function main () {
   Config.init(); // includes libs/common/AutoBuild.js
 
   print("AutoBuildThread variables");
-  var debug = !!Config.AutoBuild.DebugMode;
-  var prevLevel = me.charlvl;
+  const debug = !!Config.AutoBuild.DebugMode;
+  let prevLevel = me.charlvl;
 
   const SPEND_POINTS = true; // For testing, it actually allows skill and stat point spending.
   const STAT_ID_TO_NAME = [
@@ -74,10 +73,11 @@ function main () {
   };
 
   this.canSpendPoints = function () {
-    var unusedStatPoints = me.getStat(4);
-    var haveUnusedStatpoints = unusedStatPoints >= 5; // We spend 5 stat points per level up
-    var unusedSkillPoints = me.getStat(5);
-    var haveUnusedSkillpoints = unusedSkillPoints >= 1; // We spend 1 skill point per level up
+    const unusedStatPoints = me.getStat(4);
+    const haveUnusedStatpoints = unusedStatPoints >= 5; // We spend 5 stat points per level up
+    
+    const unusedSkillPoints = me.getStat(5);
+    const haveUnusedSkillpoints = unusedSkillPoints >= 1; // We spend 1 skill point per level up
 
     if (debug) {
       AutoBuild.print("Stat points: " + unusedStatPoints + ", Skill points: " + unusedSkillPoints);
@@ -87,7 +87,7 @@ function main () {
   };
 
   this.spendStatPoint = function (id) {
-    var unusedStatPoints = me.getStat(4);
+    const unusedStatPoints = me.getStat(4);
 
     if (SPEND_POINTS) {
       useStatPoint(id);
@@ -108,11 +108,13 @@ function main () {
       return true;
     }
 
-    var stats = AutoBuildTemplate[me.charlvl].StatPoints;
-    var errorMessage = "\nInvalid stat point set in build template " + getTemplateFilename() + " at level " + me.charlvl;
-    var spentEveryPoint = true;
-    var unusedStatPoints = me.getStat(4);
-    var len = stats.length;
+    const errorMessage = "\nInvalid stat point set in build template " + getTemplateFilename() + " at level " + me.charlvl;
+    const stats = AutoBuildTemplate[me.charlvl].StatPoints;
+   
+    let spentEveryPoint = true;
+
+    const unusedStatPoints = me.getStat(4);
+    let len = stats.length;
 
     if (Config.AutoStat.Enabled) {
       return spentEveryPoint;
@@ -128,13 +130,13 @@ function main () {
     }
 
     // We silently ignore stats set to -1
-    for (var i = 0; i < len; i++) {
-      var id = stats[i];
-      var statIsValid = (typeof id === "number") && (0 <= id && id <= 3);
+    for (let i = 0; i < len; i++) {
+      const id = stats[i];
+      const statIsValid = (typeof id === "number") && (0 <= id && id <= 3);
 
       if (id === -1) { continue; } else if (statIsValid) {
-        var preStatValue = me.getStat(id);
-        var pointSpent = this.spendStatPoint(id);
+        const preStatValue = me.getStat(id);
+        const pointSpent = this.spendStatPoint(id);
 
         if (SPEND_POINTS) {
           if (!pointSpent) {
@@ -165,7 +167,7 @@ function main () {
   };
 
   this.getTemplateFilename = function () {
-    var classname = [
+    const classname = [
       "Amazon",
       "Sorceress",
       "Necromancer",
@@ -175,8 +177,8 @@ function main () {
       "Assassin"
     ][me.classid];
 
-    var buildType = Config.AutoBuild.Template;
-    var templateFilename = "config/Builds/" + classname + "." + buildType + ".js";
+    const buildType = Config.AutoBuild.Template;
+    const templateFilename = "config/Builds/" + classname + "." + buildType + ".js";
 
     return templateFilename;
   };
@@ -184,20 +186,21 @@ function main () {
 
   this.getRequiredSkills = function (id) {
     //
-    this.searchSkillTree = function (id) {
-      var results = [];
-      var skillTreeRight = getBaseStat("skills", id, 181);
-      var skillTreeMiddle = getBaseStat("skills", id, 182);
-      var skillTreeLeft = getBaseStat("skills", id, 183);
+    this.searchSkillTree = function (skillId) {
+      const skillTreeRight = getBaseStat("skills", skillId, 181);
+      const skillTreeMiddle = getBaseStat("skills", skillId, 182);
+      const skillTreeLeft = getBaseStat("skills", skillId, 183);
+
+      const results = [];
 
       results.push(skillTreeRight);
       results.push(skillTreeMiddle);
       results.push(skillTreeLeft);
 
-      for (var i = 0; i < results.length; i++) {
-        var skill = results[i];
-        var skillInValidRange = (0 < skill && skill <= 280) && (![217, 218, 219, 220].contains(skill));
-        var hardPointsInSkill = me.getSkill(skill, 0);
+      for (let i = 0; i < results.length; i++) {
+        const skill = results[i];
+        const skillInValidRange = (0 < skill && skill <= 280) && (![217, 218, 219, 220].contains(skill));
+        const hardPointsInSkill = me.getSkill(skill, 0);
 
         if (skillInValidRange && !hardPointsInSkill) {
           requirements.push(skill);
@@ -206,7 +209,7 @@ function main () {
       }
     };
 
-    var requirements = [];
+    const requirements = [];
 
     this.searchSkillTree(id);
 
@@ -217,10 +220,9 @@ function main () {
     return requirements.sort(increasing);
   };
 
-
   this.spendSkillPoint = function (id) {
-    var unusedSkillPoints = me.getStat(5);
-    var skillName = this.getSkillById(id) + " (" + id + ")";
+    const unusedSkillPoints = me.getStat(5);
+    const skillName = this.getSkillById(id) + " (" + id + ")";
 
     if (SPEND_POINTS) {
       this.useSkillPoint(id);
@@ -240,13 +242,13 @@ function main () {
       return true;
     }
 
-    var skills = AutoBuildTemplate[me.charlvl].SkillPoints;
-    var errInvalidSkill = "\nInvalid skill point set in build template " + getTemplateFilename() + " for level " + me.charlvl;
+    const skills = AutoBuildTemplate[me.charlvl].SkillPoints;
+    const errInvalidSkill = "\nInvalid skill point set in build template " + getTemplateFilename() + " for level " + me.charlvl;
     
-    var spentEveryPoint = true;
-    var unusedSkillPoints = me.getStat(5);
+    let spentEveryPoint = true;
+    const unusedSkillPoints = me.getStat(5);
 
-    var len = skills.length;
+    let len = skills.length;
 
     if (Config.AutoSkill.Enabled) {
       return spentEveryPoint;
@@ -262,8 +264,8 @@ function main () {
     }
 
     // We silently ignore skills set to -1
-    for (var i = 0; i < len; i++) {
-      var id = skills[i]; // TODO: Use let?
+    for (let i = 0; i < len; i++) {
+      const id = skills[i];
 
       if (id === -1) {
         continue;
@@ -271,27 +273,27 @@ function main () {
         throw new Error("Skill ID " + id + " is not a skill for your character class" + errInvalidSkill + ".");
       }
 
-      var skillName = getSkillById(id) + " (" + id + ")";
-      var requiredSkills = this.getRequiredSkills(id);
+      const skillName = getSkillById(id) + " (" + id + ")";
+      const requiredSkills = this.getRequiredSkills(id);
 
       if (requiredSkills.length > 0) {
         throw new Error("You need pre-requisite skills " + requiredSkills.join(", ") + " before adding " + skillName + errInvalidSkill + ".");
       }
 
-      var requiredLevel = getBaseStat("skills", id, 176);
+      const requiredLevel = getBaseStat("skills", id, 176);
 
       if (me.charlvl < requiredLevel) {
         throw new Error("You need to be at least level " + requiredLevel + " before you get " + skillName + errInvalidSkill) + ".";
       }
 
-      var pointSpent = this.spendSkillPoint(id);
+      const pointSpent = this.spendSkillPoint(id);
 
       if (SPEND_POINTS) {
         if (!pointSpent) {
           spentEveryPoint = false;
           AutoBuild.print("Attempt to spend skill point " + (i + 1) + " in " + skillName + " may have failed!");
         } else if (debug) {
-          var actualSkillLevel = me.getSkill(id, 1);
+          const actualSkillLevel = me.getSkill(id, 1);
           AutoBuild.print("Skill (" + (i + 1) + "/" + len + ") Increased " + skillName + " by one (level: " + actualSkillLevel + ")");
         }
       }
@@ -306,13 +308,13 @@ function main () {
     AutoBuild.print("Loaded helper thread");
 
     while (true) {
-      var levels = gainedLevels();
+      const levels = gainedLevels();
 
       if (levels > 0 && (canSpendPoints() || Config.AutoSkill.Enabled || Config.AutoStat.Enabled)) {
         scriptBroadcast("toggleQuitlist");
 
         print("[ÿc9AutoBuildThreadÿc0] Level up detected (" + prevLevel + " --> " + me.charlvl + ")");
-        AutoBuild.print("Level up detected (" + prevLevel + " --> " + me.charlvl + ")");
+        delay(200);
 
         spendSkillPoints();
         spendStatPoints();
@@ -347,6 +349,7 @@ function main () {
 
       delay(1e3);
     }
+
   } catch (err) {
     print("Error: " + err.toSource());
     print("Stack trace:\n" + err.stack);

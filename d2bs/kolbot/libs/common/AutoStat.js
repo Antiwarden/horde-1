@@ -9,6 +9,7 @@ var AutoStat = new function () {
   this.save = 0;
   this.block = 0;
   this.bulkStat = true;
+  this.statPointsSpent = [0, 0, 0, 0];
 
   /**
    * statBuildOrder - array of stat points to spend in order
@@ -31,7 +32,7 @@ var AutoStat = new function () {
 
   this.getBlock = function () {
     let shield = false;
-    let item = me.getItem(-1, 1);
+    const item = me.getItem(-1, 1);
 
     // Make sure character has shield equipped
     if (item) {
@@ -74,7 +75,7 @@ var AutoStat = new function () {
     }
 
     if (unit) {
-      let temp = unit.description.split("\n");
+      const temp = unit.description.split("\n");
 
       for (let i = 0; i < temp.length; i += 1) {
         if (temp[i].match(getLocaleString(string), "i")) {
@@ -103,18 +104,17 @@ var AutoStat = new function () {
       return 0;
     }
 
-    var sets = { // These are the only sets with possible stat bonuses
+    const sets = { // These are the only sets with possible stat bonuses
       "angelic": [], "artic": [], "civerb": [], "iratha": [],
       "isenhart": [], "vidala": [], "cowking": [], "disciple": [],
       "griswold": [], "mavina": [], "naj": [], "orphan": []
     };
 
-    let i, j;
+    const items = me.getItems();
     let setStat = 0;
-    let items = me.getItems();
 
     if (items) {
-      for (i = 0; i < items.length; i += 1) {
+      for (let i = 0; i < items.length; i += 1) {
         if (items[i].mode === 1 && items[i].quality === 5 && this.validItem(items[i])) {
           idSwitch:
           switch (items[i].classid) {
@@ -160,7 +160,7 @@ var AutoStat = new function () {
             break;
           case 522: // Ring
             if (items[i].getStat(74) === 6) { // Replenish Life
-              for (j = 0; j < sets.angelic.length; j += 1) { // Do not count ring twice
+              for (let j = 0; j < sets.angelic.length; j += 1) { // Do not count ring twice
                 if (sets.angelic[j].classid === items[i].classid) {
                   break idSwitch;
                 }
@@ -171,7 +171,7 @@ var AutoStat = new function () {
 
             break;
           case 27: // Sabre
-            for (j = 0; j < sets.angelic.length; j += 1) { // Do not count twice in case of dual wield
+            for (let j = 0; j < sets.angelic.length; j += 1) { // Do not count twice in case of dual wield
               if (sets.angelic[j].classid === items[i].classid) {
                 break idSwitch;
               }
@@ -191,7 +191,7 @@ var AutoStat = new function () {
 
             break;
           case 16: // Grand Scepter
-            for (j = 0; j < sets.civerb.length; j += 1) { // Do not count twice in case of dual wield
+            for (let j = 0; j < sets.civerb.length; j += 1) { // Do not count twice in case of dual wield
               if (sets.civerb[j].classid === items[i].classid) {
                 break idSwitch;
               }
@@ -205,7 +205,7 @@ var AutoStat = new function () {
 
             break;
           case 30: // Broad Sword
-            for (j = 0; j < sets.isenhart.length; j += 1) { // Do not count twice in case of dual wield
+            for (let j = 0; j < sets.isenhart.length; j += 1) { // Do not count twice in case of dual wield
               if (sets.isenhart[j].classid === items[i].classid) {
                 break idSwitch;
               }
@@ -239,7 +239,7 @@ var AutoStat = new function () {
 
             break;
           case 213: // Caduceus
-            for (j = 0; j < sets.griswold.length; j += 1) { // Do not count twice in case of dual wield
+            for (let j = 0; j < sets.griswold.length; j += 1) { // Do not count twice in case of dual wield
               if (sets.griswold[j].classid === items[i].classid) {
                 break idSwitch;
               }
@@ -280,13 +280,14 @@ var AutoStat = new function () {
       }
     }
 
-    for (i in sets) {
+    // eslint-disable-next-line prefer-const
+    for (let i in sets) {
       if (sets.hasOwnProperty(i)) {
         MainSwitch:
         switch (i) {
         case "angelic":
           if (sets[i].length >= 2 && type === 2) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 10)) {
                 break MainSwitch;
               }
@@ -298,7 +299,7 @@ var AutoStat = new function () {
           break;
         case "artic":
           if (sets[i].length >= 2 && type === 0) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 5)) {
                 break MainSwitch;
               }
@@ -310,7 +311,7 @@ var AutoStat = new function () {
           break;
         case "civerb":
           if (sets[i].length === 3 && type === 0) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 15)) {
                 break MainSwitch;
               }
@@ -322,7 +323,7 @@ var AutoStat = new function () {
           break;
         case "iratha":
           if (sets[i].length === 4 && type === 2) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 15)) {
                 break MainSwitch;
               }
@@ -334,7 +335,7 @@ var AutoStat = new function () {
           break;
         case "isenhart":
           if (sets[i].length >= 2 && type === 0) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 10)) {
                 break MainSwitch;
               }
@@ -344,7 +345,7 @@ var AutoStat = new function () {
           }
 
           if (sets[i].length >= 3 && type === 2) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 10)) {
                 break MainSwitch;
               }
@@ -356,7 +357,7 @@ var AutoStat = new function () {
           break;
         case "vidala":
           if (sets[i].length >= 3 && type === 2) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 15)) {
                 break MainSwitch;
               }
@@ -366,7 +367,7 @@ var AutoStat = new function () {
           }
 
           if (sets[i].length === 4 && type === 0) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 10)) {
                 break MainSwitch;
               }
@@ -378,7 +379,7 @@ var AutoStat = new function () {
           break;
         case "cowking":
           if (sets[i].length === 3 && type === 0) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 20)) {
                 break MainSwitch;
               }
@@ -390,7 +391,7 @@ var AutoStat = new function () {
           break;
         case "disciple":
           if (sets[i].length >= 4 && type === 0) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 10)) {
                 break MainSwitch;
               }
@@ -402,7 +403,7 @@ var AutoStat = new function () {
           break;
         case "griswold":
           if (sets[i].length >= 2 && type === 0) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 20)) {
                 break MainSwitch;
               }
@@ -412,7 +413,7 @@ var AutoStat = new function () {
           }
 
           if (sets[i].length >= 3 && type === 2) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 30)) {
                 break MainSwitch;
               }
@@ -424,7 +425,7 @@ var AutoStat = new function () {
           break;
         case "mavina":
           if (sets[i].length >= 2 && type === 0) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 20)) {
                 break MainSwitch;
               }
@@ -434,7 +435,7 @@ var AutoStat = new function () {
           }
 
           if (sets[i].length >= 3 && type === 2) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 30)) {
                 break MainSwitch;
               }
@@ -446,7 +447,7 @@ var AutoStat = new function () {
           break;
         case "naj":
           if (sets[i].length === 3 && type === 2) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 15)) {
                 break MainSwitch;
               }
@@ -456,7 +457,7 @@ var AutoStat = new function () {
           }
 
           if (sets[i].length === 3 && type === 0) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 20)) {
                 break MainSwitch;
               }
@@ -468,7 +469,7 @@ var AutoStat = new function () {
           break;
         case "orphan":
           if (sets[i].length === 4 && type === 2) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 10)) {
                 break MainSwitch;
               }
@@ -478,7 +479,7 @@ var AutoStat = new function () {
           }
 
           if (sets[i].length === 4 && type === 0) {
-            for (j = 0; j < sets[i].length; j += 1) {
+            for (let j = 0; j < sets[i].length; j += 1) {
               if (!this.verifySetStats(sets[i][j], type, 20)) {
                 break MainSwitch;
               }
@@ -522,8 +523,8 @@ var AutoStat = new function () {
       break;
     }
 
+    const items = me.getItems();
     let addedStat = 0;
-    let items = me.getItems();
 
     if (items) {
       for (let i = 0; i < items.length; i += 1) {
@@ -550,7 +551,8 @@ var AutoStat = new function () {
   this.requiredDex = function () {
     let set = false;
     let inactiveDex = 0;
-    let items = me.getItems();
+
+    const items = me.getItems();
 
     if (items) {
       for (let i = 0; i < items.length; i += 1) {
@@ -590,8 +592,8 @@ var AutoStat = new function () {
   };
 
   this.useStats = function (type, goal = false) {
-    let currStat = me.getStat(4);
-    let tick = getTickCount();
+    const currStat = me.getStat(4);
+    const tick = getTickCount();
 
     // Use 0x3a packet to spend multiple stat points at once (up to 100)
     if (this.bulkStat) {
@@ -606,15 +608,8 @@ var AutoStat = new function () {
 
     while (getTickCount() - tick < 3000) {
       if (currStat > me.getStat(4)) {
-        let statIDToString = [
-          getLocaleString(4060), // "strchrstr"
-          getLocaleString(4069), // "strchreng"
-          getLocaleString(4062), // "strchrdex"
-          getLocaleString(4066) // "strchrvit"
-        ];
+        this.statPointsSpent[type] += currStat - me.getStat(4);
 
-        print("[ÿc7AutoStat.jsÿc0] Using " + (currStat - me.getStat(4)) + " stat points in " + statIDToString[type]);
-        
         return true;
       }
 
@@ -625,8 +620,8 @@ var AutoStat = new function () {
   };
 
   this.addStatPoint = function () {
-    let hardStats;
     this.remaining = me.getStat(4);
+    let hardStats;
 
     for (let i = 0; i < this.statBuildOrder.length; i += 1) {
       switch (this.statBuildOrder[i][0]) {
@@ -732,10 +727,10 @@ var AutoStat = new function () {
     this.save = save;
     this.block = block;
     this.bulkStat = bulkStat;
+    this.statPointsSpent = [0, 0, 0, 0];
 
     if (!this.statBuildOrder || !this.statBuildOrder.length) {
       print("[ÿc7AutoStat.jsÿc0] No build array specified");
-
       return false;
     }
 
@@ -753,7 +748,24 @@ var AutoStat = new function () {
       }
     }
 
-    print("[ÿc7AutoStat.jsÿc0] Finished allocating stat points");
+    const statIDToString = [
+      getLocaleString(4060), // "strchrstr"
+      getLocaleString(4069), // "strchreng"
+      getLocaleString(4062), // "strchrdex"
+      getLocaleString(4066) // "strchrvit"
+    ];
+
+    // consolidate stat spending into one string
+    for (let i = 0; i < this.statPointsSpent.length; i += 1) {
+      if (this.statPointsSpent[i] > 0) {
+        print("[ÿc7AutoStat.jsÿc0] Spent " + this.statPointsSpent[i]
+          + (this.statPointsSpent[i] === 1 ? " stat point in " : " stat points in ")
+          + statIDToString[i]
+        );
+      }
+    }
+
+    //print("[ÿc7AutoStat.jsÿc0] Finished allocating stat points");
 
     return true;
   };

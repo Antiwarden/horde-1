@@ -30,7 +30,7 @@ var AutoSkill = new function () {
 
   this.needPreReq = function (skillid) { // A function to return false if have all prereqs or a skill if not
     for (let t = 183; t >= 181; t--) { // A loop to go through each reqskill
-      let preReq = (getBaseStat("skills", skillid, t)); // Check ReqSkills
+      const preReq = (getBaseStat("skills", skillid, t)); // Check ReqSkills
 
       if (preReq > 0 && preReq < 356 && !me.getSkill(preReq, 0)) {
         return preReq;
@@ -92,11 +92,11 @@ var AutoSkill = new function () {
   };
 
   this.allocate = function () {
-    let tick = getTickCount();
+    const tick = getTickCount();
     this.remaining = me.getStat(5);
 
     if (!getUIFlag(0x17)) {
-      let addTo = this.skillToAdd(this.skillBuildOrder);
+      const addTo = this.skillToAdd(this.skillBuildOrder);
 
       if (addTo) {
         print("[ÿc7AutoSkill.jsÿc0] Using skill point in Skill ID: " + addTo);
@@ -143,7 +143,7 @@ var AutoSkill = new function () {
       }
     }
 
-    print("[ÿc7AutoSkill.jsÿc0] Finished allocating skill points");
+    //print("[ÿc7AutoSkill.jsÿc0] Finished allocating skill points");
 
     return true;
   };

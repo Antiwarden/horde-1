@@ -20,8 +20,8 @@ var AutoBuild = new function AutoBuild () {
     Config.AutoBuild.Verbose = true;
   }
 
-  let debug = !!Config.AutoBuild.DebugMode;
-  let verbose = !!Config.AutoBuild.Verbose;
+  const debug = !!Config.AutoBuild.DebugMode;
+  const verbose = !!Config.AutoBuild.Verbose;
   let configUpdateLevel = 0;
 
   // Apply all Update functions from the build template in order from level 1 to me.charlvl.
@@ -42,7 +42,7 @@ var AutoBuild = new function AutoBuild () {
   };
 
   function getBuildType () {
-    var build = Config.AutoBuild.Template;
+    const build = Config.AutoBuild.Template;
 
     if (!build) {
       myPrint("Config.AutoBuild.Template is either 'false', or invalid (" + build + ")");
@@ -57,23 +57,23 @@ var AutoBuild = new function AutoBuild () {
   };
 
   function getLogFilename () {
-    var d = new Date();
-    var dateString = d.getMonth() + "_" + d.getDate() + "_" + d.getFullYear();
+    const d = new Date();
+    const dateString = d.getMonth() + "_" + d.getDate() + "_" + d.getFullYear();
 
     return "logs/AutoBuild." + me.realm + "." + me.charname + "." + dateString + ".log";
   };
 
   function getTemplateFilename () {
-    var classname = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"][me.classid];
-    var build = getBuildType();
-    var template = "config/Builds/" + classname + "." + build + ".js";
+    const classname = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"][me.classid];
+    const build = getBuildType();
+    const template = "config/Builds/" + classname + "." + build + ".js";
 
     return template.toLowerCase();
   };
 
   function initialize () {
-    var currentScript = getCurrentScript();
-    var template = getTemplateFilename();
+    const currentScript = getCurrentScript();
+    const template = getTemplateFilename();
 
     myPrint("Including build template " + template + " into " + currentScript);
 
@@ -109,11 +109,13 @@ var AutoBuild = new function AutoBuild () {
   // Only print to console from autobuildthread.js,
   // but log from all scripts
   function myPrint () {
-    var args = Array.prototype.slice.call(arguments);
+    const args = Array.prototype.slice.call(arguments);
     args.unshift("[ÿc4AutoBuild.jsÿc0]");
-    var result = args.join(" ");
 
-    if (verbose) {
+    const result = args.join(" ");
+
+    // even if verbose=true, just log from autobuildthread
+    if (verbose && getCurrentScript() === "tools\\autobuildthread.js") {
       print.call(this, result);
     }
 
