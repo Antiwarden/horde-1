@@ -156,7 +156,7 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
   this.getTome = function () {
     var tome,
       myTome = me.findItem("tbk", 0, 3),
-      akara = Town.initNPC("Shop");
+      akara = Town.initNPC("Shop", "buyTome");
 
     tome = me.getItem("tbk");
 
