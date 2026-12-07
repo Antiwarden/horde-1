@@ -3,7 +3,6 @@
  * @author    kolton
  * @desc      handle hostile threats
  */
-
 js_strict(true);
 
 // system libs
@@ -27,22 +26,24 @@ include("common/Storage.js");
 include("common/Town.js");
 
 function main () {
-  // Variables and functions
-  var player, attackCount, prevPos, check, missile, outside,
-    charClass = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"],
-    hostiles = [];
+  const charClass = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"];
+  const hostiles = [];
+  
+  let prevPos = false;
 
   // AntiHostile gets game event info from ToolsThread
   this.scriptEvent = function (msg) {
-    switch (msg.split(" ")[0]) {
+    const args = msg.split(" ");
+
+    switch (args[0]) {
     case "remove": // Remove a hostile player that left the game
-      if (hostiles.indexOf(msg.split(" ")[1]) > -1) {
-        hostiles.splice(hostiles.indexOf(msg.split(" ")[1]), 1);
+      if (hostiles.indexOf(args[1]) > -1) {
+        hostiles.splice(hostiles.indexOf(args[1]), 1);
       }
 
       break;
     case "mugshot": // Take a screenshot and log the kill
-      D2Bot.printToConsole(msg.split(" ")[1] + " has been neutralized.", 4);
+      D2Bot.printToConsole(args[1] + " has been neutralized.", 4);
       hideConsole();
       delay(500);
 
@@ -54,11 +55,14 @@ function main () {
 
   // Find all hostile players and add their names to the 'hostiles' list
   this.findHostiles = function () {
-    var party = getParty();
+    const party = getParty();
 
     if (party) {
       do {
-        if (party.name !== me.name && getPlayerFlag(me.gid, party.gid, 8) && hostiles.indexOf(party.name) === -1) {
+        if (party.name !== me.name
+          && getPlayerFlag(me.gid, party.gid, 8)
+          && hostiles.indexOf(party.name) === -1
+        ) {
           D2Bot.printToConsole(party.name + " (Level " + party.level + " " + charClass[party.classid] + ")" + " has declared hostility.", 8);
           hostiles.push(party.name);
         }
@@ -70,7 +74,7 @@ function main () {
 
   // Pause default so actions don't conflict
   this.pause = function () {
-    var script = getScript("default.dbj");
+    const script = getScript("default.dbj");
 
     if (script && script.running) {
       print("ÿc1Pausing.");
@@ -80,7 +84,7 @@ function main () {
 
   // Resume default
   this.resume = function () {
-    var script = getScript("default.dbj");
+    const script = getScript("default.dbj");
 
     if (script && !script.running) {
       print("ÿc2Resuming.");
@@ -90,21 +94,19 @@ function main () {
 
   // Find hostile player Units
   this.findPlayer = function () {
-    var i, player;
+    for (let i = 0; i < hostiles.length; i += 1) {
+      const hostilePlayer = getUnit(0, hostiles[i]);
 
-    for (i = 0; i < hostiles.length; i += 1) {
-      player = getUnit(0, hostiles[i]);
-
-      if (player) {
+      if (hostilePlayer) {
         do {
-          if (player.mode !== 0
-            && player.mode !== 17
-            && getPlayerFlag(me.gid, player.gid, 8)
-            && !player.inTown && !me.inTown
+          if (hostilePlayer.mode !== 0
+            && hostilePlayer.mode !== 17
+            && getPlayerFlag(me.gid, hostilePlayer.gid, 8)
+            && !hostilePlayer.inTown && !me.inTown
           ) {
-            return player;
+            return hostilePlayer;
           }
-        } while (player.getNext());
+        } while (hostilePlayer.getNext());
       }
     }
 
@@ -113,18 +115,15 @@ function main () {
 
   // Find a missile type
   this.findMissile = function (owner, id, range) {
-    if (range === undefined) {
-      range = 999;
-    }
-
-    var missile = getUnit(3, id);
+    const maxRange = range === undefined ? 999 : range;
+    const missile = getUnit(3, id);
 
     if (!missile) {
       return false;
     }
 
     do {
-      if (missile.owner === owner.gid && getDistance(owner, missile) < range) {
+      if (missile.owner === owner.gid && getDistance(owner, missile) < maxRange) {
         return missile;
       }
     } while (missile.getNext());
@@ -133,20 +132,19 @@ function main () {
   };
 
   this.checkSummons = function (player) {
-    var unit, name = player.name;
+    const playerName = player.name;
+    const summon = getUnit(1);
 
-    unit = getUnit(1);
-
-    if (unit) {
+    if (summon) {
       do {
         // Revives and spirit wolves
-        if (unit.getParent()
-          && unit.getParent().name === name
-          && (unit.getState(96) || unit.classid === 420)
+        if (summon.getParent()
+          && summon.getParent().name === playerName
+          && (summon.getState(96) || summon.classid === 420)
         ) {
           return true;
         }
-      } while (unit.getNext());
+      } while (summon.getNext());
     }
 
     return false;
@@ -174,14 +172,13 @@ function main () {
 
   // A simple but fast player dodge function
   this.moveAway = function (unit, range) {
-    var i, coordx, coordy,
-      angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI),
-      angles = [0, 45, -45, 90, -90, 135, -135, 180];
+    const angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI);
+    const angles = [0, 45, -45, 90, -90, 135, -135, 180];
 
-    for (i = 0; i < angles.length; i += 1) {
+    for (let i = 0; i < angles.length; i += 1) {
       // Avoid the position where the player actually tries to move to
-      coordx = Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * range + unit.x); // unit.targetx
-      coordy = Math.round((Math.sin((angle + angles[i]) * Math.PI / 180)) * range + unit.y); // unit.targety
+      const coordx = Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * range + unit.x); // unit.targetx
+      const coordy = Math.round((Math.sin((angle + angles[i]) * Math.PI / 180)) * range + unit.y); // unit.targety
 
       if (Attack.validSpot(coordx, coordy)) {
         return Pather.moveTo(coordx, coordy);
@@ -205,14 +202,12 @@ function main () {
           print("ÿc1Hostility detected, going to town.");
           this.pause();
 
-          if (!me.inTown) {
-            outside = true;
-          }
+          const hostileOutsideTown = !me.inTown;
 
           try {
             Town.goToTown();
-          } catch (e) {
-            print(e + " Failed to go to town. Quitting.");
+          } catch (townError) {
+            print(townError + " Failed to go to town. Quitting.");
             scriptBroadcast("quit"); // quit if failed to go to town
           }
 
@@ -220,8 +215,7 @@ function main () {
             delay(500);
           }
 
-          if (outside) {
-            outside = false;
+          if (hostileOutsideTown) {
             Pather.usePortal(null, me.name);
           }
 
@@ -281,7 +275,7 @@ function main () {
 
           while (!this.findPlayer() && hostiles.length > 0) {
             if (Config.UseTraps) {
-              check = ClassAttack.checkTraps({ x: 15099, y: 5242, classid: 544 });
+              const check = ClassAttack.checkTraps({ x: 15099, y: 5242, classid: 544 });
 
               if (check) {
                 ClassAttack.placeTraps({ x: 15099, y: 5242, classid: 544 }, 5);
@@ -308,23 +302,21 @@ function main () {
         prevPos = false;
       }
 
-      player = this.findPlayer();
+      const hostilePlayer = this.findPlayer();
 
-      if (player) {
+      if (hostilePlayer) {
         // Mode 1 - Quit if hostile player is nearby
         if (Config.HostileAction === 1) {
           if (Config.TownOnHostile) {
             print("ÿc1Hostile player nearby, going to town.");
             this.pause();
 
-            if (!me.inTown) {
-              outside = true;
-            }
+            const nearbyOutsideTown = !me.inTown;
 
             try {
               Town.goToTown();
-            } catch (e) {
-              print(e + " Failed to go to town. Quitting.");
+            } catch (nearbyTownError) {
+              print(nearbyTownError + " Failed to go to town. Quitting.");
               scriptBroadcast("quit"); // quit if failed to go to town
             }
 
@@ -332,8 +324,7 @@ function main () {
               delay(500);
             }
 
-            if (outside) {
-              outside = false;
+            if (nearbyOutsideTown) {
               Pather.usePortal(null, me.name);
             }
 
@@ -355,49 +346,52 @@ function main () {
         this.pause();
 
         Config.UseMerc = false; // Don't go revive the merc mid-fight
-        attackCount = 0;
+        let attackCount = 0;
 
         while (attackCount < 100) {
-          if (!copyUnit(player).x || player.inTown || me.mode === 17) { // Invalidated Unit (out of getUnit range) or player in town
-            break;
+          if (!copyUnit(hostilePlayer).x || hostilePlayer.inTown || me.mode === 17) {
+            break; // Invalidated Unit (out of getUnit range) or player in town
           }
 
-          ClassAttack.doAttack(player, false);
+          ClassAttack.doAttack(hostilePlayer, false);
 
           // Specific attack additions
           switch (me.classid) {
           case 1: // Sorceress
           case 2: // Necromancer
             // Dodge missiles - experimental
-            missile = getUnit(3);
+            const hostileMissile = getUnit(3);
 
-            if (missile) {
+            if (hostileMissile) {
               do {
-                if (getPlayerFlag(me.gid, missile.owner, 8)
-                  // eslint-disable-next-line @stylistic/max-len
-                  && (getDistance(me, missile) < 15 || (missile.targetx && getDistance(me, missile.targetx, missile.targety) < 15))
-                ) {
-                  this.moveAway(missile, Skill.getRange(Config.AttackSkill[1]));
+                if (getPlayerFlag(me.gid, hostileMissile.owner, 8) && (
+                  getDistance(me, hostileMissile) < 15
+                  || (hostileMissile.targetx && getDistance(me, hostileMissile.targetx, hostileMissile.targety) < 15)
+                )) {
+                  this.moveAway(hostileMissile, Skill.getRange(Config.AttackSkill[1]));
 
                   break;
                 }
-              } while (missile.getNext());
+              } while (hostileMissile.getNext());
             }
 
             // Move away if the player is too close or if he tries to move too close (telestomp)
-            if (Skill.getRange(Config.AttackSkill[1]) > 20
-              // eslint-disable-next-line @stylistic/max-len
-              && (getDistance(me, player) < 30 || (player.targetx && getDistance(me, player.targetx, player.targety) < 15))
-            ) {
-              this.moveAway(player, Skill.getRange(Config.AttackSkill[1]));
+            if (Skill.getRange(Config.AttackSkill[1]) > 20 && (
+              getDistance(me, hostilePlayer) < 30
+              || (hostilePlayer.targetx && getDistance(me, hostilePlayer.targetx, hostilePlayer.targety) < 15)
+            )) {
+              this.moveAway(hostilePlayer, Skill.getRange(Config.AttackSkill[1]));
             }
 
             break;
           case 3: // Paladin
             // Smite summoners
             if (Config.AttackSkill[1] === 112 && me.getSkill(97, 1)) {
-              if ([2, 5].indexOf(player.classid) > -1 && getDistance(me, player) < 4 && this.checkSummons(player)) {
-                Skill.cast(97, 1, player);
+              if ([2, 5].indexOf(hostilePlayer.classid) > -1
+                && getDistance(me, hostilePlayer) < 4
+                && this.checkSummons(hostilePlayer)
+              ) {
+                Skill.cast(97, 1, hostilePlayer);
               }
             }
 
@@ -406,7 +400,7 @@ function main () {
 
           attackCount += 1;
 
-          if (player.mode === 0 || player.mode === 17) {
+          if (hostilePlayer.mode === 0 || hostilePlayer.mode === 17) {
             break;
           }
         }

@@ -23,11 +23,13 @@ include("common/Town.js");
 function main () {
   include("json2.js");
 
-  var obj, action, mapThread = getScript("tools/mapthread.js");
+  const mapThread = getScript("tools/mapthread.js");
 
   Config.init();
   Pickit.init();
   Storage.Init();
+
+  let action;
 
   addEventListener("scriptmsg", function (msg) {
     action = msg;
@@ -51,7 +53,7 @@ function main () {
 
     if (action) {
       try {
-        obj = JSON.parse(action);
+        const obj = JSON.parse(action);
 
         if (obj) {
           switch (obj.type) {

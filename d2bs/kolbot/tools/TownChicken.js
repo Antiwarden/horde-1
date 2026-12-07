@@ -27,19 +27,18 @@ include("common/Storage.js");
 include("common/Town.js");
 
 function main () {
-  var townCheck = false;
+  let townCheck = false;
 
   this.togglePause = function () {
-    var i;
-    var script, scripts = [
+    const scripts = [
       "default.dbj",
       "tools/antihostile.js",
       "tools/rushthread.js",
       "tools/CloneKilla.js"
     ];
 
-    for (i = 0; i < scripts.length; i += 1) {
-      script = getScript(scripts[i]);
+    for (let i = 0; i < scripts.length; i += 1) {
+      const script = getScript(scripts[i]);
 
       if (script) {
         if (script.running) {
@@ -85,13 +84,11 @@ function main () {
   Cubing.init();
 
   while (true) {
-    if (!me.inTown
-      && me.area !== 136
-      && (townCheck
+    if (!me.inTown && me.area !== 136 && (
+      townCheck
         || (Config.TownHP > 0 && me.hp < Math.floor(me.hpmax * Config.TownHP / 100))
         || (Config.TownMP > 0 && me.mp < Math.floor(me.mpmax * Config.TownMP / 100))
-      )
-    ) {
+    )) {
       this.togglePause();
 
       while (!me.gameReady) {

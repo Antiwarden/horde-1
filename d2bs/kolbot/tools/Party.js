@@ -16,58 +16,72 @@ function main () {
 
   Config.init();
 
-  var i, myPartyId, player, otherParty, shitList, currScript, scriptList,
-    classes = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"],
-    playerLevels = {},
-    partyTick = getTickCount();
+  const classes = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"];
+  const playerLevels = {};
+  
+  const partyTick = getTickCount();
 
-  addEventListener("gameevent",
-    function (mode, param1, param2, name1, name2) {
-      var player;
+  const scriptList = Config.PartyAfterScript ? [] : null;
+  const shitList = Config.ShitList || Config.UnpartyShitlisted ? ShitList.read() : null;
 
-      switch (mode) {
-      case 0x02: // "%Name1(%Name2) joined our world. Diablo's minions grow stronger."
-        if (Config.Greetings.length > 0) {
-          try {
-            player = getParty(name1);
-          } catch (e1) {
+  let currScript;
+  let otherParty;
 
-          }
-
-          if (player && player.name !== me.name) {
-            say(Config.Greetings[rand(0, Config.Greetings.length - 1)].replace("$name", player.name).replace("$level", player.level).replace("$class", classes[player.classid]));
-          }
+  addEventListener("gameevent", function (mode, param1, param2, name1, name2) {
+    switch (mode) {
+    case 0x02: // "%Name1(%Name2) joined our world. Diablo's minions grow stronger."
+      if (Config.Greetings.length > 0) {
+        let joiningPlayer;
+        
+        try {
+          joiningPlayer = getParty(name1);
+        } catch (joinEventError) {
+          //
         }
-
-        break;
-      case 0x06: // "%Name1 was Slain by %Name2"
-        if (Config.DeathMessages.length > 0) {
-          try {
-            player = getParty(name1);
-          } catch (e2) {
-
-          }
-
-          if (player && player.name !== me.name) {
-            say(Config.DeathMessages[rand(0, Config.DeathMessages.length - 1)].replace("$name", player.name).replace("$level", player.level).replace("$class", classes[player.classid]).replace("$killer", name2));
-          }
+        
+        if (joiningPlayer && joiningPlayer.name !== me.name) {
+          say(Config.Greetings[rand(0, Config.Greetings.length - 1)]
+            .replace("$name", joiningPlayer.name)
+            .replace("$level", joiningPlayer.level)
+            .replace("$class", classes[joiningPlayer.classid])
+          );
         }
-
-        break;
       }
-    });
+      
+      break;
+    case 0x06: // "%Name1 was Slain by %Name2"
+      if (Config.DeathMessages.length > 0) {
+        let deadPlayer;
+        
+        try {
+          deadPlayer = getParty(name1);
+        } catch (deathEventError) {
+          //
+        }
+        
+        if (deadPlayer && deadPlayer.name !== me.name) {
+          say(Config.DeathMessages[rand(0, Config.DeathMessages.length - 1)]
+            .replace("$name", deadPlayer.name)
+            .replace("$level", deadPlayer.level)
+            .replace("$class", classes[deadPlayer.classid])
+            .replace("$killer", name2)
+          );
+        }
+      }
+      
+      break;
+    }
+  });
 
   addEventListener("scriptmsg", function (msg) {
-    var obj;
-
     try {
-      obj = JSON.parse(msg);
-      
-      if (obj && obj.hasOwnProperty("currScript")) {
-        currScript = obj.currScript;
+      const scriptMessage = JSON.parse(msg);
+
+      if (scriptMessage && scriptMessage.hasOwnProperty("currScript")) {
+        currScript = scriptMessage.currScript;
       }
 
-    } catch (e3) {
+    } catch (scriptMessageError) {
       //
     }
   });
@@ -75,77 +89,74 @@ function main () {
   print("ÿc2Party thread loaded. Mode: " + (Config.PublicMode === 2 ? "Accept" : "Invite"));
 
   if (Config.ShitList || Config.UnpartyShitlisted) {
-    shitList = ShitList.read();
-
     print(shitList.length + " entries in shit list.");
   }
 
   if (Config.PartyAfterScript) {
-    scriptList = [];
-
-    for (i in Scripts) {
-      if (Scripts.hasOwnProperty(i) && !!Scripts[i]) {
-        scriptList.push(i);
+    // eslint-disable-next-line prefer-const
+    for (let scriptName in Scripts) {
+      if (Scripts.hasOwnProperty(scriptName) && !!Scripts[scriptName]) {
+        scriptList.push(scriptName);
       }
     }
   }
 
   // Main loop
   while (true) {
-    if (me.gameReady
-      && (!Config.PartyAfterScript || scriptList.indexOf(currScript) > scriptList.indexOf(Config.PartyAfterScript))
-    ) {
-      player = getParty();
+    if (me.gameReady && (
+      !Config.PartyAfterScript || scriptList.indexOf(currScript) > scriptList.indexOf(Config.PartyAfterScript)
+    )) {
+      const partyPlayer = getParty();
 
-      if (player) {
-        myPartyId = player.partyid;
+      if (partyPlayer) {
+        const myPartyId = partyPlayer.partyid;
 
-        while (player.getNext()) {
+        while (partyPlayer.getNext()) {
           switch (Config.PublicMode) {
           case 1: // Invite others
           case 3: // Invite others but never accept
-            if (getPlayerFlag(me.gid, player.gid, 8)) {
-              if (Config.ShitList && shitList.indexOf(player.name) === -1) {
-                say(player.name + " has been shitlisted.");
-                shitList.push(player.name);
-                ShitList.add(player.name);
+            if (getPlayerFlag(me.gid, partyPlayer.gid, 8)) {
+              if (Config.ShitList && shitList.indexOf(partyPlayer.name) === -1) {
+                say(partyPlayer.name + " has been shitlisted.");
+                shitList.push(partyPlayer.name);
+                ShitList.add(partyPlayer.name);
               }
 
-              if (player.partyflag === 4) {
-                clickParty(player, 2); // cancel invitation
+              if (partyPlayer.partyflag === 4) {
+                clickParty(partyPlayer, 2); // cancel invitation
                 delay(100);
               }
 
               break;
             }
 
-            if (Config.ShitList && shitList.indexOf(player.name) > -1) {
+            if (Config.ShitList && shitList.indexOf(partyPlayer.name) > -1) {
               break;
             }
 
-            if (player.partyflag !== 4
-              && (Config.PublicMode === 1 || player.partyflag !== 2)
-              && player.partyid === 65535
+            if (partyPlayer.partyflag !== 4
+              && (Config.PublicMode === 1 || partyPlayer.partyflag !== 2)
+              && partyPlayer.partyid === 65535
             ) {
-              clickParty(player, 2);
+              clickParty(partyPlayer, 2);
               delay(100);
             }
 
             break;
           case 2: // Accept invites
-            if (Config.Leader && player.name !== Config.Leader) {
+            if (Config.Leader && partyPlayer.name !== Config.Leader) {
               break;
             }
 
-            if (player.partyid !== 65535 && player.partyid !== myPartyId) {
-              otherParty = player.partyid;
+            if (partyPlayer.partyid !== 65535 && partyPlayer.partyid !== myPartyId) {
+              otherParty = partyPlayer.partyid;
             }
 
-            if (player.partyflag === 2
-              && (!otherParty || player.partyid === otherParty)
+            if (partyPlayer.partyflag === 2
+              && (!otherParty || partyPlayer.partyid === otherParty)
               && (getTickCount() - partyTick >= 2000 || Config.FastParty)
             ) {
-              clickParty(player, 2);
+              clickParty(partyPlayer, 2);
               delay(100);
             }
 
@@ -155,20 +166,20 @@ function main () {
           if (Config.UnpartyShitlisted) {
             // Add new hostile players to temp shitlist,
             // leader should have Config.ShitList set to true to update the permanent list.
-            if (getPlayerFlag(me.gid, player.gid, 8) && shitList.indexOf(player.name) === -1) {
-              shitList.push(player.name);
+            if (getPlayerFlag(me.gid, partyPlayer.gid, 8) && shitList.indexOf(partyPlayer.name) === -1) {
+              shitList.push(partyPlayer.name);
             }
 
-            if (shitList.indexOf(player.name) > -1
+            if (shitList.indexOf(partyPlayer.name) > -1
               && myPartyId !== 65535
-              && player.partyid === myPartyId
+              && partyPlayer.partyid === myPartyId
             ) {
               // Only the one sending invites should say this.
               if ([1, 3].indexOf(Config.PublicMode) > -1) {
-                say(player.name + " is shitlisted. Do not invite them.");
+                say(partyPlayer.name + " is shitlisted. Do not invite them.");
               }
 
-              clickParty(player, 3);
+              clickParty(partyPlayer, 3);
               delay(100);
             }
           }
@@ -176,27 +187,26 @@ function main () {
       }
 
       if (Config.Congratulations.length > 0) {
-        player = getParty();
+        const honoree = getParty();
 
-        if (player) {
+        if (honoree) {
           do {
-            if (player.name !== me.name) {
-              if (!playerLevels[player.name]) {
-                playerLevels[player.name] = player.level;
+            if (honoree.name !== me.name) {
+              if (!playerLevels[honoree.name]) {
+                playerLevels[honoree.name] = honoree.level;
               }
 
-              if (player.level > playerLevels[player.name]) {
-                say(
-                  Config.Congratulations[rand(0, Config.Congratulations.length - 1)]
-                    .replace("$name", player.name)
-                    .replace("$level", player.level)
-                    .replace("$class", classes[player.classid])
+              if (honoree.level > playerLevels[honoree.name]) {
+                say(Config.Congratulations[rand(0, Config.Congratulations.length - 1)]
+                  .replace("$name", honoree.name)
+                  .replace("$level", honoree.level)
+                  .replace("$class", classes[honoree.classid])
                 );
 
-                playerLevels[player.name] = player.level;
+                playerLevels[honoree.name] = honoree.level;
               }
             }
-          } while (player.getNext());
+          } while (honoree.getNext());
         }
       }
     }

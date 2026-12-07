@@ -12,7 +12,7 @@ function main () {
   print("Heartbeat loaded");
 
   function togglePause () {
-    var script = getScript();
+    const script = getScript();
 
     if (script) {
       do {

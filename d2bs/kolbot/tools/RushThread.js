@@ -28,15 +28,13 @@ include("common/Runewords.js");
 include("common/Storage.js");
 include("common/Town.js");
 
-var gidList = [];
-
 function main () {
   this.playerIn = function (area) {
     if (!area) {
       area = me.area;
     }
 
-    var party = getParty();
+    const party = getParty();
 
     if (party) {
       do {
@@ -50,7 +48,7 @@ function main () {
   };
 
   this.bumperCheck = function () {
-    var party = getParty();
+    const party = getParty();
 
     if (party) {
       do {
@@ -77,15 +75,13 @@ function main () {
   };
 
   this.playersInAct = function (act) {
-    var area, areas = [0, 1, 40, 75, 103, 109];
-    var party;
-
     if (!act) {
       act = me.act;
     }
 
-    area = areas[act];
-    party = getParty();
+    const areas = [0, 1, 40, 75, 103, 109];
+    const area = areas[act];
+    const party = getParty();
 
     if (party) {
       do {
@@ -240,9 +236,9 @@ function main () {
     Pather.useWaypoint(74, true);
     Precast.doPrecast(true);
 
-    var i, journal,
-      preset = getPresetUnit(me.area, 2, 357),
-      spot = {};
+    const preset = getPresetUnit(me.area, 2, 357);
+
+    let spot = {};
 
     switch (preset.roomx * 5 + preset.x) {
     case 25011:
@@ -293,9 +289,11 @@ function main () {
     Pickit.pickItems();
     Pather.moveToPreset(me.area, 2, 357);
 
-    journal = getUnit(2, 357);
+    const journal = getUnit(2, 357);
 
-    for (i = 0; i < 5; i += 1) {
+    let attemps;
+
+    for (attemps = 0; attemps < 5; attemps += 1) {
       journal.interact();
       delay(1000);
 
@@ -306,8 +304,8 @@ function main () {
       }
     }
 
-    if (i === 5) {
-      throw new Error("summoner failed");
+    if (attemps === 5) {
+      throw new Error("Summoner failed");
     }
 
     Pather.usePortal(46);
@@ -392,7 +390,7 @@ function main () {
     Pather.useWaypoint(83, true);
     Precast.doPrecast(true);
 
-    var coords = [me.x, me.y];
+    const coords = [me.x, me.y];
 
     Pather.moveTo(coords[0] + 23, coords[1] - 102);
     Pather.makePortal();
@@ -424,8 +422,6 @@ function main () {
     say("starting mephisto");
     Town.doChores();
 
-    var hydra;
-
     Pather.useWaypoint(101, true);
     Precast.doPrecast(true);
 
@@ -455,7 +451,7 @@ function main () {
     Pather.moveTo(17591, 8070);
     Attack.securePosition(me.x, me.y, 40, 3000);
 
-    hydra = getUnit(1, getLocaleString(3325));
+    const hydra = getUnit(1, getLocaleString(3325));
 
     if (hydra) {
       do {
@@ -490,7 +486,7 @@ function main () {
     say("starting diablo");
 
     this.getLayout = function (seal, value) {
-      var sealPreset = getPresetUnit(108, 2, seal);
+      const sealPreset = getPresetUnit(108, 2, seal);
 
       if (!seal) {
         throw new Error("Seal preset not found. Can't continue.");
@@ -510,10 +506,10 @@ function main () {
     };
 
     this.getBoss = function (name) {
-      var i, boss, glow = getUnit(2, 131);
+      const glow = getUnit(2, 131);
 
-      for (i = 0; i < (name === getLocaleString(2853) ? 14 : 12); i += 1) {
-        boss = getUnit(1, name);
+      for (let i = 0; i < (name === getLocaleString(2853) ? 14 : 12); i += 1) {
+        const boss = getUnit(1, name);
 
         if (boss) {
           if (name === getLocaleString(2852)) {
@@ -533,8 +529,6 @@ function main () {
     };
 
     this.chaosPreattack = function (name, amount) {
-      var i, n, target, positions;
-
       switch (me.classid) {
       case 0:
         break;
@@ -543,20 +537,20 @@ function main () {
       case 2:
         break;
       case 3:
-        target = getUnit(1, name);
+        const target = getUnit(1, name);
 
         if (!target) {
           return;
         }
 
-        positions = [[6, 11], [0, 8], [8, -1], [-9, 2], [0, -11], [8, -8]];
+        const positions = [[6, 11], [0, 8], [8, -1], [-9, 2], [0, -11], [8, -8]];
 
-        for (i = 0; i < positions.length; i += 1) {
+        for (let i = 0; i < positions.length; i += 1) {
           if (Attack.validSpot(target.x + positions[i][0], target.y + positions[i][1])) { // check if we can move there
             Pather.moveTo(target.x + positions[i][0], target.y + positions[i][1]);
             Skill.setSkill(Config.AttackSkill[2], 0);
 
-            for (n = 0; n < amount; n += 1) {
+            for (let n = 0; n < amount; n += 1) {
               Skill.cast(Config.AttackSkill[1], 1);
             }
 
@@ -577,17 +571,17 @@ function main () {
     this.openSeal = function (id) {
       Pather.moveToPreset(108, 2, id, id === 394 ? 5 : 2, id === 394 ? 5 : 0);
 
-      var i, tick, seal = getUnit(2, id);
+      const seal = getUnit(2, id);
 
       if (seal) {
-        for (i = 0; i < 3; i += 1) {
+        for (let i = 0; i < 3; i += 1) {
           if (id === 394) {
             Misc.click(0, 0, seal);
           } else {
             seal.interact();
           }
 
-          tick = getTickCount();
+          const tick = getTickCount();
 
           while (getTickCount() - tick < 500) {
             if (seal.mode) {
@@ -705,11 +699,7 @@ function main () {
     }
 
     say("starting ancients");
-
-    var altar;
-
     Town.doChores();
-
     Pather.useWaypoint(118, true);
     Precast.doPrecast(true);
 
@@ -727,7 +717,7 @@ function main () {
 
     Pather.moveTo(10048, 12628);
 
-    altar = getUnit(2, 546);
+    const altar = getUnit(2, 546);
 
     if (altar) {
       while (altar.mode !== 2) {
@@ -761,11 +751,7 @@ function main () {
   this.baal = function () {
     say("starting baal");
 
-    var tick, portal;
-
     this.preattack = function () {
-      var check;
-
       switch (me.classid) {
       case 1: // Sorceress
         if ([56, 59, 64].indexOf(Config.AttackSkill[1]) > -1) {
@@ -803,7 +789,7 @@ function main () {
         break;
       case 6: // Assassin
         if (Config.UseTraps) {
-          check = ClassAttack.checkTraps({ x: 15093, y: 5029 });
+          const check = ClassAttack.checkTraps({ x: 15093, y: 5029 });
 
           if (check) {
             ClassAttack.placeTraps({ x: 15093, y: 5029 }, 5);
@@ -819,7 +805,7 @@ function main () {
     };
 
     this.checkThrone = function () {
-      var monster = getUnit(1);
+      const monster = getUnit(1);
 
       if (monster) {
         do {
@@ -852,12 +838,9 @@ function main () {
     };
 
     this.clearThrone = function () {
-      var i, monster,
-        monList = [],
-        pos = [15097, 5054, 15085, 5053, 15085, 5040, 15098, 5040, 15099, 5022, 15086, 5024];
-
       if (Config.AvoidDolls) {
-        monster = getUnit(1, 691);
+        const monList = [];
+        const monster = getUnit(1, 691);
 
         if (monster) {
           do {
@@ -878,14 +861,16 @@ function main () {
         }
       }
 
-      for (i = 0; i < pos.length; i += 2) {
+      const pos = [15097, 5054, 15085, 5053, 15085, 5040, 15098, 5040, 15099, 5022, 15086, 5024];
+
+      for (let i = 0; i < pos.length; i += 2) {
         Pather.moveTo(pos[i], pos[i + 1]);
         Attack.clear(30);
       }
     };
 
     this.checkHydra = function () {
-      var hydra = getUnit(1, getLocaleString(3325));
+      const hydra = getUnit(1, getLocaleString(3325));
 
       if (hydra) {
         do {
@@ -922,7 +907,8 @@ function main () {
     Attack.clear(15);
     this.clearThrone();
 
-    tick = getTickCount();
+    let tick = getTickCount();
+
     Pather.moveTo(15093, me.classid === 3 ? 5029 : 5039);
 
     MainLoop:
@@ -998,7 +984,7 @@ function main () {
 
     delay(1000);
 
-    portal = getUnit(2, 563);
+    const portal = getUnit(2, 563);
 
     if (portal) {
       Pather.usePortal(null, null, portal);
@@ -1037,41 +1023,41 @@ function main () {
 
     say("starting radament");
 
-    var i, radaCoords, rada, radaPreset, returnSpot,
-      moveIntoPos = function (unit, range) {
-        var i, coordx, coordy,
-          coords = [],
-          angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI),
-          // eslint-disable-next-line @stylistic/max-len
-          angles = [0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120, 135, -135, 150, -150, 180];
+    const moveIntoPos = function (unit, range) {
+      // eslint-disable-next-line @stylistic/max-len
+      const angles = [0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120, 135, -135, 150, -150, 180];
+      const angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI);
 
-        for (i = 0; i < angles.length; i += 1) {
-          coordx = Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * range + unit.x);
-          coordy = Math.round((Math.sin((angle + angles[i]) * Math.PI / 180)) * range + unit.y);
-
-          try {
-            if (!(getCollision(unit.area, coordx, coordy) & 0x1)) {
-              coords.push({ x: coordx, y: coordy });
-            }
-          } catch (e) {
-            //
+      const coords = [];
+      
+      for (let i = 0; i < angles.length; i += 1) {
+        const coordx = Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * range + unit.x);
+        const coordy = Math.round((Math.sin((angle + angles[i]) * Math.PI / 180)) * range + unit.y);
+      
+        try {
+          if (!(getCollision(unit.area, coordx, coordy) & 0x1)) {
+            coords.push({ x: coordx, y: coordy });
           }
+        } catch (e) {
+          //
         }
+      }
+      
+      if (coords.length > 0) {
+        coords.sort(Sort.units);
+        return Pather.moveToUnit(coords[0]);
+      
+      }
 
-        if (coords.length > 0) {
-          coords.sort(Sort.units);
-          return Pather.moveToUnit(coords[0]);
-        }
-
-        return false;
-      };
+      return false;
+    };
 
     Pather.useWaypoint(48, true);
     Precast.doPrecast(false);
     Pather.moveToExit(49, true);
 
-    radaPreset = getPresetUnit(49, 2, 355);
-    radaCoords = {
+    const radaPreset = getPresetUnit(49, 2, 355);
+    const radaCoords = {
       area: 49,
       x: radaPreset.roomx * 5 + radaPreset.x,
       y: radaPreset.roomy * 5 + radaPreset.y
@@ -1079,7 +1065,9 @@ function main () {
 
     moveIntoPos(radaCoords, 50);
 
-    for (i = 0; i < 3; i += 1) {
+    let rada;
+
+    for (let i = 0; i < 3; i += 1) {
       rada = getUnit(1, 229);
 
       if (rada) {
@@ -1105,7 +1093,7 @@ function main () {
 
     Attack.kill(229); // Radament
 
-    returnSpot = { x: me.x, y: me.y };
+    const returnSpot = { x: me.x, y: me.y };
 
     say("2");
     Pickit.pickItems();
@@ -1177,45 +1165,42 @@ function main () {
 
     say("starting izual");
 
-    var i, izualCoords, izual, izualPreset, returnSpot,
-      moveIntoPos = function (unit, range) {
-        var i, coordx, coordy,
-          coords = [],
-          angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI),
-          // eslint-disable-next-line @stylistic/max-len
-          angles = [0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120, 135, -135, 150, -150, 180];
+    const moveIntoPos = function (unit, range) {
+      // eslint-disable-next-line @stylistic/max-len
+      const angles = [0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120, 135, -135, 150, -150, 180];
+      const angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI);
 
-        for (i = 0; i < angles.length; i += 1) {
-          coordx = Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * range + unit.x);
-          coordy = Math.round((Math.sin((angle + angles[i]) * Math.PI / 180)) * range + unit.y);
+      const coords = [];
 
-          try {
-            if (!(getCollision(unit.area, coordx, coordy) & 0x1)) {
-              coords.push({
-                x: coordx,
-                y: coordy
-              });
-            }
-          } catch (e) {
-
+      for (let i = 0; i < angles.length; i += 1) {
+        const coordx = Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * range + unit.x);
+        const coordy = Math.round((Math.sin((angle + angles[i]) * Math.PI / 180)) * range + unit.y);
+        try {
+          if (!(getCollision(unit.area, coordx, coordy) & 0x1)) {
+            coords.push({
+              x: coordx,
+              y: coordy
+            });
           }
+        } catch (e) {
+          //
         }
+      }
 
-        if (coords.length > 0) {
-          coords.sort(Sort.units);
+      if (coords.length > 0) {
+        coords.sort(Sort.units);
+        return Pather.moveToUnit(coords[0]);
+      }
 
-          return Pather.moveToUnit(coords[0]);
-        }
-
-        return false;
-      };
+      return false;
+    };
 
     Pather.useWaypoint(106, true);
     Precast.doPrecast(false);
     Pather.moveToExit(105, true);
 
-    izualPreset = getPresetUnit(105, 1, 256);
-    izualCoords = {
+    const izualPreset = getPresetUnit(105, 1, 256);
+    const izualCoords = {
       area: 105,
       x: izualPreset.roomx * 5 + izualPreset.x,
       y: izualPreset.roomy * 5 + izualPreset.y
@@ -1223,8 +1208,8 @@ function main () {
 
     moveIntoPos(izualCoords, 50);
 
-    for (i = 0; i < 3; i += 1) {
-      izual = getUnit(1, 256);
+    for (let i = 0; i < 3; i += 1) {
+      const izual = getUnit(1, 256);
 
       if (izual) {
         break;
@@ -1239,7 +1224,7 @@ function main () {
       print("izual unit not found");
     }
 
-    returnSpot = { x: me.x, y: me.y };
+    const returnSpot = { x: me.x, y: me.y };
 
     Attack.securePosition(me.x, me.y, 30, 3000);
     Pather.makePortal();
@@ -1305,8 +1290,6 @@ function main () {
 
     say("starting anya");
 
-    var anya;
-
     if (!Town.goToTown() || !Pather.useWaypoint(113, true)) {
       throw new Error("Anya quest failed");
     }
@@ -1319,7 +1302,7 @@ function main () {
 
     Attack.securePosition(me.x, me.y, 30, 2000);
 
-    anya = getUnit(2, 558);
+    const anya = getUnit(2, 558);
 
     if (anya) {
       Pather.moveToUnit(anya);
@@ -1352,12 +1335,13 @@ function main () {
 
   print("Loading RushThread");
 
-  var i, command,
-    current = 0,
-    sequence = [
-      "andariel", "radament", "cube", "amulet", "staff", "summoner", "duriel", "lamesen",
-      "travincal", "mephisto", "izual", "diablo", "shenk", "anya", "ancients", "baal"
-    ];
+  const sequence = [
+    "andariel", "radament", "cube", "amulet", "staff", "summoner", "duriel", "lamesen",
+    "travincal", "mephisto", "izual", "diablo", "shenk", "anya", "ancients", "baal"
+  ];
+
+  let current = 0;
+  let command;
 
   this.scriptEvent = function (msg) {
     command = msg;
@@ -1403,7 +1387,6 @@ function main () {
         }
 
         current += 1;
-
         command = "go";
 
         break;
@@ -1429,13 +1412,15 @@ function main () {
               break;
             }
           }
+
         } else if (command.split(" ")[0] !== undefined && command.split(" ")[0] === "clear") {
           this.clearArea(Number(command.split(" ")[1]));
           Town.goToTown();
 
           command = "go";
+
         } else {
-          for (i = 0; i < sequence.length; i += 1) {
+          for (let i = 0; i < sequence.length; i += 1) {
             if (command && sequence[i].match(command, "gi")) {
               current = i;
 

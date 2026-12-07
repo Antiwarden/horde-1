@@ -11,9 +11,7 @@ var Hooks = {
         return;
       }
 
-      var i, unit;
-
-      for (i = 0; i < this.hooks.length; i += 1) {
+      for (let i = 0; i < this.hooks.length; i += 1) {
         if (!copyUnit(this.hooks[i].unit).x) {
           this.hooks[i].hook[0].remove();
           this.hooks[i].hook[1].remove();
@@ -23,7 +21,7 @@ var Hooks = {
         }
       }
 
-      unit = getUnit(1);
+      const unit = getUnit(1);
 
       if (unit) {
         do {
@@ -41,7 +39,7 @@ var Hooks = {
     },
 
     newHook: function (unit) {
-      var arr = [];
+      const arr = [];
 
       arr.push(new Line(unit.x - 5, unit.y, unit.x + 5, unit.y, (unit.spectype & 0xF) ? 0x68 : 0x62, true));
       arr.push(new Line(unit.x, unit.y - 5, unit.x, unit.y + 5, (unit.spectype & 0xF) ? 0x68 : 0x62, true));
@@ -57,7 +55,7 @@ var Hooks = {
     },
 
     updateCoords: function (unit) {
-      var hook = this.getHook(unit);
+      const hook = this.getHook(unit);
 
       if (!hook) {
         return false;
@@ -76,9 +74,7 @@ var Hooks = {
     },
 
     getHook: function (unit) {
-      var i;
-
-      for (i = 0; i < this.hooks.length; i += 1) {
+      for (let i = 0; i < this.hooks.length; i += 1) {
         if (this.hooks[i].unit.gid === unit.gid) {
           return this.hooks[i].hook;
         }
@@ -88,9 +84,7 @@ var Hooks = {
     },
 
     remove: function (unit) {
-      var i;
-
-      for (i = 0; i < this.hooks.length; i += 1) {
+      for (let i = 0; i < this.hooks.length; i += 1) {
         if (this.hooks[i].unit.gid === unit.gid) {
           this.hooks[i].hook[0].remove();
           this.hooks[i].hook[1].remove();
@@ -200,9 +194,7 @@ var Hooks = {
     },
 
     getHook: function (name) {
-      var i;
-
-      for (i = 0; i < this.hooks.length; i += 1) {
+      for (let i = 0; i < this.hooks.length; i += 1) {
         if (this.hooks[i].name === name) {
           return this.hooks[i];
         }
@@ -212,15 +204,13 @@ var Hooks = {
     },
 
     timer: function () {
-      var min, sec;
-
-      min = Math.floor((getTickCount() - me.gamestarttime) / 60000).toString();
+      let min = Math.floor((getTickCount() - me.gamestarttime) / 60000).toString();
 
       if (min <= 9) {
         min = "0" + min;
       }
 
-      sec = (Math.floor((getTickCount() - me.gamestarttime) / 1000) % 60).toString();
+      let sec = (Math.floor((getTickCount() - me.gamestarttime) / 1000) % 60).toString();
 
       if (sec <= 9) {
         sec = "0" + sec;
@@ -255,8 +245,7 @@ var Hooks = {
       if (me.area !== this.currArea) {
         this.flush();
 
-        var i, exits, wp, poi,
-          nextAreas = [];
+        const nextAreas = [];
 
         // Specific area override
         nextAreas[7] = 26;
@@ -267,10 +256,10 @@ var Hooks = {
         nextAreas[118] = 120;
 
         this.currArea = me.area;
-        exits = getArea().exits;
+        const exits = getArea().exits;
 
         if (exits) {
-          for (i = 0; i < exits.length; i += 1) {
+          for (let i = 0; i < exits.length; i += 1) {
             if (me.area === 46) {
               this.add(exits[i].x, exits[i].y, exits[i].target === getRoom().correcttomb ? 0x69 : 0x99);
             } else if (exits[i].target === nextAreas[me.area] && nextAreas[me.area]) {
@@ -287,17 +276,18 @@ var Hooks = {
           }
         }
 
-        wp = this.getWP();
+        const wp = this.getWP();
 
         if (wp) {
           this.add(wp.x, wp.y, 0xA8);
         }
 
-        poi = this.getPOI();
+        const poi = this.getPOI();
 
         if (poi) {
           this.add(poi.x, poi.y, 0x7D);
         }
+
       } else {
         this.update();
       }
@@ -308,9 +298,7 @@ var Hooks = {
     },
 
     update: function () {
-      var i;
-
-      for (i = 0; i < this.hooks.length; i += 1) {
+      for (let i = 0; i < this.hooks.length; i += 1) {
         this.hooks[i].x = me.x;
         this.hooks[i].y = me.y;
       }
@@ -329,11 +317,10 @@ var Hooks = {
         return false;
       }
 
-      var i, preset,
-        wpIDs = [119, 145, 156, 157, 237, 238, 288, 323, 324, 398, 402, 429, 494, 496, 511, 539];
+      const wpIDs = [119, 145, 156, 157, 237, 238, 288, 323, 324, 398, 402, 429, 494, 496, 511, 539];
 
-      for (i = 0; i < wpIDs.length; i += 1) {
-        preset = getPresetUnit(me.area, 2, wpIDs[i]);
+      for (let i = 0; i < wpIDs.length; i += 1) {
+        const preset = getPresetUnit(me.area, 2, wpIDs[i]);
 
         if (preset) {
           return {
@@ -347,7 +334,7 @@ var Hooks = {
     },
 
     getPOI: function () {
-      var unit, name;
+      let unit, name;
 
       switch (me.area) {
       case 4: // Stony Field
@@ -360,12 +347,12 @@ var Hooks = {
         name = "Tree";
 
         break;
-      case 49: // Sewers 3
+      case 49: // Sewers, Level 3
         unit = getPresetUnit(me.area, 2, 355);
         name = "Radament";
 
         break;
-      case 60: // Halls of the Dead 3
+      case 60: // Halls of the Dead, Level 3
         unit = getPresetUnit(me.area, 2, 354);
         name = "Cube";
 
@@ -375,7 +362,7 @@ var Hooks = {
         name = "Summoner";
 
         break;
-      case 64: // Maggot Lair 3
+      case 64: // Maggot Lair, Level 3
         unit = getPresetUnit(me.area, 1, 749);
         name = "Fat Worm";
 
@@ -396,11 +383,8 @@ var Hooks = {
         name = "Gidbinn";
 
         break;
-      case 102: // Durance of Hate 3
-        unit = {
-          x: 17588,
-          y: 8069
-        };
+      case 102: // Durance of Hate, Level 3
+        unit = { x: 17588, y: 8069 };
         name = "Mephisto";
 
         break;
@@ -463,11 +447,13 @@ var Hooks = {
     action: null,
     currArea: 0,
     enabled: true,
-    prevAreas: [0, 0, 1, 2, 3, 10, 5, 6, 2, 3, 4, 6, 7, 9, 10, 11, 12, 3, 17, 17, 6, 20, 21, 22, 23, 24, 7, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+    prevAreas: [
+      0, 0, 1, 2, 3, 10, 5, 6, 2, 3, 4, 6, 7, 9, 10, 11, 12, 3, 17, 17, 6, 20, 21, 22, 23, 24, 7, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
       36, 4, 1, 1, 40, 41, 42, 43, 44, 74, 40, 47, 48, 40, 50, 51, 52, 53, 41, 42, 56, 45, 55, 57, 58, 43, 62, 63, 44, 46, 46, 46, 46, 46,
       46, 46, 1, 54, 1, 75, 76, 76, 78, 79, 80, 81, 82, 76, 76, 78, 86, 78, 88, 87, 89, 81, 92, 80, 80, 81, 81, 82, 82, 83, 100, 101, 102,
       103, 104, 105, 106, 107, 103, 109, 110, 111, 112, 113, 113, 115, 115, 117, 118, 118, 109, 121, 122, 123, 111, 112, 117, 120, 128, 129,
-      130, 131, 109, 109, 109, 109],
+      130, 131, 109, 109, 109, 109
+    ],
 
     event: function (keycode) {
       Hooks.tele.action = keycode;
@@ -478,11 +464,11 @@ var Hooks = {
         return;
       }
 
-      var hook,
-        obj = {
-          type: false,
-          dest: false
-        };
+      let hook;
+      const obj = {
+        type: false,
+        dest: false
+      };
 
       if (this.action) {
         switch (this.action) {
@@ -560,8 +546,9 @@ var Hooks = {
     },
 
     add: function (area) {
-      var i, exits, wp, poi, nextCheck,
-        nextAreas = [];
+      let nextCheck;
+
+      const nextAreas = [];
 
       // Specific area override
       nextAreas[7] = 26;
@@ -697,8 +684,9 @@ var Hooks = {
 
         break;
       case 109:
-        for (var i = 0; i < 4; i += 1) {
-          var areaId = 133 + i;
+        for (let i = 0; i < 4; i += 1) {
+          const areaId = 133 + i;
+
           if (Pather.getPortal(areaId)) {
             this.hooks.push({
               name: "Uber" + (3 + i),
@@ -734,7 +722,7 @@ var Hooks = {
         break;
       }
 
-      poi = Hooks.vector.getPOI();
+      const poi = Hooks.vector.getPOI();
 
       if (poi) {
         this.hooks.push({
@@ -744,7 +732,7 @@ var Hooks = {
         });
       }
 
-      wp = Hooks.vector.getWP();
+      const wp = Hooks.vector.getWP();
 
       if (wp) {
         this.hooks.push({
@@ -754,10 +742,10 @@ var Hooks = {
         });
       }
 
-      exits = getArea(area).exits;
+      const exits = getArea(area).exits;
 
       if (exits) {
-        for (i = 0; i < exits.length; i += 1) {
+        for (let i = 0; i < exits.length; i += 1) {
           if (exits[i].target === this.prevAreas[me.area]) {
             this.hooks.push({
               name: "Previous Area",
@@ -770,7 +758,7 @@ var Hooks = {
         }
 
         // Check nextAreas first
-        for (i = 0; i < exits.length; i += 1) {
+        for (let i = 0; i < exits.length; i += 1) {
           if (exits[i].target === nextAreas[me.area]) {
             this.hooks.push({
               name: "Next Area",
@@ -786,7 +774,7 @@ var Hooks = {
 
         // In case the area isn't in nextAreas array, use this.prevAreas array
         if (!nextCheck) {
-          for (i = 0; i < exits.length; i += 1) {
+          for (let i = 0; i < exits.length; i += 1) {
             if (exits[i].target === this.prevAreas.indexOf(me.area)) {
               this.hooks.push({
                 name: "Next Area",
@@ -802,9 +790,7 @@ var Hooks = {
     },
 
     getHook: function (name) {
-      var i;
-
-      for (i = 0; i < this.hooks.length; i += 1) {
+      for (let i = 0; i < this.hooks.length; i += 1) {
         if (this.hooks[i].name === name) {
           return this.hooks[i];
         }
@@ -889,8 +875,6 @@ function main () {
     }
   };
 
-  var i, hideFlags = [0x09, 0x0C, 0x0D, 0x01, 0x02, 0x0F, 0x18, 0x19, 0x1A, 0x21];
-
   addEventListener("keyup", this.keyEvent);
 
   while (true) {
@@ -908,7 +892,9 @@ function main () {
 
     delay(20);
 
-    for (i = 0; i < hideFlags.length; i += 1) {
+    const hideFlags = [0x09, 0x0C, 0x0D, 0x01, 0x02, 0x0F, 0x18, 0x19, 0x1A, 0x21];
+
+    for (let i = 0; i < hideFlags.length; i += 1) {
       while (getUIFlag(hideFlags[i])) {
         Hooks.flush();
         delay(100);
