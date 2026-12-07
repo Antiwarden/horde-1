@@ -16,10 +16,10 @@ var Party = {
   leaveParty: function () {
     getScript("tools/Party.js").pause(); // Pausing Party thread
 
-    let player = getParty();
+    const player = getParty();
 
     if (player) {
-      let myParty = player.partyid;
+      const myParty = player.partyid;
 
       if (myParty !== this.invalidParty) {
         clickParty(player, 3);
@@ -31,10 +31,10 @@ var Party = {
   joinHordeParty: function () {
     getScript("tools/Party.js").resume(); // Resume Party thread
 
-    let player = getParty();
+    const player = getParty();
 
     if (player) {
-      let myParty = player.partyid;
+      const myParty = player.partyid;
 
       if (myParty === this.invalidParty) {
         while (player.getNext()) {
@@ -58,11 +58,11 @@ var Party = {
   },
 
   findPartyMember: function (profile) {
-    let player = getParty();
-    let playerCharName = HordeSystem.team.profiles[profile].character;
+    const playerCharName = HordeSystem.team.profiles[profile].character;
+    const player = getParty();
 
     if (player) {
-      let myParty = player.partyid;
+      const myParty = player.partyid;
 
       if (myParty !== this.invalidParty) {
         while (player.getNext()) {
@@ -77,8 +77,8 @@ var Party = {
   },
 
   isInMyParty: function (profile) {
-    let player = getParty();
-    let targetPlayer = this.findPartyMember(profile);
+    const player = getParty();
+    const targetPlayer = this.findPartyMember(profile);
 
     if (!!player && !!targetPlayer) {
       return targetPlayer.partyid === player.partyid;
@@ -88,7 +88,7 @@ var Party = {
   },
 
   inviteTeammate: function (profile) {
-    let targetPlayer = this.findPartyMember(profile);
+    const targetPlayer = this.findPartyMember(profile);
 
     if (!!targetPlayer) {
       if (targetPlayer.partyflag !== 4) clickParty(targetPlayer, 2);
@@ -98,14 +98,14 @@ var Party = {
   // Counts all the players in game. If the number of players is
   // below TeamSize, either return false or quit game depending on input.
   wholeTeamInGame: function (stayInGame) {
-    let count = 0;
-
     if (stayInGame === undefined) {
       stayInGame = false;
     }
 
+    let count = 0;
+
     for (let i = 0; i < 30; i += 1) { // Try 30 times because getParty(); can fail once in a while.
-      let player = getParty();
+      const player = getParty();
 
       if (player) {
         do {
@@ -123,14 +123,14 @@ var Party = {
         HordeSystem.onToolThreadQuit();
       }
 
-      return stayInGame ? false : quit(); // Return false if stayInGame is true, otherwise leave game.
+      return stayInGame ? false : quit();
     }
 
     return true;
   },
 
   waitWholeTeamJoined: function () {
-    let tick = getTickCount();
+    const tick = getTickCount();
 
     // Wait for the Horde Team to join
     while (!Party.wholeTeamInGame(true)) {
@@ -151,7 +151,7 @@ var Party = {
 
     // Try 30 times because getParty() can fail once in a while
     for (let i = 0; i < 30; i += 1) {
-      let player = getParty();
+      const player = getParty();
 
       if (player) {
         do {
@@ -201,7 +201,7 @@ var Party = {
 
         while (player.getNext()) {
           if (player.partyid === myPartyID) { // Only check characters in a Party with me.
-            let area = [-1, 1, 40, 75, 103, 109].indexOf(player.area);
+            const area = [-1, 1, 40, 75, 103, 109].indexOf(player.area);
             
             // Player isn't in a Town
             if (area === -1) {
@@ -233,7 +233,7 @@ var Party = {
     }
 
     let count = 1;
-    let party = getParty(); // This is actually counting in game players (you included), not in party
+    const party = getParty(); // This is actually counting in game players (you included), not in party
 
     if (party) {
       do {
@@ -281,9 +281,7 @@ var Party = {
   },
 
   secureWaitSynchro: function (synchroType, timeout, area) {
-    let tick = getTickCount();
-    let clearResult = false;
-    let sentReady = false;
+    const tick = getTickCount();
 
     if (area === undefined) {
       area = me.area;
@@ -303,14 +301,16 @@ var Party = {
       timeout = HordeSettings.maxWaitTimeMinutes * 6e4;
     }
 
-    let orgx = me.x;
-    let orgy = me.y;
+    const orgx = me.x;
+    const orgy = me.y;
 
     delay(me.ping * 2 + 250);
 
     if (HordeSettings.Debug.Verbose.synchro) {
       print("[ÿc:Debugÿc0] Start secure wait team ready " + synchroType + " (timeout: " + (timeout / 1000) + "s)");
     }
+
+    let clearResult = false;
 
     if (me.inTown) {
       clearResult = true;
@@ -319,6 +319,7 @@ var Party = {
     Precast.doPrecast(true);
 
     let lastPrecast = getTickCount();
+    let sentReady = false;
 
     while (!Communication.Synchro.isTeamReady(synchroType) && getTickCount() - tick <= timeout) {
       if (!me.inTown) {
@@ -347,7 +348,7 @@ var Party = {
       Party.wholeTeamInGame();
     }
 
-    let success = (getTickCount() - tick) <= timeout;
+    const success = (getTickCount() - tick) <= timeout;
 
     if (success) {
       delay(me.ping + 50);
@@ -367,7 +368,7 @@ var Party = {
   },
 
   waitSynchro: function (synchroType, timeout) {
-    let tick = getTickCount();
+    const tick = getTickCount();
 
     if (timeout === undefined) {
       timeout = HordeSettings.maxWaitTimeMinutes * 6e4;
@@ -396,7 +397,7 @@ var Party = {
       }
     }
 
-    let success = (getTickCount() - tick) <= timeout;
+    const success = (getTickCount() - tick) <= timeout;
 
     if (success) {
       delay(me.ping + 50);
@@ -416,7 +417,7 @@ var Party = {
   },
 
   updateLowestAct: function () {
-    let timeout = HordeSettings.maxWaitTimeMinutes * 6e4;
+    const timeout = HordeSettings.maxWaitTimeMinutes * 6e4;
 
     if (!this.waitSynchro("update_lowest_act")) {
       HordeDebug.logCriticalError("prerun", "Initial synchro failed: Team wasn't ready within " + (timeout / 1000) + " seconds");
