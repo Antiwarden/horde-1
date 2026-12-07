@@ -42,7 +42,7 @@ var Sequencer = {
 
   /* Common */
   setupSequences: function (sequencesProfile) {
-    var sequenceProfileInclude = "horde/settings/sequences/" + sequencesProfile + ".js";
+    const sequenceProfileInclude = "horde/settings/sequences/" + sequencesProfile + ".js";
 
     if (!isIncluded(sequenceProfileInclude)) {
       if (!include(sequenceProfileInclude)) {
@@ -56,7 +56,7 @@ var Sequencer = {
   },
   
   preSequence: function (sequence, timeline) {
-    var sequenceParams = this.getSequenceParams(sequence, timeline);
+    const sequenceParams = this.getSequenceParams(sequence, timeline);
     scriptBroadcast("run pre-" + sequence + " " + timeline);
 
     if (!this.firstSequence && !sequenceParams.skipBO) {
@@ -65,7 +65,7 @@ var Sequencer = {
   },
 
   postSequence: function (sequence, timeline, sequenceResult) {
-    var sequenceParams = this.getSequenceParams(sequence, timeline);
+    const sequenceParams = this.getSequenceParams(sequence, timeline);
     scriptBroadcast("run post-" + sequence + " " + timeline);
 
     // post completed sequence
@@ -101,7 +101,7 @@ var Sequencer = {
   },
 
   getTimelineName: function (timeline) {
-    var sequenceTimeline;
+    let sequenceTimeline;
 
     if (timeline == this.before) {
       sequenceTimeline = "before mf";
@@ -129,9 +129,8 @@ var Sequencer = {
   },
 
   runSequence: function (sequence, timeline) {
-    var sequenceResult = Role.isLeader ? this.none : this.ok,
-      sequenceInclude = "horde/sequences/" + sequence + ".js",
-      requirementFunction = sequence + "_requirements";
+    let sequenceResult = Role.isLeader ? this.none : this.ok;
+    const sequenceInclude = "horde/sequences/" + sequence + ".js";
 
     this.currentSequence = sequence;
 
@@ -141,9 +140,11 @@ var Sequencer = {
       }
     }
 
+    const requirementFunction = sequence + "_requirements";
+
     if (Role.isLeader) {
       if (global[requirementFunction] === undefined) {
-        HordeDebug.logScriptError("Sequencer", sequenceInclude + " doesn't contains a function " + requirementFunction);
+        HordeDebug.logScriptError("Sequencer", sequenceInclude + " doesn't contain a function " + requirementFunction);
         return this.stop;
       }
 
@@ -160,7 +161,7 @@ var Sequencer = {
 
     // if we can, do the sequence
     if (sequenceResult === this.ok) {
-      print("" + (Role.isLeader ? "[Leader]" : "[Follower]") + this.getTimelineName(timeline) + " " + sequence);
+      //print("" + (Role.isLeader ? "[Leader]" : "[Follower]") + this.getTimelineName(timeline) + " " + sequence);
 
       if (Role.isLeader) {
         Communication.sendToList(HordeSystem.allTeamProfiles, "run " + sequence + " " + this.runTimeline);
@@ -188,7 +189,7 @@ var Sequencer = {
 
   /* Leader */
   checkBeforeSequence: function (sequence, userConditions) {
-    var result = this.ok;
+    let result = this.ok;
 
     // check history
     if (Sequencer.sequenceHistory.indexOf(sequence) !== -1) {
@@ -214,7 +215,7 @@ var Sequencer = {
   },
 
   checkAfterSequence: function (sequence, userConditions, currentResult) {
-    var result = currentResult;
+    let result = currentResult;
 
     if (userConditions !== undefined) {
       if (userConditions.stopAfterIf !== undefined) {
@@ -228,21 +229,21 @@ var Sequencer = {
   },
 
   runSequences: function (sequences, timeline) {
-    var sequencesList = Object.keys(sequences);
+    const sequencesList = Object.keys(sequences);
+
     this.currentSequences = sequences;
     this.runTimeline = timeline;
 
     sequencesList.every(function (sequence) {
-      var sequenceResult,
-        conditions = Sequencer.currentSequences[sequence];
+      const conditions = Sequencer.currentSequences[sequence];
 
-      sequenceResult = Sequencer.checkBeforeSequence(sequence, conditions);
+      let sequenceResult = Sequencer.checkBeforeSequence(sequence, conditions);
 
       if (sequenceResult === Sequencer.ok) {
         sequenceResult = Sequencer.runSequence(sequence, timeline);
         
         if (sequenceResult === false || sequenceResult === true) {
-          HordeDebug.logScriptError("Sequencer", sequence + " : Use Sequencer.done to complete a sequence or other return values if needed (see Sequencer.js)");
+          HordeDebug.logScriptError("Sequencer", sequence + ": Use Sequencer.done to complete a sequence or other return values if needed (see Sequencer.js)");
         }
       }
 
@@ -267,10 +268,13 @@ var Sequencer = {
   runFollower: function () {
     while (!this.endGame) {
       if (this.nextSequence !== "") {
-        var sequenceToRun = this.nextSequence, sequenceResult = this.none;
+        const sequenceToRun = this.nextSequence;
+        let sequenceResult = this.none;
+
         this.nextSequence = ""; // be ready to receive next before starting
         this.runTimeline = this.nextTimeline;
         this.nextTimeline = this.none;
+
         sequenceResult = this.runSequence(sequenceToRun, this.runTimeline);
       } else {
         Pickit.pickItems();
@@ -304,7 +308,7 @@ var Sequencer = {
   },
 
   shouldSkipCurrentSequence: function () {
-    var currentSequences, conditions;
+    let currentSequences;
 
     if (this.runTimeline == this.before) {
       currentSequences = this.beforeSequences;
@@ -314,7 +318,7 @@ var Sequencer = {
       currentSequences = this.afterSequences;
     }
 
-    conditions = currentSequences[me.diff][this.currentSequence];
+    const conditions = currentSequences[me.diff][this.currentSequence];
     
     if (conditions !== undefined && conditions.skipIf !== undefined) {
       if (eval(conditions.skipIf)) {
