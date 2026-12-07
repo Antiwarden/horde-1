@@ -167,7 +167,7 @@ var Buff = {
     if (usingWaypoint) {
       // move off the waypoint
       while (getDistance(me, waypoint) < 5) {
-        let coord = CollMap.getRandCoordinate(me.x, -5, 5, me.y, -5, 5);
+        const coord = CollMap.getRandCoordinate(me.x, -5, 5, me.y, -5, 5);
 
         Pather.moveTo(coord.x, coord.y);
         //Pather.walkTo(me.x + rand(5, 15), me.y);
@@ -178,7 +178,7 @@ var Buff = {
       }
     }
 
-    let j = 0;
+    let waitCounter = 0;
 
     while (this.goBo !== 1) {
       delay(250);
@@ -190,11 +190,11 @@ var Buff = {
 
       print("Got bo-ed");
 
-      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+      if (waitCounter % 20 == 0) { // Check for Team Members every 5 seconds.
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCounter += 1;
     }
 
     if (Party.lowestAct < 2) {
@@ -215,21 +215,10 @@ var Buff = {
     if (Role.boChar) {
       delay(500);
 
-      if (me.getSkill(138)) {
-        Skill.Cast(138, 0);
-      }
-
-      if (me.getSkill(146)) {
-        Skill.Cast(146, 0);
-      }
-
-      if (me.getSkill(155)) {
-        Skill.Cast(155, 0);
-      }
-
-      if (me.getSkill(149)) {
-        Skill.Cast(149, 0);
-      }
+      me.getSkill(138) && Skill.Cast(138, 0); // Shout
+      me.getSkill(146) && Skill.Cast(146, 0); // Battle Cry
+      me.getSkill(155) && Skill.Cast(155, 0); // Battle Command
+      me.getSkill(149) && Skill.Cast(149, 0); // Battle Orders
     }
 
     return true;
@@ -251,13 +240,8 @@ var Buff = {
   },
 
   initialBo: function () {
-    if (Buff.boing === 1 && !Role.boChar) {
-      Buff.beBo(); // Very first Bo ingame?
-    }
-
-    if (Role.boChar && me.charlvl >= 24) {
-      Buff.giveBo(); // Same here?
-    }
+    Buff.boing === 1 && !Role.boChar && Buff.beBo();
+    Role.boChar && me.charlvl >= 24 && Buff.giveBo();
   },
 
   /** 
@@ -265,24 +249,30 @@ var Buff = {
    * drinks them, and returns to Catacombs Level 4.
    */
   prebuffPoisonRes: function () {
-    print("[ÿc:Buff.jsÿc0] Buying Antidote Potions from Akara");
+    //print("[ÿc:Buff.jsÿc0] Buying Antidote Potions from Akara");
 
     Town.goToTown(1);
-    Town.move("akara");
+    const akara = Town.initNPC("Shop", "buyAntidotes");
 
-    const akara = getUnit(1, "akara");
-
-    if (akara) {
-      akara.startTrade();
-
-      const akaraPots = akara.getItem(514); // 514 = Antidote Potion
-
-      for (let i = 0; i < 3; i++) {
-        akaraPots.buy();
-      }
-
-      me.cancel();
+    if (!akara) {
+      print("[ÿc:Buff.jsÿc0] Failed to open Akara's shop");
+      return false;
     }
+
+    const akaraPots = akara.getItem(514); // 514 = Antidote Potion
+
+    if (!akaraPots) {
+      print("[ÿc:Buff.jsÿc0] Cannot find Antidotes. Skipping...");
+      me.cancel();
+
+      return false;
+    }
+
+    for (let i = 0; i < 3; i++) {
+      akaraPots.buy();
+    }
+
+    me.cancel();
 
     Town.move("portalspot");
     Party.waitSynchro("buff_poison", 30000);
@@ -302,7 +292,7 @@ var Buff = {
       Pather.usePortal(37, null);
     }
 
-    print("[ÿc:Buff.jsÿc0] Done buying Antidote Potions from Akara");
+    //print("[ÿc:Buff.jsÿc0] Done buying Antidote Potions from Akara");
     return true;
   },
 
