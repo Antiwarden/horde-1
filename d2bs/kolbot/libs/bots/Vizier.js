@@ -5,18 +5,16 @@
  */
 
 function Vizier () {
-  var i, tick, seal;
-
   this.openSeal = function (id) {
     Pather.moveToPreset(108, 2, id, 4);
 
-    seal = getUnit(2, id);
+    const seal = getUnit(2, id);
 
     if (seal) {
-      for (i = 0; i < 3; i += 1) {
+      for (let i = 0; i < 3; i += 1) {
         seal.interact();
 
-        tick = getTickCount();
+        const tick = getTickCount();
 
         while (getTickCount() - tick < 500) {
           if (seal.mode) {
@@ -42,7 +40,7 @@ function Vizier () {
 
   Pather.moveToPreset(108, 2, 396, 4);
 
-  for (i = 0; i < 10; i += 1) {
+  for (let i = 0; i < 10; i += 1) {
     if (getUnit(1, getLocaleString(2851))) {
       break;
     }

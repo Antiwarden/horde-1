@@ -10,8 +10,6 @@ includeHorde();
 
 function Horde () {
   this.start = function () {
-    var i;
-
     scriptBroadcast("run prerun");
 
     Role.initRole();
@@ -25,11 +23,11 @@ function Horde () {
 
     // IP rotation data feed
     if (HordeSettings.reportIPRotation && Role.teleportingChar && !!me.gameserverip) {
-      var iprotation = Number(me.gameserverip.split(".")[3]);
+      const iprotation = Number(me.gameserverip.split(".")[3]);
 
       if (!!DataFile.getStats().QueueLength) {
-        var QueueInfo = JSON.parse(DataFile.getStats().QueueLength);
-        var realm = me.realm;
+        const QueueInfo = JSON.parse(DataFile.getStats().QueueLength);
+        let realm = me.realm;
 
         if (realm === "USEast") {
           realm = "East";
@@ -69,9 +67,9 @@ function Horde () {
     return true;
   };
 
-  addEventListener("copydata", (id, data) => {
+  addEventListener("copydata", function (id, data) {
     Communication.receiveCopyData(id, data);
-  });
+  }, this);
 
   print("prepare horde");
   this.start();

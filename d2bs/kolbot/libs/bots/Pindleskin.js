@@ -5,8 +5,6 @@
  */
 
 function Pindleskin () {
-  var anya;
-
   Town.goToTown(Config.Pindleskin.UseWaypoint ? undefined : 5);
   Town.doChores();
 
@@ -22,7 +20,7 @@ function Pindleskin () {
     Town.move(NPC.Anya);
 
     if (!Pather.getPortal(121) && me.getQuest(37, 1)) {
-      anya = getUnit(1, NPC.Anya);
+      const anya = getUnit(1, NPC.Anya);
 
       if (anya) {
         anya.openMenu();

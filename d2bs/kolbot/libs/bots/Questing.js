@@ -5,16 +5,6 @@
  */
 
 function Questing () {
-  var i, j,
-    quests = [
-      [1, "clearDen"],
-      [9, "killRadament"],
-      [17, "lamEssen"],
-      [25, "killIzual"],
-      [35, "killShenk"],
-      [37, "freeAnya"]
-    ];
-
   this.checkQuest = function (id, state) {
     sendPacket(1, 0x40);
     delay(500);
@@ -25,8 +15,6 @@ function Questing () {
   this.clearDen = function () {
     print("starting den");
 
-    var akara;
-
     if (!Town.goToTown(1) || !Pather.moveToExit([2, 8], true)) {
       throw new Error();
     }
@@ -35,9 +23,9 @@ function Questing () {
     Attack.clearLevel();
 
     Town.goToTown();
-
     Town.move(NPC.Akara);
-    akara = getUnit(1, NPC.Akara);
+
+    const akara = getUnit(1, NPC.Akara);
     akara.openMenu();
 
     me.cancel();
@@ -52,8 +40,6 @@ function Questing () {
 
     print("starting radament");
 
-    var book, atma;
-
     if (!Town.goToTown() || !Pather.useWaypoint(48, true)) {
       throw new Error();
     }
@@ -66,7 +52,7 @@ function Questing () {
 
     Attack.kill(229); // Radament
 
-    book = getUnit(4, 552);
+    const book = getUnit(4, 552);
 
     if (book) {
       Pickit.pickItem(book);
@@ -75,9 +61,9 @@ function Questing () {
     }
 
     Town.goToTown();
-
     Town.move(NPC.Atma);
-    atma = getUnit(1, NPC.Atma);
+
+    const atma = getUnit(1, NPC.Atma);
     atma.openMenu();
 
     me.cancel();
@@ -92,8 +78,6 @@ function Questing () {
 
     print("starting izual");
 
-    var tyrael;
-
     if (!Town.goToTown() || !Pather.useWaypoint(106, true)) {
       throw new Error();
     }
@@ -107,9 +91,9 @@ function Questing () {
     Attack.kill(256); // Izual
 
     Town.goToTown();
-
     Town.move(NPC.Tyrael);
-    tyrael = getUnit(1, NPC.Tyrael);
+    
+    const tyrael = getUnit(1, NPC.Tyrael);
     tyrael.openMenu();
 
     me.cancel();
@@ -128,8 +112,6 @@ function Questing () {
 
     print("starting lam essen");
 
-    var stand, book, alkor;
-
     if (!Town.goToTown() || !Pather.useWaypoint(80, true)) {
       throw new Error();
     }
@@ -140,17 +122,17 @@ function Questing () {
       throw new Error();
     }
 
-    stand = getUnit(2, 193);
+    const stand = getUnit(2, 193);
     Misc.openChest(stand);
     delay(300);
 
-    book = getUnit(4, 548);
+    const book = getUnit(4, 548);
     Pickit.pickItem(book);
 
     Town.goToTown();
-
     Town.move(NPC.Alkor);
-    alkor = getUnit(1, NPC.Alkor);
+    
+    const alkor = getUnit(1, NPC.Alkor);
     alkor.openMenu();
 
     me.cancel();
@@ -194,8 +176,6 @@ function Questing () {
 
     print("starting anya");
 
-    var anya, malah, scroll;
-
     if (!Town.goToTown() || !Pather.useWaypoint(113, true)) {
       throw new Error();
     }
@@ -208,8 +188,9 @@ function Questing () {
 
     delay(1000);
 
-    anya = getUnit(2, 558);
+    const anya = getUnit(2, 558);
     Pather.moveToUnit(anya);
+
     //anya.interact();
     sendPacket(1, 0x13, 4, 0x2, 4, anya.gid);
     delay(300);
@@ -217,9 +198,9 @@ function Questing () {
     me.cancel();
 
     Town.goToTown();
-
     Town.move(NPC.Malah);
-    malah = getUnit(1, NPC.Malah);
+
+    const malah = getUnit(1, NPC.Malah);
     malah.openMenu();
 
     me.cancel();
@@ -233,14 +214,14 @@ function Questing () {
     me.cancel();
 
     Town.goToTown();
-
     Town.move(NPC.Malah);
-    malah.openMenu();
 
+    malah.openMenu();
+    
     me.cancel();
     delay(500);
 
-    scroll = me.getItem(646);
+    const scroll = me.getItem(646);
 
     if (scroll) {
       clickItem(1, scroll);
@@ -249,19 +230,28 @@ function Questing () {
     return true;
   };
 
-  for (i = 0; i < quests.length; i += 1) {
+  const quests = [
+    [1, "clearDen"],
+    [9, "killRadament"],
+    [17, "lamEssen"],
+    [25, "killIzual"],
+    [35, "killShenk"],
+    [37, "freeAnya"]
+  ];
+
+  for (let i = 0; i < quests.length; i += 1) {
     if (me.inTown) {
       Town.doChores();
     }
 
-    for (j = 0; j < 3; j += 1) {
+    for (let j = 0; j < 3; j += 1) {
       if (!this.checkQuest(quests[i][0], 0)) {
         try {
           if (this[quests[i][1]]()) {
             break;
           }
         } catch (e) {
-          //
+          print(e);
         }
       } else {
         break;

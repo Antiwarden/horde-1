@@ -17,14 +17,7 @@ function Rusher () {
   load("tools/rushthread.js");
   delay(500);
 
-  var i, rushThread, command, master, commandSplit0,
-    commands = [],
-    sequence = [
-      "andariel", "radament", "cube", "amulet", "staff", "summoner", "duriel", "lamesen",
-      "travincal", "mephisto", "izual", "diablo", "shenk", "anya", "ancients", "baal"
-    ];
-
-  rushThread = getScript("tools/rushthread.js");
+  let rushThread = getScript("tools/rushthread.js");
 
   this.reloadThread = function () {
     rushThread = getScript("tools/rushthread.js");
@@ -41,7 +34,8 @@ function Rusher () {
   };
 
   this.getPlayerCount = function () {
-    var count = 0, party = getParty();
+    let count = 0;
+    const party = getParty();
 
     if (party) {
       do {
@@ -53,7 +47,8 @@ function Rusher () {
   };
 
   this.getPartyAct = function () {
-    var party = getParty(), minArea = 999;
+    const party = getParty();
+    let minArea = 999;
 
     do {
       if (party.name !== me.name) {
@@ -68,24 +63,15 @@ function Rusher () {
       }
     } while (party.getNext());
 
-    if (minArea <= 39) {
-      return 1;
-    }
-
-    if (minArea >= 40 && minArea <= 74) {
-      return 2;
-    }
-
-    if (minArea >= 75 && minArea <= 102) {
-      return 3;
-    }
-
-    if (minArea >= 103 && minArea <= 108) {
-      return 4;
-    }
-
+    if (minArea <= 39) return 1;
+    if (minArea >= 40 && minArea <= 74) return 2;
+    if (minArea >= 75 && minArea <= 102) return 3;
+    if (minArea >= 103 && minArea <= 108) return 4;
     return 5;
   };
+
+  const commands = [];
+  let master;
 
   this.chatEvent = function (nick, msg) {
     if (nick !== me.name) {
@@ -167,7 +153,7 @@ function Rusher () {
 
   while (true) {
     if (commands.length > 0) {
-      command = commands.shift();
+      const command = commands.shift();
 
       switch (command) {
       case "pause":
@@ -185,15 +171,22 @@ function Rusher () {
 
         break;
       default:
-        commandSplit0 = command.split(" ")[0];
+        const commandSplit0 = command.split(" ")[0];
 
         if (commandSplit0 === undefined) {
           break;
         }
 
         if (commandSplit0.toLowerCase() === "do") {
-          for (i = 0; i < sequence.length; i += 1) {
-            if (command.split(" ")[1] && sequence[i].match(command.split(" ")[1], "gi")) {
+          const sequences = [
+            "andariel", "radament", "cube", "amulet", "staff", "summoner", "duriel", "lamesen",
+            "travincal", "mephisto", "izual", "diablo", "shenk", "anya", "ancients", "baal"
+          ];
+
+          let i;
+
+          for (i = 0; i < sequences.length; i += 1) {
+            if (command.split(" ")[1] && sequences[i].match(command.split(" ")[1], "gi")) {
               this.reloadThread();
               rushThread.send(command.split(" ")[1]);
 
@@ -201,9 +194,10 @@ function Rusher () {
             }
           }
 
-          if (i === sequence.length) {
+          if (i === sequences.length) {
             say("Invalid sequence");
           }
+
         } else if (commandSplit0.toLowerCase() === "clear") {
           if (!isNaN(parseInt(command.split(" ")[1], 10))
             && parseInt(command.split(" ")[1], 10) > 0

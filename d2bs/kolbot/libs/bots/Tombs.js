@@ -10,9 +10,7 @@ function Tombs () {
   Pather.useWaypoint(46);
   Precast.doPrecast(true);
 
-  var i;
-
-  for (i = 66; i <= 72; i += 1) {
+  for (let i = 66; i <= 72; i += 1) {
     if (!Pather.moveToExit(i, true)) {
       throw new Error("Failed to move to tomb");
     }

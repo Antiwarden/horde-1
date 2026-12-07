@@ -54,7 +54,7 @@ function DiabloHelper () {
 
   // general functions
   this.getLayout = function (seal, value) {
-    var sealPreset = getPresetUnit(108, 2, seal);
+    const sealPreset = getPresetUnit(108, 2, seal);
 
     if (!seal) {
       throw new Error("Seal preset not found. Can't continue");
@@ -74,7 +74,7 @@ function DiabloHelper () {
   };
 
   this.getBoss = function (name) {
-    var i, boss, glow;
+    let glow;
 
     while (true) {
       if (!this.preattack(name)) {
@@ -88,8 +88,8 @@ function DiabloHelper () {
       }
     }
 
-    for (i = 0; i < 16; i += 1) {
-      boss = getUnit(1, name);
+    for (let i = 0; i < 16; i += 1) {
+      const boss = getUnit(1, name);
 
       if (boss) {
         return Attack.clear(40, 0, name, this.sort);
@@ -162,8 +162,7 @@ function DiabloHelper () {
   };
 
   this.diabloPrep = function () {
-    var trapCheck,
-      tick = getTickCount();
+    const tick = getTickCount();
 
     while (getTickCount() - tick < 30000) {
       if (getTickCount() - tick >= 8000) {
@@ -201,10 +200,10 @@ function DiabloHelper () {
           break;
         case 6: // Assassin
           if (Config.UseTraps) {
-            trapCheck = ClassAttack.checkTraps({ x: 7793, y: 5293 });
+            const check = ClassAttack.checkTraps({ x: 7793, y: 5293 });
 
-            if (trapCheck) {
-              ClassAttack.placeTraps({ x: 7793, y: 5293, classid: 243 }, trapCheck);
+            if (check) {
+              ClassAttack.placeTraps({ x: 7793, y: 5293, classid: 243 }, check);
 
               break;
             }
@@ -232,7 +231,7 @@ function DiabloHelper () {
   };
 
   this.preattack = function (id) {
-    var trapCheck, coords = [];
+    let coords = [];
 
     switch (id) {
     case getLocaleString(2851): // Vizier
@@ -279,9 +278,9 @@ function DiabloHelper () {
       break;
     case 6: // Assassin
       if (Config.UseTraps) {
-        trapCheck = ClassAttack.checkTraps({ x: coords[0], y: coords[1] });
+        const check = ClassAttack.checkTraps({ x: coords[0], y: coords[1] });
 
-        if (trapCheck) {
+        if (check) {
           ClassAttack.placeTraps({ x: coords[0], y: coords[1] }, 5);
 
           return true;
@@ -295,9 +294,7 @@ function DiabloHelper () {
   };
 
   this.followPath = function (path) {
-    var i;
-
-    for (i = 0; i < path.length; i += 2) {
+    for (let i = 0; i < path.length; i += 2) {
       if (this.cleared.length) {
         this.clearStrays();
       }
@@ -322,14 +319,13 @@ function DiabloHelper () {
       return false;
     } */
 
-    var i,
-      oldPos = { x: me.x, y: me.y },
-      monster = getUnit(1);
+    const oldPos = { x: me.x, y: me.y };
+    const monster = getUnit(1);
 
     if (monster) {
       do {
         if (Attack.checkMonster(monster)) {
-          for (i = 0; i < this.cleared.length; i += 1) {
+          for (let i = 0; i < this.cleared.length; i += 1) {
             if (getDistance(monster, this.cleared[i][0], this.cleared[i][1]) < 30
               && Attack.validSpot(monster.x, monster.y)
             ) {
@@ -362,10 +358,10 @@ function DiabloHelper () {
   this.starToInfA = [7809, 5268, 7834, 5306, 7852, 5280, 7852, 5310, 7869, 5294, 7895, 5295, 7919, 5290];
   this.starToInfB = [7809, 5268, 7834, 5306, 7852, 5280, 7852, 5310, 7869, 5294, 7895, 5274, 7927, 5275, 7932, 5297, 7923, 5313];
 
-  var i, party;
-
   // start
   Town.doChores();
+
+  let party;
 
   if (Config.DiabloHelper.SkipIfBaal) {
     AreaInfoLoop:
@@ -403,6 +399,8 @@ function DiabloHelper () {
 
   Pather.useWaypoint(Config.RandomPrecast ? "random" : 107);
   Precast.doPrecast(true);
+
+  let i; // polling iterator
 
   if (Config.DiabloHelper.SkipTP) {
     if (me.area !== 107) {

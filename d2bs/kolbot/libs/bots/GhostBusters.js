@@ -6,15 +6,13 @@
 
 function GhostBusters () {
   this.clearGhosts = function () {
-    var room, result, rooms, monster, monList;
-
-    room = getRoom();
+    let room = getRoom();
 
     if (!room) {
       return false;
     }
 
-    rooms = [];
+    const rooms = [];
 
     do {
       rooms.push([room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2]);
@@ -24,13 +22,13 @@ function GhostBusters () {
       rooms.sort(Sort.points);
       room = rooms.shift();
 
-      result = Pather.getNearestWalkable(room[0], room[1], 15, 2);
+      const result = Pather.getNearestWalkable(room[0], room[1], 15, 2);
 
       if (result) {
         Pather.moveTo(result[0], result[1], 3);
 
-        monList = [];
-        monster = getUnit(1);
+        const monList = [];
+        const monster = getUnit(1);
 
         if (monster) {
           do {
@@ -51,13 +49,11 @@ function GhostBusters () {
     return true;
   };
 
-  this.cellar = function () { // black marsh wp
-    var i;
-
-    Pather.useWaypoint(6);
+  this.cellar = function () {
+    Pather.useWaypoint(6); // Black Marsh
     Precast.doPrecast(true);
 
-    for (i = 20; i <= 25; i += 1) {
+    for (let i = 20; i <= 25; i += 1) {
       Pather.moveToExit(i, true);
       this.clearGhosts();
     }
@@ -65,13 +61,11 @@ function GhostBusters () {
     return true;
   };
 
-  this.jail = function () { // gonna use inner cloister wp and travel backwards
-    var i;
-
-    Pather.useWaypoint(32);
+  this.jail = function () {
+    Pather.useWaypoint(32); // Inner Cloister
     Precast.doPrecast(true);
 
-    for (i = 31; i >= 29; i -= 1) {
+    for (let i = 31; i >= 29; i -= 1) {
       Pather.moveToExit(i, true);
       this.clearGhosts();
     }
@@ -79,8 +73,8 @@ function GhostBusters () {
     return true;
   };
 
-  this.cathedral = function () { // inner cloister wp
-    Pather.useWaypoint(32);
+  this.cathedral = function () {
+    Pather.useWaypoint(32); // Inner Cloister
     Precast.doPrecast(true);
 
     Pather.moveToExit(33, true);
@@ -89,13 +83,11 @@ function GhostBusters () {
     return true;
   };
 
-  this.tombs = function () { // canyon wp
-    var i;
-
-    Pather.useWaypoint(46);
+  this.tombs = function () {
+    Pather.useWaypoint(46); // Canyon of the Magi
     Precast.doPrecast(true);
 
-    for (i = 66; i <= 72; i += 1) {
+    for (let i = 66; i <= 72; i += 1) {
       Pather.moveToExit(i, true);
       this.clearGhosts();
       Pather.moveToExit(46, true);
@@ -104,11 +96,11 @@ function GhostBusters () {
     return true;
   };
 
-  this.flayerDungeon = function () { // flayer jungle wp
-    var areas = [88, 89, 91];
-
-    Pather.useWaypoint(78);
+  this.flayerDungeon = function () {
+    Pather.useWaypoint(78); // Flayer Jungle
     Precast.doPrecast(true);
+
+    const areas = [88, 89, 91];
 
     while (areas.length) {
       Pather.moveToExit(areas.shift(), true);
@@ -118,41 +110,41 @@ function GhostBusters () {
     return true;
   };
 
-  this.crystalinePassage = function () { // crystaline passage wp
-    Pather.useWaypoint(113);
+  this.crystalinePassage = function () {
+    Pather.useWaypoint(113); // Crystaline Passage
     Precast.doPrecast(true);
 
     this.clearGhosts();
-    Pather.moveToExit(114, true); // frozen river
+    Pather.moveToExit(114, true); // Frozen River
     this.clearGhosts();
 
     return true;
   };
 
-  this.glacialTrail = function () { // glacial trail wp
-    Pather.useWaypoint(115);
+  this.glacialTrail = function () {
+    Pather.useWaypoint(115); // Glacial Trail
     Precast.doPrecast(true);
 
     this.clearGhosts();
-    Pather.moveToExit(116, true); // drifter
+    Pather.moveToExit(116, true); // Drifter Cavern
     this.clearGhosts();
 
     return true;
   };
 
-  this.icyCellar = function () { // glacial trail wp
-    Pather.useWaypoint(118);
+  this.icyCellar = function () {
+    Pather.useWaypoint(118); // Glacial Trail
     Precast.doPrecast(true);
 
-    Pather.moveToExit(119, true); // drifter
+    Pather.moveToExit(119, true); // Drifter Cavern
     this.clearGhosts();
 
     return true;
   };
 
-  var i, sequence = ["cellar", "jail", "cathedral", "tombs", "flayerDungeon", "crystalinePassage", "glacialTrail", "icyCellar"];
+  const sequence = ["cellar", "jail", "cathedral", "tombs", "flayerDungeon", "crystalinePassage", "glacialTrail", "icyCellar"];
 
-  for (i = 0; i < sequence.length; i += 1) {
+  for (let i = 0; i < sequence.length; i += 1) {
     Town.doChores();
 
     try {

@@ -5,11 +5,7 @@
  */
 
 function Baal () {
-  var portal, tick;
-
   this.preattack = function () {
-    var check;
-
     switch (me.classid) {
     case 1: // Sorceress
       switch (Config.AttackSkill[3]) {
@@ -48,7 +44,7 @@ function Baal () {
       break;
     case 6: // Assassin
       if (Config.UseTraps) {
-        check = ClassAttack.checkTraps({ x: 15094, y: 5028 });
+        const check = ClassAttack.checkTraps({ x: 15094, y: 5028 });
 
         if (check) {
           return ClassAttack.placeTraps({ x: 15094, y: 5028 }, 5);
@@ -66,7 +62,7 @@ function Baal () {
   };
 
   this.checkThrone = function () {
-    var monster = getUnit(1);
+    const monster = getUnit(1);
 
     if (monster) {
       do {
@@ -99,12 +95,9 @@ function Baal () {
   };
 
   this.clearThrone = function () {
-    var i, monster,
-      monList = [],
-      pos = [15094, 5022, 15094, 5041, 15094, 5060, 15094, 5041, 15094, 5022];
-
     if (Config.AvoidDolls) {
-      monster = getUnit(1, 691);
+      const monList = [];
+      const monster = getUnit(1, 691);
 
       if (monster) {
         do {
@@ -125,14 +118,16 @@ function Baal () {
       }
     }
 
-    for (i = 0; i < pos.length; i += 2) {
+    const pos = [15094, 5022, 15094, 5041, 15094, 5060, 15094, 5041, 15094, 5022];
+
+    for (let i = 0; i < pos.length; i += 2) {
       Pather.moveTo(pos[i], pos[i + 1]);
       Attack.clear(25);
     }
   };
 
   this.checkHydra = function () {
-    var hydra = getUnit(1, getLocaleString(3325));
+    const hydra = getUnit(1, getLocaleString(3325));
 
     if (hydra) {
       do {
@@ -156,8 +151,9 @@ function Baal () {
   };
 
   this.announce = function () {
-    var count, string, souls, dolls,
-      monster = getUnit(1);
+    let count, souls, dolls;
+
+    const monster = getUnit(1);
 
     if (monster) {
       count = 0;
@@ -178,6 +174,8 @@ function Baal () {
         }
       } while (monster.getNext());
     }
+
+    let string;
 
     if (count > 30) {
       string = "DEADLY!!!" + " " + count + " monster" + (count > 1 ? "s " : " ") + "nearby.";
@@ -250,7 +248,7 @@ function Baal () {
     Precast.doPrecast(true);
   }
 
-  tick = getTickCount();
+  let tick = getTickCount();
 
   Pather.moveTo(15094, me.classid === 3 ? 5029 : 5038);
 
@@ -328,7 +326,7 @@ function Baal () {
       delay(500);
     }
 
-    portal = getUnit(2, 563);
+    const portal = getUnit(2, 563);
 
     if (portal) {
       Pather.usePortal(null, null, portal);

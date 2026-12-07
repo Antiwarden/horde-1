@@ -1,6 +1,6 @@
 function SealLeader () {
   this.getLayout = function (seal, value) {
-    var sealPreset = getPresetUnit(108, 2, seal);
+    const sealPreset = getPresetUnit(108, 2, seal);
 
     if (!seal) {
       throw new Error("Seal preset not found");
@@ -20,10 +20,10 @@ function SealLeader () {
   };
 
   this.getBoss = function (name) {
-    var i, boss, glow = getUnit(2, 131);
+    const glow = getUnit(2, 131);
 
-    for (i = 0; i < 16; i += 1) {
-      boss = getUnit(1, name);
+    for (let i = 0; i < 16; i += 1) {
+      const boss = getUnit(1, name);
 
       if (boss) {
         this.chaosPreattack(name, 8);
@@ -38,8 +38,6 @@ function SealLeader () {
   };
 
   this.chaosPreattack = function (name, amount) {
-    var i, n, target, positions;
-
     switch (me.classid) {
     case 0: // Amazon
       break;
@@ -48,18 +46,21 @@ function SealLeader () {
     case 2: // Necromancer
       break;
     case 3: // Paladin
-      target = getUnit(1, name);
+      const target = getUnit(1, name);
 
       if (!target) {
         return;
       }
 
-      positions = [[6, 11], [0, 8], [8, -1], [-9, 2], [0, -11], [8, -8]];
+      const positions = [[6, 11], [0, 8], [8, -1], [-9, 2], [0, -11], [8, -8]];
+      let i;
 
       for (i = 0; i < positions.length; i += 1) {
         if (Attack.validSpot(target.x + positions[i][0], target.y + positions[i][1])) { // check if we can move there
           Pather.moveTo(target.x + positions[i][0], target.y + positions[i][1]);
           Skill.setSkill(Config.AttackSkill[2], 0);
+
+          let n;
 
           for (n = 0; n < amount; n += 1) {
             Skill.cast(Config.AttackSkill[1], 1);
@@ -80,7 +81,7 @@ function SealLeader () {
   };
 
   this.diabloPrep = function () {
-    var trapCheck, tick = getTickCount();
+    const tick = getTickCount();
 
     while (getTickCount() - tick < 17500) {
       if (getTickCount() - tick >= 8000) {
@@ -118,7 +119,7 @@ function SealLeader () {
           break;
         case 6: // Assassin
           if (Config.UseTraps) {
-            trapCheck = ClassAttack.checkTraps({ x: 7793, y: 5293 });
+            const trapCheck = ClassAttack.checkTraps({ x: 7793, y: 5293 });
 
             if (trapCheck) {
               ClassAttack.placeTraps({ x: 7793, y: 5293, classid: 243 }, trapCheck);
@@ -147,16 +148,16 @@ function SealLeader () {
   };
 
   this.openSeal = function (classid) {
-    var i, j, seal;
-
-    for (i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       Pather.moveToPreset(108, 2, classid, classid === 394 ? 5 : 2, classid === 394 ? 5 : 0);
 
       if (i > 1) {
         Attack.clear(10);
       }
 
-      for (j = 0; j < 3; j += 1) {
+      let seal;
+
+      for (let j = 0; j < 3; j += 1) {
         seal = getUnit(2, classid);
 
         if (seal) {

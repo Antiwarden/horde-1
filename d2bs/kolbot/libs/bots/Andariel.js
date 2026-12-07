@@ -6,7 +6,7 @@
 
 function Andariel () {
   this.killAndariel = function () {
-    var i, target = getUnit(1, 156);
+    const target = getUnit(1, 156);
 
     if (!target) {
       throw new Error("Andariel not found.");
@@ -17,7 +17,7 @@ function Andariel () {
       say("kill " + 156);
     }
 
-    for (i = 0; i < 300; i += 1) {
+    for (let i = 0; i < 300; i += 1) {
       ClassAttack.doAttack(target);
 
       if (target.dead) {

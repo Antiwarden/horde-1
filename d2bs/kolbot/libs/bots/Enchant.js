@@ -5,10 +5,12 @@
  */
 
 function Enchant () {
-  var command, hostile, nick, spot, tick, s, m,
-    startTime = getTickCount(),
-    shitList = [],
-    greet = [];
+  const startTime = getTickCount();
+  const greet = [];
+
+  let shitList = [];
+
+  let currentCommand;
 
   this.enchant = function (nick) {
     if (!Misc.inMyParty(nick)) {
@@ -17,7 +19,7 @@ function Enchant () {
       return false;
     }
 
-    var partyUnit, unit = getUnit(0, nick);
+    let unit = getUnit(0, nick);
 
     if (getDistance(me, unit) > 35) {
       say("Get closer.");
@@ -26,7 +28,7 @@ function Enchant () {
     }
 
     if (!unit) {
-      partyUnit = getParty(nick);
+      const partyUnit = getParty(nick);
 
       // wait until party area is readable?
       if ([40, 75, 103, 109].indexOf(partyUnit.area) > -1) {
@@ -73,12 +75,10 @@ function Enchant () {
   };
 
   this.autoChant = function () {
-    var unit,
-      chanted = [];
+    const chanted = [];
+    let unit = getUnit(0);
 
     // Player
-    unit = getUnit(0);
-
     if (unit) {
       do {
         if (unit.name !== me.name
@@ -118,25 +118,22 @@ function Enchant () {
   };
 
   this.getLeg = function () {
-    var i, portal, wirt, leg, gid, wrongLeg;
-
     if (me.getItem(88)) {
       return me.getItem(88);
     }
 
     if (!Config.Enchant.GetLeg) {
-      leg = getUnit(4, 88);
+      const leg = getUnit(4, 88);
+      let wrongLeg;
 
       if (leg) {
         do {
           if (leg.name.indexOf("ÿc1") > -1) {
             wrongLeg = true;
           } else if (getDistance(me, leg) <= 15) {
-            gid = leg.gid;
-
             Pickit.pickItem(leg);
 
-            return me.getItem(-1, -1, gid);
+            return me.getItem(-1, -1, leg.gid);
           }
         } while (leg.getNext());
       }
@@ -150,7 +147,9 @@ function Enchant () {
     Precast.doPrecast(true);
     Pather.moveToPreset(me.area, 1, 737, 8, 8);
 
-    for (i = 0; i < 6; i += 1) {
+    let portal;
+
+    for (let i = 0; i < 6; i += 1) {
       portal = Pather.getPortal(38);
 
       if (portal) {
@@ -171,21 +170,19 @@ function Enchant () {
 
     Pather.moveTo(25048, 5177);
 
-    wirt = getUnit(2, 268);
+    const wirt = getUnit(2, 268);
 
-    for (i = 0; i < 8; i += 1) {
+    for (let i = 0; i < 8; i += 1) {
       wirt.interact();
       delay(500);
 
-      leg = getUnit(4, 88);
+      const leg = getUnit(4, 88);
 
       if (leg) {
-        gid = leg.gid;
-
         Pickit.pickItem(leg);
         Town.goToTown();
 
-        return me.getItem(-1, -1, gid);
+        return me.getItem(-1, -1, leg.gid);
       }
     }
 
@@ -196,10 +193,8 @@ function Enchant () {
   };
 
   this.getTome = function () {
-    var tome, akara, myTome;
-
-    myTome = me.findItem("tbk", 0, 3);
-    tome = me.getItem("tbk");
+    let myTome = me.findItem("tbk", 0, 3);
+    let tome = me.getItem("tbk");
 
     // In case of 2 tomes or tome stuck in cube
     if (tome) {
@@ -211,7 +206,7 @@ function Enchant () {
     }
 
     Town.move(NPC.Akara);
-    akara = getUnit(1, NPC.Akara);
+    let akara = getUnit(1, NPC.Akara);
 
     if (!akara || akara.area !== me.area || getDistance(me, akara) > 20) {
       say("Akara not found.");
@@ -293,15 +288,13 @@ function Enchant () {
       break;
     }
 
-    var i, leg, tome;
-
-    leg = this.getLeg();
+    const leg = this.getLeg();
 
     if (!leg) {
       return false;
     }
 
-    tome = this.getTome();
+    const tome = this.getTome();
 
     if (!tome) {
       return false;
@@ -319,7 +312,7 @@ function Enchant () {
     transmute();
     delay(500);
 
-    for (i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       if (Pather.getPortal(39)) {
         return true;
       }
@@ -362,8 +355,6 @@ function Enchant () {
       return false;
     }
 
-    var i, act, timeout, wpList;
-
     switch (this.getWpNick(nick)) {
     case "maxrequests":
       say(nick + ", you have spent all your waypoint requests for this game.");
@@ -379,7 +370,9 @@ function Enchant () {
       break;
     }
 
-    act = this.getPlayerAct(nick);
+    let wpList;
+
+    const act = this.getPlayerAct(nick);
 
     switch (act) {
     case 1:
@@ -405,7 +398,7 @@ function Enchant () {
     }
 
     MainLoop:
-    for (i = 0; i < wpList.length; i += 1) {
+    for (let i = 0; i < wpList.length; i += 1) {
       if (this.checkHostiles()) {
         break;
       }
@@ -415,7 +408,9 @@ function Enchant () {
         Pather.makePortal();
         say(getArea().name + " TP up");
 
-        for (timeout = 0; timeout < 20; timeout += 1) {
+        let timeout = 0;
+
+        for (; timeout < 20; timeout += 1) {
           if (getUnit(0, nick)) {
             break;
           }
@@ -446,7 +441,7 @@ function Enchant () {
   };
 
   this.getPlayerAct = function (name) {
-    var unit = getParty();
+    const unit = getParty();
 
     if (unit) {
       do {
@@ -476,7 +471,8 @@ function Enchant () {
   };
 
   this.checkHostiles = function () {
-    var rval = false, party = getParty();
+    const party = getParty();
+    let rval = false;
 
     if (party) {
       do {
@@ -494,11 +490,13 @@ function Enchant () {
   };
 
   this.floodCheck = function (command) {
-    var cmd = command[0], nick = command[1];
+    const nick = command[1];
 
     if (!nick) { // ignore overhead messages
       return true;
     }
+
+    const cmd = command[0];
 
     if ([
       "help",
@@ -548,7 +546,7 @@ function Enchant () {
   };
 
   function ChatEvent (nick, msg) {
-    command = [msg, nick];
+    currentCommand = [msg, nick];
   }
 
   function GreetEvent (mode, param1, param2, name1, name2) {
@@ -573,17 +571,17 @@ function Enchant () {
   Town.goToTown(1);
   Town.move("portalspot");
 
-  spot = {
+  const spot = {
     x: me.x,
     y: me.y
   };
 
   while (true) {
     while (greet.length > 0) {
-      nick = greet.shift();
+      const greetedNick = greet.shift();
 
-      if (shitList.indexOf(nick) === -1) {
-        say("Welcome, " + nick + "! For a list of commands say 'help'");
+      if (shitList.indexOf(greetedNick) === -1) {
+        say("Welcome, " + greetedNick + "! For a list of commands say 'help'");
       }
     }
 
@@ -591,13 +589,15 @@ function Enchant () {
       Pather.moveTo(spot.x, spot.y);
     }
 
-    if (command && !this.floodCheck(command)) {
-      switch (command[0].toLowerCase()) {
+    if (currentCommand && !this.floodCheck(currentCommand)) {
+      let tick, minutes, seconds, hasHostiles;
+
+      switch (currentCommand[0].toLowerCase()) {
       case "help":
         this.checkHostiles();
 
-        if (shitList.indexOf(command[1]) > -1) {
-          say("No " + command[0] + " for the shitlisted.");
+        if (shitList.indexOf(currentCommand[1]) > -1) {
+          say("No " + currentCommand[0] + " for the shitlisted.");
 
           break;
         }
@@ -616,59 +616,59 @@ function Enchant () {
         break;
       case "timeleft":
         tick = Config.Enchant.GameLength * 6e4 - getTickCount() + startTime;
-        m = Math.floor(tick / 60000);
-        s = Math.floor((tick / 1000) % 60);
+        minutes = Math.floor(tick / 60000);
+        seconds = Math.floor((tick / 1000) % 60);
 
-        say("Time left: " + (m ? m + " minute" + (m > 1 ? "s" : "") + ", " : "") + s + " second" + (s > 1 ? "s." : "."));
+        say("Time left: " + (minutes ? minutes + " minute" + (minutes > 1 ? "s" : "") + ", " : "") + seconds + " second" + (seconds > 1 ? "s." : "."));
 
         break;
       case Config.Enchant.Triggers[0].toLowerCase(): // chant
         this.checkHostiles();
 
-        if (shitList.indexOf(command[1]) > -1) {
+        if (shitList.indexOf(currentCommand[1]) > -1) {
           say("No chant for the shitlisted.");
 
           break;
         }
 
-        this.enchant(command[1]);
+        this.enchant(currentCommand[1]);
 
         break;
       case Config.Enchant.Triggers[1].toLowerCase(): // cows
-        hostile = this.checkHostiles();
+        this.checkHostiles();
 
-        if (shitList.indexOf(command[1]) > -1) {
+        if (shitList.indexOf(currentCommand[1]) > -1) {
           say("No cows for the shitlisted.");
 
           break;
         }
 
-        this.openPortal(command[1]);
+        this.openPortal(currentCommand[1]);
         me.cancel();
 
         break;
       case Config.Enchant.Triggers[2].toLowerCase(): // wps
-        hostile = this.checkHostiles();
+        hasHostiles = this.checkHostiles();
 
-        if (shitList.indexOf(command[1]) > -1) {
+        if (shitList.indexOf(currentCommand[1]) > -1) {
           say("No waypoints for the shitlisted.");
 
           break;
         }
 
-        if (hostile) {
+        if (hasHostiles) {
           say("Command disabled because of hostiles.");
 
           break;
         }
 
-        this.giveWps(command[1]);
+        this.giveWps(currentCommand[1]);
 
         break;
       }
     }
 
-    command = "";
+    currentCommand = "";
 
     if (me.act > 1) {
       Town.goToTown(1);

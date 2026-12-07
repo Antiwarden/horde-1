@@ -5,8 +5,6 @@
  */
 
 function Eldritch () {
-  var chest;
-
   Town.doChores();
 
   Pather.useWaypoint(111);
@@ -16,7 +14,7 @@ function Eldritch () {
   Attack.clear(15, 0, getLocaleString(22500)); // Eldritch the Rectifier
 
   if (Config.Eldritch.OpenChest) {
-    chest = getPresetUnit(me.area, 2, 455);
+    let chest = getPresetUnit(me.area, 2, 455);
 
     if (chest) {
       Pather.moveToUnit(chest);

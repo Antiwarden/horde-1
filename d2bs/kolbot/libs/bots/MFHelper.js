@@ -5,16 +5,14 @@
  */
 
 function MFHelper () {
-  var i, player, playerAct, split,
-    oldCommand = "",
-    command = "";
+  let player, oldCommand = "", command = "";
 
   function ChatEvent (name, msg) {
     if (!player) {
-      var i, match = ["kill", "clearlevel", "clear", "quit", "cows", "council"];
+      const match = ["kill", "clearlevel", "clear", "quit", "cows", "council"];
 
       if (msg) {
-        for (i = 0; i < match.length; i += 1) {
+        for (let i = 0; i < match.length; i += 1) {
           if (msg.match(match[i])) {
             player = this.findPlayer(name);
 
@@ -30,65 +28,50 @@ function MFHelper () {
   }
 
   this.findPlayer = function (name) {
-    var party = getParty();
+    const partyUnit = getParty();
 
-    if (party) {
+    if (partyUnit) {
       do {
-        if (party.name !== me.name && party.name === name) {
-          return party;
+        if (partyUnit.name !== me.name && partyUnit.name === name) {
+          return partyUnit;
         }
-      } while (party.getNext());
+      } while (partyUnit.getNext());
     }
 
     return false;
   };
 
-  this.getPlayerAct = function (player) {
-    if (player.area > 0 && player.area <= 39) {
-      return 1;
-    }
-
-    if (player.area >= 40 && player.area <= 74) {
-      return 2;
-    }
-
-    if (player.area >= 75 && player.area <= 102) {
-      return 3;
-    }
-
-    if (player.area >= 103 && player.area <= 108) {
-      return 4;
-    }
-
-    if (player.area >= 109) {
-      return 5;
-    }
+  this.getPlayerAct = function (partyUnit) {
+    if (partyUnit.area > 0 && partyUnit.area <= 39) return 1;
+    if (partyUnit.area >= 40 && partyUnit.area <= 74) return 2;
+    if (partyUnit.area >= 75 && partyUnit.area <= 102) return 3;
+    if (partyUnit.area >= 103 && partyUnit.area <= 108) return 4;
+    if (partyUnit.area >= 109) return 5;
 
     return false;
   };
 
   this.buildCowRooms = function () {
-    var i, j, room, kingPreset, badRooms, badRooms2,
-      finalRooms = [],
-      indexes = [];
+    const indices = [];
 
-    kingPreset = getPresetUnit(me.area, 1, 773);
-    badRooms = getRoom(kingPreset.roomx * 5 + kingPreset.x, kingPreset.roomy * 5 + kingPreset.y).getNearby();
+    const kingPreset = getPresetUnit(me.area, 1, 773);
+    const badRooms = getRoom(kingPreset.roomx * 5 + kingPreset.x, kingPreset.roomy * 5 + kingPreset.y).getNearby();
 
-    for (i = 0; i < badRooms.length; i += 1) {
-      badRooms2 = badRooms[i].getNearby();
+    for (let i = 0; i < badRooms.length; i += 1) {
+      const badRooms2 = badRooms[i].getNearby();
 
-      for (j = 0; j < badRooms2.length; j += 1) {
-        if (indexes.indexOf(badRooms2[j].x.toString() + badRooms2[j].y.toString()) === -1) {
-          indexes.push(badRooms2[j].x.toString() + badRooms2[j].y.toString());
+      for (let j = 0; j < badRooms2.length; j += 1) {
+        if (indices.indexOf(badRooms2[j].x.toString() + badRooms2[j].y.toString()) === -1) {
+          indices.push(badRooms2[j].x.toString() + badRooms2[j].y.toString());
         }
       }
     }
 
-    room = getRoom();
+    const finalRooms = [];
+    const room = getRoom();
 
     do {
-      if (indexes.indexOf(room.x.toString() + room.y.toString()) === -1) {
+      if (indices.indexOf(room.x.toString() + room.y.toString()) === -1) {
         finalRooms.push([room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2]);
       }
     } while (room.getNext());
@@ -97,14 +80,16 @@ function MFHelper () {
   };
 
   this.clearCowLevel = function () {
-    var room, result, myRoom,
-      rooms = this.buildCowRooms();
+    const rooms = this.buildCowRooms();
+    let myRoom;
 
     function RoomSort (a, b) {
       return getDistance(myRoom[0], myRoom[1], a[0], a[1]) - getDistance(myRoom[0], myRoom[1], b[0], b[1]);
     }
 
     while (rooms.length > 0) {
+      let room;
+
       // get the first room + initialize myRoom var
       if (!myRoom) {
         room = getRoom(me.x, me.y);
@@ -121,7 +106,7 @@ function MFHelper () {
       rooms.sort(RoomSort);
       room = rooms.shift();
 
-      result = Pather.getNearestWalkable(room[0], room[1], 10, 2);
+      const result = Pather.getNearestWalkable(room[0], room[1], 10, 2);
 
       if (result) {
         Pather.moveTo(result[0], result[1], 3);
@@ -141,7 +126,9 @@ function MFHelper () {
   Town.move("portalspot");
 
   if (Config.Leader) {
-    for (i = 0; i < 30; i += 1) {
+    let attempts = 0;
+
+    for (; attempts < 30; attempts += 1) {
       if (Misc.inMyParty(Config.Leader)) {
         break;
       }
@@ -149,7 +136,7 @@ function MFHelper () {
       delay(1000);
     }
 
-    if (i === 30) {
+    if (attempts === 30) {
       throw new Error("MFHelper: Leader not partied");
     }
 
@@ -164,7 +151,7 @@ function MFHelper () {
         delay(100);
       }
 
-      playerAct = this.getPlayerAct(player);
+      const playerAct = this.getPlayerAct(player);
 
       if (playerAct && playerAct !== me.act) {
         Town.goToTown(playerAct);
@@ -182,9 +169,9 @@ function MFHelper () {
         if (command.indexOf("kill") > -1) {
           print("ÿc4MFHelperÿc0: Kill");
 
-          split = command.split("kill ")[1];
+          let split = command.split("kill ")[1];
 
-          for (i = 0; i < 5; i += 1) {
+          for (let i = 0; i < 5; i += 1) {
             if (Pather.usePortal(player.area, player.name)) {
               break;
             }
@@ -219,7 +206,7 @@ function MFHelper () {
         } else if (command.indexOf("clearlevel") > -1) {
           print("ÿc4MFHelperÿc0: Clear Level");
 
-          for (i = 0; i < 5; i += 1) {
+          for (let i = 0; i < 5; i += 1) {
             if (Pather.usePortal(player.area, player.name)) {
               break;
             }
@@ -242,9 +229,9 @@ function MFHelper () {
         } else if (command.indexOf("clear") > -1) {
           print("ÿc4MFHelperÿc0: Clear");
 
-          split = command.split("clear ")[1];
+          let split = command.split("clear ")[1];
 
-          for (i = 0; i < 5; i += 1) {
+          for (let i = 0; i < 5; i += 1) {
             if (Pather.usePortal(player.area, player.name)) {
               break;
             }
@@ -277,10 +264,11 @@ function MFHelper () {
           
         } else if (command.indexOf("quit") > -1) {
           break MainLoop;
+
         } else if (command.indexOf("cows") > -1) {
           print("ÿc4MFHelperÿc0: Clear Cows");
 
-          for (i = 0; i < 5; i += 1) {
+          for (let i = 0; i < 5; i += 1) {
             if (Town.goToTown(1) && Pather.usePortal(39)) {
               break;
             }
@@ -305,7 +293,7 @@ function MFHelper () {
         } else if (command.indexOf("council") > -1) {
           print("ÿc4MFHelperÿc0: Kill Council");
 
-          for (i = 0; i < 5; i += 1) {
+          for (let i = 0; i < 5; i += 1) {
             if (Pather.usePortal(player.area, player.name)) {
               break;
             }
@@ -320,6 +308,7 @@ function MFHelper () {
             if (!Pather.usePortal(null, player.name)) {
               Town.goToTown();
             }
+            
           } else {
             print("Failed to use portal.");
           }

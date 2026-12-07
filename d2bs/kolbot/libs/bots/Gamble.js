@@ -5,9 +5,7 @@
  */
 
 function Gamble () {
-  var gold,
-    info = Gambling.getInfo(),
-    needGold = false;
+  const info = Gambling.getInfo();
 
   if (!info) {
     throw new Error("Bad Gambling System config.");
@@ -15,6 +13,8 @@ function Gamble () {
 
   me.maxgametime = 0;
   Town.goToTown(1);
+
+  let needGold = false;
 
   addEventListener("copydata", function (mode, msg) {
     if (needGold && mode === 0 && info.goldFinders.indexOf(msg) > -1) {
@@ -40,7 +40,7 @@ function Gamble () {
 
         Town.stash();
 
-        gold = getUnit(4, 523, 3);
+        const gold = getUnit(4, 523, 3);
 
         if (!gold || !Pickit.canPick(gold)) {
           break;

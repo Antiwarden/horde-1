@@ -56,16 +56,12 @@
 */
 
 function Follower () {
-  var i, j, stop, leader, leaderUnit, charClass, piece, skill, result, unit, player, coord,
-    commanders = [Config.Leader],
-    attack = true,
-    openContainers = true,
-    classes = ["amazon", "sorceress", "necromancer", "paladin", "barbarian", "druid", "assassin"],
-    action = "";
+  const commanders = [Config.Leader];
+  let stop, leader, leaderUnit, attack = true, action = "";
 
   // Get leader's Party Unit
   this.getLeader = function (name) {
-    var player = getParty();
+    const player = getParty();
 
     if (player) {
       do {
@@ -80,7 +76,7 @@ function Follower () {
 
   // Get leader's Unit
   this.getLeaderUnit = function (name) {
-    var player = getUnit(0, name);
+    const player = getUnit(0, name);
 
     if (player) {
       do {
@@ -120,24 +116,23 @@ function Follower () {
       return false;
     }
 
-    var i, target,
-      exits = getArea().exits;
+    const exits = getArea().exits;
 
-    for (i = 0; i < exits.length; i += 1) {
+    for (let i = 0; i < exits.length; i += 1) {
       if (exits[i].target === area) {
         return 1;
       }
     }
 
     if (unit.inTown) {
-      target = getUnit(2, "waypoint");
+      const target = getUnit(2, "waypoint");
 
       if (target && getDistance(me, target) < 20) {
         return 3;
       }
     }
 
-    target = getUnit(2, "portal");
+    const target = getUnit(2, "portal");
 
     if (target) {
       do {
@@ -165,10 +160,10 @@ function Follower () {
 
     // Throne of Destruction -> Baal's Chamber
     if (me.area === 131 && area === 132) {
-      target = getUnit(2, 563);
+      const thronePortal = getUnit(2, 563);
 
-      if (target) {
-        Pather.usePortal(null, null, target);
+      if (thronePortal) {
+        Pather.usePortal(null, null, thronePortal);
 
         return 4;
       }
@@ -193,7 +188,7 @@ function Follower () {
       return false;
     }
 
-    var npc, names;
+    let names;
 
     switch (me.act) {
     case 1:
@@ -230,7 +225,7 @@ function Follower () {
       return false;
     }
 
-    npc = getUnit(1);
+    const npc = getUnit(1);
 
     if (npc) {
       do {
@@ -253,9 +248,8 @@ function Follower () {
 
   // Change act after completing last act quest
   this.changeAct = function (act) {
-    var npc, preArea, target;
-
-    preArea = me.area;
+    const preArea = me.area;
+    let npc, target;
 
     switch (act) {
     case 2:
@@ -380,9 +374,8 @@ function Follower () {
       delay(40);
     }
 
-    var status,
-      pickList = [],
-      item = getUnit(4);
+    const pickList = [];
+    const item = getUnit(4);
 
     if (item) {
       do {
@@ -399,13 +392,13 @@ function Follower () {
     pickList.sort(Pickit.sortItems);
 
     while (pickList.length > 0) {
-      item = pickList.shift();
+      const pickedItem = pickList.shift();
 
-      if (item && copyUnit(item).x) {
-        status = Pickit.checkItem(item).result;
+      if (pickedItem && copyUnit(pickedItem).x) {
+        const status = Pickit.checkItem(pickedItem).result;
 
-        if (status && Pickit.canPick(item)) {
-          Pickit.pickItem(item, status);
+        if (status && Pickit.canPick(pickedItem)) {
+          Pickit.pickItem(pickedItem, status);
         }
       }
     }
@@ -414,25 +407,22 @@ function Follower () {
   };
 
   this.openContainers = function (range) {
-    var unit, ox, oy,
-      unitList = [],
-      containers = [
-        "chest", "loose rock", "hidden stash", "loose boulder",
-        "corpseonstick", "casket", "armorstand", "weaponrack",
-        "barrel", "holeanim", "roguecorpse", "ratnest", "corpse",
-        "goo pile", "largeurn", "urn", "chest3", "jug", "skeleton",
-        "guardcorpse", "sarcophagus", "cocoon", "basket", "stash",
-        "hollow log", "hungskeleton", "pillar", "skullpile",
-        "skull pile", "jar3", "jar2", "jar1", "bonechest", "woodchestl",
-        "woodchestr", "barrel wilderness", "burialchestr", "burialchestl",
-        "explodingchest", "chestl", "chestr", "icecavejar1", "icecavejar2",
-        "icecavejar3", "icecavejar4", "deadperson", "deadperson2", "evilurn",
-        "tomb1l", "tomb3l", "tomb2", "tomb3", "object2", "groundtomb", "groundtombl"
-      ];
+    const unitList = [];
+    const containers = [
+      "chest", "loose rock", "hidden stash", "loose boulder",
+      "corpseonstick", "casket", "armorstand", "weaponrack",
+      "barrel", "holeanim", "roguecorpse", "ratnest", "corpse",
+      "goo pile", "largeurn", "urn", "chest3", "jug", "skeleton",
+      "guardcorpse", "sarcophagus", "cocoon", "basket", "stash",
+      "hollow log", "hungskeleton", "pillar", "skullpile",
+      "skull pile", "jar3", "jar2", "jar1", "bonechest", "woodchestl",
+      "woodchestr", "barrel wilderness", "burialchestr", "burialchestl",
+      "explodingchest", "chestl", "chestr", "icecavejar1", "icecavejar2",
+      "icecavejar3", "icecavejar4", "deadperson", "deadperson2", "evilurn",
+      "tomb1l", "tomb3l", "tomb2", "tomb3", "object2", "groundtomb", "groundtombl"
+    ];
 
-    ox = me.x;
-    oy = me.y;
-    unit = getUnit(2);
+    let unit = getUnit(2);
 
     if (unit) {
       do {
@@ -457,6 +447,8 @@ function Follower () {
   };
 
   this.chatEvent = function (nick, msg) {
+    let piece, skill;
+
     if (msg && nick === Config.Leader) {
       switch (msg) {
       case "tele":
@@ -556,6 +548,8 @@ function Follower () {
 
         if (msg.indexOf("skill ") > -1) {
           piece = msg.split(" ")[0];
+          const classes = ["amazon", "sorceress", "necromancer", "paladin", "barbarian", "druid", "assassin"];
+          const charClass = classes[me.classid];
 
           if (charClass.indexOf(piece) > -1 || piece === me.name || piece === "all") {
             skill = parseInt(msg.split(" ")[2], 10);
@@ -604,9 +598,8 @@ function Follower () {
   Config.TownCheck = false;
   Config.TownHP = 0;
   Config.TownMP = 0;
-  charClass = classes[me.classid];
 
-  for (i = 0; i < 20; i += 1) {
+  for (let i = 0; i < 20; i += 1) {
     leader = this.getLeader(Config.Leader);
 
     if (leader) {
@@ -660,7 +653,7 @@ function Follower () {
       }
 
       if (!leaderUnit) {
-        player = getUnit(0);
+        const player = getUnit(0);
 
         if (player) {
           do {
@@ -693,7 +686,7 @@ function Follower () {
           delay(100);
         }
 
-        result = this.checkExit(leader, leader.area);
+        const result = this.checkExit(leader, leader.area);
 
         switch (result) {
         case 1:
@@ -726,6 +719,8 @@ function Follower () {
       }
     }
 
+    let unit, coord;
+
     switch (action) {
     case "cow":
       if (me.area === 1) {
@@ -754,14 +749,14 @@ function Follower () {
 
       if (unit) {
         WPLoop:
-        for (i = 0; i < 3; i += 1) {
+        for (let i = 0; i < 3; i += 1) {
           if (getDistance(me, unit) > 3) {
             Pather.moveToUnit(unit);
           }
 
           unit.interact();
 
-          for (j = 0; j < 100; j += 1) {
+          for (let j = 0; j < 100; j += 1) {
             if (j % 20 === 0) {
               me.cancel();
               delay(300);
@@ -796,9 +791,7 @@ function Follower () {
       say("!Picking items.");
       Pickit.pickItems();
 
-      if (openContainers) {
-        this.openContainers(20);
-      }
+      this.openContainers(20);
 
       say("!Done picking.");
 

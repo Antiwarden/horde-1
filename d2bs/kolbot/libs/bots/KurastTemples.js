@@ -9,7 +9,7 @@ function KurastTemples () {
   Pather.useWaypoint(80);
   Precast.doPrecast(true);
 
-  var i, areas = [94, 95, 96, 97, 98, 99];
+  let i; // polling iterator
 
   for (i = 0; i < 6; i += 1) {
     if (me.area !== 80 + Math.floor(i / 2)) {
@@ -17,6 +17,8 @@ function KurastTemples () {
         throw new Error("Failed to change area");
       }
     }
+
+    const areas = [94, 95, 96, 97, 98, 99];
 
     if (!Pather.moveToExit(areas[i], true)) {
       throw new Error("Failed to move to the temple");

@@ -6,27 +6,26 @@
 
 function Cows () {
   this.buildCowRooms = function () {
-    var i, j, room, kingPreset, badRooms, badRooms2,
-      finalRooms = [],
-      indexes = [];
+    const kingPreset = getPresetUnit(me.area, 1, 773);
+    const badRooms = getRoom(kingPreset.roomx * 5 + kingPreset.x, kingPreset.roomy * 5 + kingPreset.y).getNearby();
 
-    kingPreset = getPresetUnit(me.area, 1, 773);
-    badRooms = getRoom(kingPreset.roomx * 5 + kingPreset.x, kingPreset.roomy * 5 + kingPreset.y).getNearby();
+    const indices = [];
 
-    for (i = 0; i < badRooms.length; i += 1) {
-      badRooms2 = badRooms[i].getNearby();
+    for (let i = 0; i < badRooms.length; i += 1) {
+      const badRooms2 = badRooms[i].getNearby();
 
-      for (j = 0; j < badRooms2.length; j += 1) {
-        if (indexes.indexOf(badRooms2[j].x + "" + badRooms2[j].y) === -1) {
-          indexes.push(badRooms2[j].x + "" + badRooms2[j].y);
+      for (let j = 0; j < badRooms2.length; j += 1) {
+        if (indices.indexOf(badRooms2[j].x + "" + badRooms2[j].y) === -1) {
+          indices.push(badRooms2[j].x + "" + badRooms2[j].y);
         }
       }
     }
 
-    room = getRoom();
+    const finalRooms = [];
+    const room = getRoom();
 
     do {
-      if (indexes.indexOf(room.x + "" + room.y) === -1) {
+      if (indices.indexOf(room.x + "" + room.y) === -1) {
         finalRooms.push([room.x * 5 + room.xsize / 2, room.y * 5 + room.ysize / 2]);
       }
     } while (room.getNext());
@@ -40,12 +39,14 @@ function Cows () {
       say("cows");
     }
 
-    var room, result, myRoom,
-      rooms = this.buildCowRooms();
+    const rooms = this.buildCowRooms();
+    let myRoom;
 
     function RoomSort (a, b) {
       return getDistance(myRoom[0], myRoom[1], a[0], a[1]) - getDistance(myRoom[0], myRoom[1], b[0], b[1]);
     }
+
+    let room;
 
     while (rooms.length > 0) {
       // get the first room + initialize myRoom var
@@ -64,7 +65,7 @@ function Cows () {
       rooms.sort(RoomSort);
       room = rooms.shift();
 
-      result = Pather.getNearestWalkable(room[0], room[1], 10, 2);
+      const result = Pather.getNearestWalkable(room[0], room[1], 10, 2);
 
       if (result) {
         Pather.moveTo(result[0], result[1], 3);
@@ -79,8 +80,6 @@ function Cows () {
   };
 
   this.getLeg = function () {
-    var i, portal, wirt, leg, gid;
-
     if (me.getItem(88)) {
       return me.getItem(88);
     }
@@ -90,7 +89,9 @@ function Cows () {
 
     Pather.moveToPreset(me.area, 1, 737, 8, 8);
 
-    for (i = 0; i < 6; i += 1) {
+    let portal;
+
+    for (let i = 0; i < 6; i += 1) {
       portal = Pather.getPortal(38);
 
       if (portal) {
@@ -108,16 +109,16 @@ function Cows () {
 
     Pather.moveTo(25048, 5177);
 
-    wirt = getUnit(2, 268);
+    const wirt = getUnit(2, 268);
 
-    for (i = 0; i < 8; i += 1) {
+    for (let i = 0; i < 8; i += 1) {
       wirt.interact();
       delay(500);
 
-      leg = getUnit(4, 88);
+      const leg = getUnit(4, 88);
 
       if (leg) {
-        gid = leg.gid;
+        const gid = leg.gid;
 
         Pickit.pickItem(leg);
         Town.goToTown();
@@ -130,11 +131,10 @@ function Cows () {
   };
 
   this.getTome = function () {
-    var tome,
-      myTome = me.findItem("tbk", 0, 3),
-      akara = Town.initNPC("Shop", "buyTome");
+    const myTome = me.findItem("tbk", 0, 3);
+    const akara = Town.initNPC("Shop", "buyTome");
 
-    tome = me.getItem("tbk");
+    let tome = me.getItem("tbk");
 
     if (tome) {
       do {
@@ -166,8 +166,6 @@ function Cows () {
   };
 
   this.openPortal = function (leg, tome) {
-    var i;
-
     if (!Town.openStash()) {
       throw new Error("Failed to open stash");
     }
@@ -183,7 +181,7 @@ function Cows () {
     transmute();
     delay(500);
 
-    for (i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       if (Pather.getPortal(39)) {
         return true;
       }
@@ -194,10 +192,8 @@ function Cows () {
     throw new Error("Portal not found");
   };
 
-  var leg, tome;
-
   // we can begin now
-  if (me.getQuest(4, 10)) { // king dead or cain not saved
+  if (me.getQuest(4, 10)) { // Cow King dead or Cain not saved
     throw new Error("Already killed the Cow King.");
   }
 
@@ -207,13 +203,13 @@ function Cows () {
 
   switch (me.gametype) {
   case 0: // classic
-    if (!me.getQuest(26, 0)) { // diablo not completed
+    if (!me.getQuest(26, 0)) { // Diablo not completed
       throw new Error("Diablo quest incomplete.");
     }
 
     break;
   case 1: // expansion
-    if (!me.getQuest(40, 0)) { // baal not completed
+    if (!me.getQuest(40, 0)) { // Baal not completed
       throw new Error("Baal quest incomplete.");
     }
 
@@ -223,8 +219,8 @@ function Cows () {
   Town.goToTown(1);
   Town.doChores();
 
-  leg = this.getLeg();
-  tome = this.getTome();
+  const leg = this.getLeg();
+  const tome = this.getTome();
 
   this.openPortal(leg, tome);
   Pather.usePortal(39);

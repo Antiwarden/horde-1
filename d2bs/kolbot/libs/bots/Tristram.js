@@ -5,8 +5,6 @@
  */
 
 function Tristram () {
-  var tree, scroll, akara, stones, gibbet;
-
   if (!me.getQuest(4, 4) && !me.getItem(525)) {
     if (!me.getItem(524)) {
       // print("We need Scroll of Inifuss");
@@ -19,11 +17,11 @@ function Tristram () {
         throw new Error("Failed to move to Tree of Inifuss");
       }
 
-      tree = getUnit(2, 30);
+      const tree = getUnit(2, 30);
       Misc.openChest(tree);
       delay(300);
 
-      scroll = getUnit(4, 524);
+      const scroll = getUnit(4, 524);
       Pickit.pickItem(scroll);
 
       Town.goToTown();
@@ -31,7 +29,7 @@ function Tristram () {
 
     // print("We need Key to the Cairn Stones");
     Town.move(NPC.Akara);
-    akara = getUnit(1, NPC.Akara);
+    const akara = getUnit(1, NPC.Akara);
     akara.openMenu();
 
     me.cancel();
@@ -47,6 +45,8 @@ function Tristram () {
   if (!Pather.moveToPreset(me.area, 1, 737, 0, 0, false, true)) {
     throw new Error("Failed to move to Rakanishu");
   }
+
+  let stones;
 
   if (!me.getQuest(4, 4)) {
     stones = [getUnit(2, 17), getUnit(2, 18), getUnit(2, 19), getUnit(2, 20), getUnit(2, 21)];
@@ -76,7 +76,7 @@ function Tristram () {
     Pather.teleport = !Config.Tristram.WalkClear && Pather._teleport;
   }
 
-  gibbet = getUnit(2, 26);
+  const gibbet = getUnit(2, 26);
 
   if (!gibbet.mode) {
     if (!Pather.moveToPreset(me.area, 2, 26, 0, 0, true, true)) {

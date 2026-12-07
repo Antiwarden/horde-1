@@ -4,11 +4,9 @@
  * @desc      Part of CraftingSystem
  */
 
-var info, gameRequest = false;
+let info, gameRequest = false;
 
 function Crafting () {
-  var i, npcName, num;
-
   info = CraftingSystem.getInfo();
 
   if (!info || !info.worker) {
@@ -25,9 +23,9 @@ function Crafting () {
   pickItems();
 
   addEventListener("copydata", function (mode, msg) {
-    var i, obj, rval;
-
     if (mode === 0) {
+      let obj;
+
       try {
         obj = JSON.parse(msg);
       } catch (e) {
@@ -47,9 +45,9 @@ function Crafting () {
         case "GetSetInfo":
           if (info.Collectors.indexOf(obj.profile) > -1) {
             print("GetSetInfo: " + obj.profile);
-            rval = [];
+            const rval = [];
 
-            for (i = 0; i < info.Sets.length; i += 1) {
+            for (let i = 0; i < info.Sets.length; i += 1) {
               rval.push(info.Sets[i].Enabled ? 1 : 0);
             }
 
@@ -65,19 +63,18 @@ function Crafting () {
     return true;
   });
 
-  for (i = 0; i < Cubing.recipes.length; i += 1) {
+  for (let i = 0; i < Cubing.recipes.length; i += 1) {
     Cubing.recipes[i].Level = 0;
   }
 
   while (true) {
-    for (i = 0; i < info.Sets.length; i += 1) {
+    for (let i = 0; i < info.Sets.length; i += 1) {
       switch (info.Sets[i].Type) {
-      case "crafting":
-        num = 0;
-        npcName = getNPCName(info.Sets[i].BaseItems);
+      case "crafting": {
+        const npcName = getNPCName(info.Sets[i].BaseItems);
 
         if (npcName) {
-          num = countItems(info.Sets[i].BaseItems, 4);
+          const num = countItems(info.Sets[i].BaseItems, 4);
 
           if (num < info.Sets[i].SetAmount) {
             shopStuff(npcName, info.Sets[i].BaseItems, info.Sets[i].SetAmount);
@@ -85,6 +82,7 @@ function Crafting () {
         }
 
         break;
+      }
       case "cubing": // Nothing to do currently
         break;
       case "runewords": // Nothing to do currently
@@ -98,7 +96,7 @@ function Crafting () {
     }
 
     if (gameRequest) {
-      for (i = 0; i < 10; i += 1) {
+      for (let i = 0; i < 10; i += 1) {
         if (othersInGame()) {
           while (othersInGame()) {
             delay(200);
@@ -127,9 +125,7 @@ function Crafting () {
 }
 
 function getNPCName (idList) {
-  var i;
-
-  for (i = 0; i < idList.length; i += 1) {
+  for (let i = 0; i < idList.length; i += 1) {
     switch (idList[i]) {
     case 345: // Light Belt
     case 391: // Sharkskin Belt
@@ -146,7 +142,7 @@ function getNPCName (idList) {
 }
 
 function othersInGame () {
-  var party = getParty();
+  const party = getParty();
 
   if (party) {
     do {
@@ -160,9 +156,8 @@ function othersInGame () {
 }
 
 function countItems (idList, quality) {
-  var item, count = 0;
-
-  item = me.getItem(-1, 0);
+  const item = me.getItem(-1, 0);
+  let count = 0;
 
   if (item) {
     do {
@@ -176,12 +171,12 @@ function countItems (idList, quality) {
 }
 
 function updateInfo () {
-  var i, j, items;
+  let items;
 
   if (info) {
     items = me.findItems(-1, 0);
 
-    for (i = 0; i < info.Sets.length; i += 1) {
+    for (let i = 0; i < info.Sets.length; i += 1) {
       MainSwitch:
       switch (info.Sets[i].Type) {
       // Always enable crafting because the base can be shopped
@@ -199,7 +194,7 @@ function updateInfo () {
 
         // Enable the recipe if we have an item that matches both bases list and Cubing list
         // This is not a perfect check, it might not handle every case
-        for (j = 0; j < items.length; j += 1) {
+        for (let j = 0; j < items.length; j += 1) {
           if (info.Sets[i].BaseItems.indexOf(items[j].classid) > -1 // Item is on the bases list
             && AutoMule.cubingIngredient(items[j]) // Item is a valid Cubing ingredient
           ) {
@@ -223,7 +218,7 @@ function updateInfo () {
 
         // Enable the recipe if we have an item that matches both bases list and Cubing list
         // This is not a perfect check, it might not handle every case
-        for (j = 0; j < items.length; j += 1) {
+        for (let j = 0; j < items.length; j += 1) {
           if (info.Sets[i].BaseItems.indexOf(items[j].classid) > -1 // Item is on the bases list
             && runewordIngredient(items[j]) // Item is a valid Runeword ingredient
           ) {
@@ -252,12 +247,10 @@ function runewordIngredient (item) {
     return true;
   }
 
-  var i, base, baseGids;
+  const baseGids = [];
 
-  baseGids = [];
-
-  for (i = 0; i < Config.Runewords.length; i += 1) {
-    base = Runewords.getBase(
+  for (let i = 0; i < Config.Runewords.length; i += 1) {
+    const base = Runewords.getBase(
       Config.Runewords[i][0],
       Config.Runewords[i][1],
       (Config.Runewords[i][2] || 0)) || Runewords.getBase(Config.Runewords[i][0],
@@ -279,7 +272,8 @@ function runewordIngredient (item) {
 }
 
 function pickItems () {
-  var items = [], item = getUnit(4, -1, 3);
+  const items = [];
+  const item = getUnit(4, -1, 3);
 
   if (item) {
     updateInfo();
@@ -304,9 +298,7 @@ function pickItems () {
 }
 
 function checkItem (item) {
-  var i;
-
-  for (i = 0; i < info.Sets.length; i += 1) {
+  for (let i = 0; i < info.Sets.length; i += 1) {
     if (info.Sets[i].Enabled) {
       switch (info.Sets[i].Type) {
       case "crafting":
@@ -346,20 +338,18 @@ function checkItem (item) {
 function shopStuff (npcId, classids, amount) {
   print("shopStuff: " + npcId + " " + amount);
 
-  var wpArea, town, path, menuId, npc, tickCount,
-    leadTimeout = 30,
-    leadRetry = 3;
+  let wpArea, town, npcPath, menuId, shopNPC;
+  const leadTimeout = 30;
+  const leadRetry = 3;
 
   this.mover = function (npc, path) {
-    var i, j;
-
     path = this.processPath(npc, path);
 
-    for (i = 0; i < path.length; i += 2) {
+    for (let i = 0; i < path.length; i += 2) {
       Pather.moveTo(path[i] - 3, path[i + 1] - 3);
       moveNPC(npc, path[i], path[i + 1]);
 
-      for (j = 0; j < leadTimeout; j += 1) {
+      for (let j = 0; j < leadTimeout; j += 1) {
         while (npc.mode === 2) {
           delay(100);
         }
@@ -386,11 +376,10 @@ function shopStuff (npcId, classids, amount) {
   };
 
   this.processPath = function (npc, path) {
-    var i,
-      cutIndex = 0,
-      dist = 100;
+    let cutIndex = 0;
+    let dist = 100;
 
-    for (i = 0; i < path.length; i += 2) {
+    for (let i = 0; i < path.length; i += 2) {
       if (getDistance(npc, path[i], path[i + 1]) < dist) {
         cutIndex = i;
         dist = getDistance(npc, path[i], path[i + 1]);
@@ -400,27 +389,23 @@ function shopStuff (npcId, classids, amount) {
     return path.slice(cutIndex);
   };
 
-  this.shopItems = function (classids, amount) {
-    var i, items,
-      num = 0,
-      npc = getInteractedNPC();
+  this.shopItems = function (itemClassIds, targetAmount) {
+    const interactedNPC = getInteractedNPC();
 
-    if (npc) {
-      items = npc.getItems();
+    if (interactedNPC) {
+      const items = interactedNPC.getItems();
 
       if (items) {
-        for (i = 0; i < items.length; i += 1) {
+        for (let i = 0; i < items.length; i += 1) {
           if (Storage.Inventory.CanFit(items[i])
             && Pickit.canPick(items[i])
             && me.getStat(14) + me.getStat(15) >= items[i].getItemCost(0)
-            && classids.indexOf(items[i].classid) > -1
+            && itemClassIds.indexOf(items[i].classid) > -1
           ) {
             //print("Bought " + items[i].name);
             items[i].buy();
 
-            num = countItems(classids, 4);
-
-            if (num >= amount) {
+            if (countItems(itemClassIds, 4) >= targetAmount) {
               return true;
             }
           }
@@ -437,20 +422,20 @@ function shopStuff (npcId, classids, amount) {
   case "fara":
     wpArea = 48;
     town = 40;
-    path = [5112, 5094, 5092, 5096, 5078, 5098, 5070, 5085];
+    npcPath = [5112, 5094, 5092, 5096, 5078, 5098, 5070, 5085];
     menuId = "Repair";
 
     if (!Town.goToTown(2) || !Town.move(NPC.Fara)) {
       throw new Error("Failed to get to NPC");
     }
 
-    npc = getUnit(1, NPC.Fara);
+    shopNPC = getUnit(1, NPC.Fara);
 
     break;
   case "elzix":
     wpArea = 48;
     town = 40;
-    path = [5038, 5099, 5059, 5102, 5068, 5090, 5067, 5086];
+    npcPath = [5038, 5099, 5059, 5102, 5068, 5090, 5067, 5086];
     menuId = "Shop";
 
     Town.goToTown(2);
@@ -459,80 +444,78 @@ function shopStuff (npcId, classids, amount) {
       Town.move(NPC.Elzix);
     }
 
-    npc = getUnit(1, NPC.Elzix);
+    shopNPC = getUnit(1, NPC.Elzix);
 
     break;
   case "drognan":
     wpArea = 48;
     town = 40;
-    path = [5093, 5049, 5088, 5060, 5093, 5079, 5078, 5087, 5070, 5085];
+    npcPath = [5093, 5049, 5088, 5060, 5093, 5079, 5078, 5087, 5070, 5085];
     menuId = "Shop";
 
     if (!Town.goToTown(2) || !Town.move(NPC.Drognan)) {
       throw new Error("Failed to get to NPC");
     }
 
-    npc = getUnit(1, NPC.Drognan);
+    shopNPC = getUnit(1, NPC.Drognan);
 
     break;
   case "ormus":
     wpArea = 101;
     town = 75;
-    path = [5147, 5089, 5156, 5075, 5157, 5063, 5160, 5050];
+    npcPath = [5147, 5089, 5156, 5075, 5157, 5063, 5160, 5050];
     menuId = "Shop";
 
     if (!Town.goToTown(3) || !Town.move(NPC.Ormus)) {
       throw new Error("Failed to get to NPC");
     }
 
-    npc = getUnit(1, NPC.Ormus);
+    shopNPC = getUnit(1, NPC.Ormus);
 
     break;
   case "anya":
     wpArea = 129;
     town = 109;
-    path = [5122, 5119, 5129, 5105, 5123, 5087, 5115, 5068];
+    npcPath = [5122, 5119, 5129, 5105, 5123, 5087, 5115, 5068];
     menuId = "Shop";
 
     if (!Town.goToTown(5) || !Town.move(NPC.Anya)) {
       throw new Error("Failed to get to NPC");
     }
 
-    npc = getUnit(1, NPC.Anya);
+    shopNPC = getUnit(1, NPC.Anya);
 
     break;
   case "malah":
     wpArea = 113;
     town = 109;
-    path = [5077, 5032, 5089, 5025, 5100, 5021, 5106, 5051, 5116, 5071];
+    npcPath = [5077, 5032, 5089, 5025, 5100, 5021, 5106, 5051, 5116, 5071];
     menuId = "Shop";
 
     if (!Town.goToTown(5) || !Town.move(NPC.Malah)) {
       throw new Error("Failed to get to NPC");
     }
 
-    npc = getUnit(1, NPC.Malah);
+    shopNPC = getUnit(1, NPC.Malah);
 
     break;
   default:
     throw new Error("Invalid shopbot NPC.");
   }
 
-  if (!npc) {
+  if (!shopNPC) {
     throw new Error("Failed to find NPC.");
   }
 
-  if (!this.mover(npc, path)) {
+  if (!this.mover(shopNPC, npcPath)) {
     throw new Error("Failed to move NPC");
   }
 
   Town.move("waypoint");
 
-  tickCount = getTickCount();
-
   while (true) {
     if (me.area === town) {
-      if (npc.startTrade(menuId)) {
+      if (shopNPC.startTrade(menuId)) {
         if (this.shopItems(classids, amount)) {
           return true;
         }

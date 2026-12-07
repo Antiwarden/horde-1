@@ -1,7 +1,4 @@
 function SealLeecher () {
-  var monster,
-    commands = [];
-
   Town.goToTown(4);
   Town.doChores();
   Town.move("portalspot");
@@ -12,6 +9,8 @@ function SealLeecher () {
 
     return false;
   }
+
+  const commands = [];
 
   addEventListener("chatmsg", function (nick, msg) {
     if (nick === Config.Leader) {
@@ -70,7 +69,7 @@ function SealLeecher () {
     }
 
     if (!me.inTown) {
-      monster = getUnit(1);
+      const monster = getUnit(1);
 
       if (monster) {
         do {

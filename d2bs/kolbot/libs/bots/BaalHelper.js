@@ -6,8 +6,6 @@
 
 function BaalHelper () { // experimental
   this.preattack = function () {
-    var check;
-
     switch (me.classid) {
     case 1: // Sorceress
       switch (Config.AttackSkill[3]) {
@@ -48,7 +46,7 @@ function BaalHelper () { // experimental
       break;
     case 6: // Assassin
       if (Config.UseTraps) {
-        check = ClassAttack.checkTraps({ x: 15094, y: 5028 });
+        const check = ClassAttack.checkTraps({ x: 15094, y: 5028 });
 
         if (check) {
           return ClassAttack.placeTraps({ x: 15094, y: 5028 }, 5);
@@ -67,7 +65,7 @@ function BaalHelper () { // experimental
   };
 
   this.checkThrone = function () {
-    var monster = getUnit(1);
+    const monster = getUnit(1);
 
     if (monster) {
       do {
@@ -100,12 +98,9 @@ function BaalHelper () { // experimental
   };
 
   this.clearThrone = function () {
-    var i, monster,
-      monList = [],
-      pos = [15097, 5054, 15085, 5053, 15085, 5040, 15098, 5040, 15099, 5022, 15086, 5024];
-
     if (Config.AvoidDolls) {
-      monster = getUnit(1, 691);
+      const monList = [];
+      const monster = getUnit(1, 691);
 
       if (monster) {
         do {
@@ -126,14 +121,16 @@ function BaalHelper () { // experimental
       }
     }
 
-    for (i = 0; i < pos.length; i += 2) {
+    const pos = [15097, 5054, 15085, 5053, 15085, 5040, 15098, 5040, 15099, 5022, 15086, 5024];
+
+    for (let i = 0; i < pos.length; i += 2) {
       Pather.moveTo(pos[i], pos[i + 1]);
       Attack.clear(30);
     }
   };
 
   this.checkHydra = function () {
-    var hydra = getUnit(1, getLocaleString(3325));
+    const hydra = getUnit(1, getLocaleString(3325));
 
     if (hydra) {
       do {
@@ -177,13 +174,13 @@ function BaalHelper () { // experimental
     }
   }
 
-  var i, tick, portal, party, entrance;
-
   Town.goToTown(5);
   Town.doChores();
 
   Pather.useWaypoint(Config.RandomPrecast ? "random" : 129);
   Precast.doPrecast(true);
+
+  let i; // polling iterator
 
   if (Config.BaalHelper.SkipTP) {
     if (me.area !== 129) {
@@ -196,7 +193,7 @@ function BaalHelper () { // experimental
 
     WSKLoop:
     for (i = 0; i < Config.BaalHelper.Wait; i += 1) {
-      party = getParty();
+      const party = getParty();
 
       if (party) {
         do {
@@ -212,6 +209,8 @@ function BaalHelper () { // experimental
     if (i === Config.BaalHelper.Wait) {
       throw new Error("Player wait timed out (" + (Config.Leader ? "Leader not" : "No players") + " found in Throne)");
     }
+
+    let entrance;
 
     for (i = 0; i < 3; i += 1) {
       entrance = getUnit(5, 82);
@@ -271,7 +270,7 @@ function BaalHelper () { // experimental
   Attack.clear(15);
   this.clearThrone();
 
-  tick = getTickCount();
+  let tick = getTickCount();
 
   Pather.moveTo(15093, me.classid === 3 ? 5029 : 5039);
 
@@ -348,7 +347,7 @@ function BaalHelper () { // experimental
     delay(1000);
     Pather.moveTo(15092, 5011);
 
-    portal = getUnit(2, 563);
+    const portal = getUnit(2, 563);
 
     if (portal) {
       Pather.usePortal(null, null, portal);

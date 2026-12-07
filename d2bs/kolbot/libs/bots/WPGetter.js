@@ -9,9 +9,9 @@ function WPGetter () {
   Town.goToTown(1);
   Pather.getWP(me.area);
 
-  var i, access;
+  let access;
 
-  for (i = 0; i < Pather.wpAreas.length; i += 1) {
+  for (let i = 0; i < Pather.wpAreas.length; i += 1) {
     if (Pather.wpAreas[i] < 40) {
       access = true;
     } else if (Pather.wpAreas[i] >= 40 && Pather.wpAreas[i] < 75) {

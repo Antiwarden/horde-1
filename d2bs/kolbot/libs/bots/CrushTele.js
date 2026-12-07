@@ -6,7 +6,7 @@
  */
 
 function CrushTele () {
-  var go = false;
+  let go = false;
 
   addEventListener("keyup", function (key) {
     if (key === 109) {

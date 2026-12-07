@@ -6,9 +6,9 @@
 
 function Duriel () {
   this.killDuriel = function () {
-    var i, target;
+    let target;
 
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       target = getUnit(1, 211);
 
       if (target) {
@@ -27,7 +27,7 @@ function Duriel () {
       say("kill " + 211);
     }
 
-    for (i = 0; i < 300; i += 1) {
+    for (let i = 0; i < 300; i += 1) {
       ClassAttack.doAttack(target);
 
       if (target.dead) {
@@ -41,8 +41,6 @@ function Duriel () {
 
     return target.dead;
   };
-
-  var i, unit;
 
   if (me.area !== 46) {
     Town.doChores();
@@ -59,7 +57,7 @@ function Duriel () {
     throw new Error("Failed to move to Orifice");
   }
 
-  for (i = 0; i < 10; i += 1) {
+  for (let i = 0; i < 10; i += 1) {
     if (getUnit(2, 100)) {
       break;
     }
@@ -71,10 +69,10 @@ function Duriel () {
     Attack.clear(5);
   }
 
-  unit = getUnit(2, 100);
+  const unit = getUnit(2, 100);
 
   if (unit) {
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       if (me.area === unit.area) {
         Skill.cast(43, 0, unit);
       }

@@ -7,10 +7,9 @@
  */
 
 function UserAddon () {
-  var i, unit, title, dummy,
-    info = new UnitInfo(),
-    classes = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"],
-    flags = [0x1, 0x2, 0x3, 0x4, 0x5, 0xf, 0x18, 0x19, 0xc, 0x9];
+  const info = new UnitInfo();
+  const classes = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"];
+  const flags = [0x1, 0x2, 0x3, 0x4, 0x5, 0xf, 0x18, 0x19, 0xc, 0x9];
 
   this.keyEvent = function (key) {
     switch (key) {
@@ -34,7 +33,12 @@ function UserAddon () {
     addEventListener("keyup", this.keyEvent);
   }
 
+  let title;
+  let dummy;
+
   while (true) {
+    let i;
+
     for (i = 0; i < flags.length; i += 1) {
       if (getUIFlag(flags[i])) {
         if (title) {
@@ -56,8 +60,7 @@ function UserAddon () {
 
     Pickit.fastPick();
 
-    unit = getUnit(101);
-    info.createInfo(unit);
+    info.createInfo(getUnit(101));
     delay(20);
   }
 }
@@ -91,10 +94,9 @@ function UnitInfo () {
   };
 
   this.playerInfo = function (unit) {
-    var i, items, string,
-      frameXsize = 0,
-      frameYsize = 20,
-      quality = ["ÿc0", "ÿc0", "ÿc0", "ÿc0", "ÿc3", "ÿc2", "ÿc9", "ÿc4", "ÿc8"];
+    let frameXsize = 0;
+    let frameYsize = 20;
+    const quality = ["ÿc0", "ÿc0", "ÿc0", "ÿc0", "ÿc3", "ÿc2", "ÿc9", "ÿc4", "ÿc8"];
 
     if (!this.currentGid) {
       this.currentGid = unit.gid;
@@ -111,26 +113,24 @@ function UnitInfo () {
 
     this.hooks.push(new Text("Classid: ÿc0" + unit.classid, this.x, this.y, 4, 13, 2));
 
-    items = unit.getItems();
+    const items = unit.getItems();
 
     if (items) {
       this.hooks.push(new Text("Equipped items:", this.x, this.y + 15, 4, 13, 2));
       frameYsize += 15;
 
-      for (i = 0; i < items.length; i += 1) {
-        if (items[i].getFlag(0x4000000)) {
-          string = items[i].fname.split("\n")[1] + "ÿc0 " + items[i].fname.split("\n")[0];
-        } else {
-          string = quality[items[i].quality]
+      for (let i = 0; i < items.length; i += 1) {
+        const itemString = items[i].getFlag(0x4000000)
+          ? items[i].fname.split("\n")[1] + "ÿc0 " + items[i].fname.split("\n")[0]
+          : quality[items[i].quality]
             + (items[i].quality > 4 && items[i].getFlag(0x10)
               ? items[i].fname.split("\n").reverse()[0].replace("ÿc4", "")
               : items[i].name);
-        }
 
-        this.hooks.push(new Text(string, this.x, this.y + (i + 2) * 15, 0, 13, 2));
+        this.hooks.push(new Text(itemString, this.x, this.y + (i + 2) * 15, 0, 13, 2));
 
-        if (string.length > frameXsize) {
-          frameXsize = string.length;
+        if (itemString.length > frameXsize) {
+          frameXsize = itemString.length;
         }
 
         frameYsize += 15;
@@ -146,7 +146,7 @@ function UnitInfo () {
   };
 
   this.monsterInfo = function (unit) {
-    var frameYsize = 125;
+    const frameYsize = 125;
 
     if (!this.currentGid) {
       this.currentGid = unit.gid;
@@ -179,7 +179,7 @@ function UnitInfo () {
   };
 
   this.itemInfo = function (unit) {
-    var i = 0, frameYsize = 50;
+    let frameYsize = 50;
 
     if (!this.currentGid) {
       this.currentGid = unit.gid;
@@ -205,7 +205,7 @@ function UnitInfo () {
       this.hooks.push(new Text("Socketed with:", this.x, this.y + 45, 4, 13, 2));
       frameYsize += 15;
 
-      for (i = 0; i < this.socketedItems.length; i += 1) {
+      for (let i = 0; i < this.socketedItems.length; i += 1) {
         this.hooks.push(new Text(this.socketedItems[i].fname.split("\n").reverse().join(" "), this.x, this.y + (i + 4) * 15, 0, 13, 2));
 
         frameYsize += 15;

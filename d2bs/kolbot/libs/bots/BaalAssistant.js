@@ -5,32 +5,25 @@
  */
 
 function BaalAssistant () {
-  var Leader = Config.Leader, // Not entriely needed in the configs.
-    KillNihlathak = Config.BaalAssistant.KillNihlathak,
-    FastChaos = Config.BaalAssistant.FastChaos,
-    Wait = Config.BaalAssistant.Wait, // Not entriely needed in the configs.
-    Helper = Config.BaalAssistant.Helper,
-    GetShrine = Config.BaalAssistant.GetShrine,
-    GetShrineWaitForHotTP = Config.BaalAssistant.GetShrineWaitForHotTP,
-    RandomPrecast = Config.RandomPrecast, // Not entriely needed in the configs.
-    SkipTP = Config.BaalAssistant.SkipTP,
-    WaitForSafeTP = Config.BaalAssistant.WaitForSafeTP,
-    DollQuit = Config.BaalAssistant.DollQuit,
-    SoulQuit = Config.BaalAssistant.SoulQuit,
-    KillBaal = Config.BaalAssistant.KillBaal,
-    hotTPMessage = Config.BaalAssistant.HotTPMessage, // Not entriely needed in the configs.
-    safeTPMessage = Config.BaalAssistant.SafeTPMessage, // Not entriely needed in the configs.
-    baalMessage = Config.BaalAssistant.BaalMessage, // Doesn't need to be in configs.
-    nextGameMessage = Config.BaalAssistant.NextGameMessage, // Doesn't need to be in configs.
-    hotCheck = false,
-    safeCheck = false,
-    baalCheck = false,
-    ngCheck = false,
-    ShrineStatus = false,
-    secondAttempt = false,
-    throneStatus = false,
-    firstAttempt = true,
-    i, solofail, partymembers, baal, portal, tick, entrance;
+  let Leader = Config.Leader; // Not entriely needed in the configs.
+
+  const hotTPMessage = Config.BaalAssistant.HotTPMessage;
+  const safeTPMessage = Config.BaalAssistant.SafeTPMessage;
+  const baalMessage = Config.BaalAssistant.BaalMessage;
+  const nextGameMessage = Config.BaalAssistant.NextGameMessage;
+
+  let hotCheck = false;
+  let safeCheck = false;
+  let baalCheck = false;
+  let ngCheck = false;
+  
+  let ShrineStatus = false;
+  let throneStatus = false;
+
+  const firstAttempt = true;
+  let secondAttempt = false;
+
+  let i, solofail, partymembers, baal, portal, tick, entrance;
 
   addEventListener("chatmsg", function (nick, msg) {
     if (nick === Leader) {
@@ -204,7 +197,7 @@ function BaalAssistant () {
           case 571: // Baal's Minion
             return 5;
           default:
-            if (Helper) {
+            if (Config.BaalAssistant.Helper) {
               Attack.getIntoPosition(monster, 10, 0x4);
               Attack.clear(15);
             }
@@ -276,7 +269,7 @@ function BaalAssistant () {
   this.checkParty = function () {
     var i, partycheck;
 
-    for (i = 0; i < Wait; i += 1) {
+    for (i = 0; i < Config.BaalAssistant.Wait; i += 1) {
       partycheck = getParty();
       
       if (partycheck) {
@@ -297,7 +290,7 @@ function BaalAssistant () {
       delay(1000);
     }
 
-    if (i === Wait) {
+    if (i === Config.BaalAssistant.Wait) {
       throw new Error("No players in Throne of Destruction");
     }
 
@@ -319,7 +312,7 @@ function BaalAssistant () {
     }
   }
 
-  if (KillNihlathak) {
+  if (Config.BaalAssistant.KillNihlathak) {
     include("bots/Nihlathak.js");
 
     try {
@@ -329,7 +322,7 @@ function BaalAssistant () {
     }
   }
 
-  if (FastChaos) {
+  if (Config.BaalAssistant.FastChaos) {
     include("bots/FastDiablo.js");
 
     try {
@@ -351,13 +344,13 @@ function BaalAssistant () {
         && !safeCheck
         && !baalCheck
         && !ShrineStatus
-        && GetShrine
+        && Config.BaalAssistant.GetShrine
         && me.area === 109 // Harrogath
         && me.area !== 131 // Throne of Destruction
         && me.area !== 132 // Baal's Chamber
       ) {
-        if (GetShrineWaitForHotTP) {
-          for (i = 0; i < Wait; i += 1) {
+        if (Config.BaalAssistant.GetShrineWaitForHotTP) {
+          for (i = 0; i < Config.BaalAssistant.Wait; i += 1) {
             if (hotCheck) {
               break;
             }
@@ -416,7 +409,7 @@ function BaalAssistant () {
         && me.area !== 131 // Throne
         && me.area !== 132 // Chamber
       ) {
-        if (RandomPrecast) {
+        if (Config.RandomPrecast) {
           Pather.useWaypoint("random");
           Precast.doPrecast(true);
         } else {
@@ -426,7 +419,7 @@ function BaalAssistant () {
       }
 
       if (me.area !== 131 && me.area !== 132) {
-        if (SkipTP) {
+        if (Config.BaalAssistant.SkipTP) {
           if (firstAttempt && !secondAttempt) {
             // WSK Level 2
             if (me.area !== 129) {
@@ -462,13 +455,15 @@ function BaalAssistant () {
 
             Pather.moveTo(15095, 5029);
 
-            if ((SoulQuit && getUnit(1, 641)) || (DollQuit && getUnit(1, 691))) {
+            if ((Config.BaalAssistant.SoulQuit && getUnit(1, 641))
+              || (Config.BaalAssistant.DollQuit && getUnit(1, 691))
+            ) {
               print("Burning Souls or Undead Soul Killers found, ending script.");
               return true;
             }
 
             Pather.moveTo(15118, 5002);
-            if (Helper) {
+            if (Config.BaalAssistant.Helper) {
               Attack.clear(15);
               Pather.moveTo(15118, 5002);
             } else {
@@ -487,7 +482,7 @@ function BaalAssistant () {
                 me.revive();
               }
 
-              if (Helper) {
+              if (Config.BaalAssistant.Helper) {
                 Attack.clear(15);
                 Pather.moveTo(15118, 5002);
               } else {
@@ -504,8 +499,8 @@ function BaalAssistant () {
 
             Town.move("portalspot");
 
-            if (WaitForSafeTP) {
-              for (i = 0; i < Wait; i += 1) {
+            if (Config.BaalAssistant.WaitForSafeTP) {
+              for (i = 0; i < Config.BaalAssistant.Wait; i += 1) {
                 if (safeCheck) {
                   break;
                 }
@@ -513,12 +508,12 @@ function BaalAssistant () {
                 delay(1000);
               }
 
-              if (i === Wait) {
+              if (i === Config.BaalAssistant.Wait) {
                 throw new Error("No safe TP message.");
               }
             }
 
-            for (i = 0; i < Wait; i += 1) {
+            for (i = 0; i < Config.BaalAssistant.Wait; i += 1) {
               if (Pather.usePortal(131, null)) {
                 break;
               }
@@ -526,16 +521,18 @@ function BaalAssistant () {
               delay(1000);
             }
 
-            if (i === Wait) {
+            if (i === Config.BaalAssistant.Wait) {
               throw new Error("No portals to Throne.");
             }
 
-            if ((SoulQuit && getUnit(1, 641)) || (DollQuit && getUnit(1, 691))) {
+            if ((Config.BaalAssistant.SoulQuit && getUnit(1, 641))
+              || (Config.BaalAssistant.DollQuit && getUnit(1, 691))
+            ) {
               print("Burning Souls or Undead Soul Killers found, ending script.");
               return true;
             }
 
-            if (Helper) {
+            if (Config.BaalAssistant.Helper) {
               Attack.clear(15);
               Pather.moveTo(15118, 5002);
             } else {
@@ -554,7 +551,7 @@ function BaalAssistant () {
                 me.revive();
               }
 
-              if (Helper) {
+              if (Config.BaalAssistant.Helper) {
                 Attack.clear(15);
                 Pather.moveTo(15118, 5002);
               } else {
@@ -575,7 +572,7 @@ function BaalAssistant () {
 
       if (safeCheck && !baalCheck && me.area === 131 && me.area !== 132) {
         if (!baalCheck && !throneStatus) {
-          if (Helper) {
+          if (Config.BaalAssistant.Helper) {
             Attack.clear(15);
             this.clearThrone();
 
@@ -586,7 +583,7 @@ function BaalAssistant () {
           tick = getTickCount();
 
           MainLoop: while (true) {
-            if (Helper) {
+            if (Config.BaalAssistant.Helper) {
               if (getDistance(me, 15094, me.classid === 3 ? 5029 : 5038) > 3) {
                 Pather.moveTo(15094, me.classid === 3 ? 5029 : 5038);
               }
@@ -598,7 +595,7 @@ function BaalAssistant () {
 
             switch (this.checkThrone()) {
             case 1:
-              if (Helper) {
+              if (Config.BaalAssistant.Helper) {
                 Attack.clear(40);
               }
 
@@ -606,7 +603,7 @@ function BaalAssistant () {
 
               break;
             case 2:
-              if (Helper) {
+              if (Config.BaalAssistant.Helper) {
                 Attack.clear(40);
               }
 
@@ -614,7 +611,7 @@ function BaalAssistant () {
 
               break;
             case 4:
-              if (Helper) {
+              if (Config.BaalAssistant.Helper) {
                 Attack.clear(40);
               }
 
@@ -622,7 +619,7 @@ function BaalAssistant () {
 
               break;
             case 3:
-              if (Helper) {
+              if (Config.BaalAssistant.Helper) {
                 Attack.clear(40);
                 this.checkHydra();
               }
@@ -631,7 +628,7 @@ function BaalAssistant () {
 
               break;
             case 5:
-              if (Helper) {
+              if (Config.BaalAssistant.Helper) {
                 Attack.clear(40);
               } else {
                 // Baal's Minions
@@ -655,7 +652,7 @@ function BaalAssistant () {
                 break;
               }
 
-              if (Helper) {
+              if (Config.BaalAssistant.Helper) {
                 if (!this.preattack()) {
                   delay(100);
                 }
@@ -680,8 +677,8 @@ function BaalAssistant () {
         delay(100);
       }
 
-      if ((throneStatus || baalCheck) && KillBaal && me.area === 131) {
-        if (Helper) {
+      if ((throneStatus || baalCheck) && Config.BaalAssistant.KillBaal && me.area === 131) {
+        if (Config.BaalAssistant.Helper) {
           Pather.moveTo(15090, 5008);
           delay(2000);
           Precast.doPrecast(true);
@@ -697,7 +694,7 @@ function BaalAssistant () {
         portal = getUnit(2, 563);
 
         if (portal) {
-          if (Helper) {
+          if (Config.BaalAssistant.Helper) {
             delay(1000);
           } else {
             delay(4000);
@@ -712,7 +709,7 @@ function BaalAssistant () {
           me.revive();
         }
 
-        if (Helper) {
+        if (Config.BaalAssistant.Helper) {
           delay(1000);
           Pather.moveTo(15134, 5923);
           baal = getUnit(1, 544);

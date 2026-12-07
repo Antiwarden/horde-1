@@ -29,7 +29,7 @@ function Summoner () {
   Attack.clear(15, 0, 250); // The Summoner
 
   if (Loader.scriptName(1) === "Duriel") {
-    let journal = getUnit(2, 357);
+    const journal = getUnit(2, 357);
 
     if (!journal) {
       return true;

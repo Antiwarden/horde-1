@@ -5,11 +5,9 @@
  */
 
 function Travincal () {
-  var i, orgX, orgY, coords;
-
   this.buildList = function (checkColl) {
-    var monsterList = [],
-      monster = getUnit(1);
+    const monsterList = [];
+    const monster = getUnit(1);
 
     if (monster) {
       do {
@@ -29,8 +27,8 @@ function Travincal () {
   Pather.useWaypoint(83);
   Precast.doPrecast(true);
 
-  orgX = me.x;
-  orgY = me.y;
+  const orgX = me.x;
+  const orgY = me.y;
 
   if (Config.Travincal.PortalLeech) {
     Pather.moveTo(orgX + 85, orgY - 139);
@@ -47,9 +45,9 @@ function Travincal () {
   }
 
   if (me.getSkill(143, 0) && !me.getSkill(54, 0) && !me.getStat(97, 54)) {
-    coords = [60, -53, 64, -72, 78, -72, 74, -88];
+    const coords = [60, -53, 64, -72, 78, -72, 74, -88];
 
-    for (i = 0; i < coords.length; i += 2) {
+    for (let i = 0; i < coords.length; i += 2) {
       if (i % 4 === 0) {
         Pather.moveTo(orgX + coords[i], orgY + coords[i + 1]);
       } else {

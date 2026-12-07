@@ -23,7 +23,7 @@ function OrgTorch () {
       return false;
     }
 
-    var item = me.getItem("cm2");
+    const item = me.getItem("cm2");
 
     if (item) {
       do {
@@ -45,7 +45,7 @@ function OrgTorch () {
 
   // Check whether the killer is alone in the game
   this.aloneInGame = function () {
-    var party = getParty();
+    const party = getParty();
 
     if (party) {
       do {
@@ -60,10 +60,10 @@ function OrgTorch () {
 
   // Try to lure a monster - wait until it's close enough
   this.lure = function (bossId) {
-    var tick, unit = getUnit(1, bossId);
+    const unit = getUnit(1, bossId);
 
     if (unit) {
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 2000) {
         if (getDistance(me, unit) <= 10) {
@@ -79,9 +79,9 @@ function OrgTorch () {
 
   // Check if we have complete sets of organs
   this.completeSetCheck = function () {
-    var horns = me.findItems("dhn"),
-      brains = me.findItems("mbr"),
-      eyes = me.findItems("bey");
+    const horns = me.findItems("dhn");
+    const brains = me.findItems("mbr");
+    const eyes = me.findItems("bey");
 
     if (!horns || !brains || !eyes) {
       return false;
@@ -102,6 +102,7 @@ function OrgTorch () {
         print("Getting Fade");
         Pather.useWaypoint(107);
         Precast.doPrecast(true);
+        
         Pather.moveTo(7811, 5872);
 
         if (me.classid === 3 && me.getSkill(125, 1)) {
@@ -121,10 +122,9 @@ function OrgTorch () {
 
   // Open a red portal. Mode 0 = mini ubers, mode 1 = Tristram
   this.openPortal = function (mode) {
-    var portal,
-      item1 = mode === 0 ? me.findItem("pk1", 0) : me.findItem("dhn", 0),
-      item2 = mode === 0 ? me.findItem("pk2", 0) : me.findItem("bey", 0),
-      item3 = mode === 0 ? me.findItem("pk3", 0) : me.findItem("mbr", 0);
+    const item1 = mode === 0 ? me.findItem("pk1", 0) : me.findItem("dhn", 0);
+    const item2 = mode === 0 ? me.findItem("pk2", 0) : me.findItem("bey", 0);
+    const item3 = mode === 0 ? me.findItem("pk3", 0) : me.findItem("mbr", 0);
 
     Town.goToTown(5);
     Town.doChores();
@@ -141,7 +141,7 @@ function OrgTorch () {
       transmute();
       delay(1000);
 
-      portal = getUnit(2, "portal");
+      const portal = getUnit(2, "portal");
 
       if (portal) {
         do {
@@ -170,7 +170,7 @@ function OrgTorch () {
 
   // Do mini ubers or Tristram based on area we're already in
   this.pandemoniumRun = function () {
-    var i, findLoc, skillBackup;
+    let findLoc, skillBackup;
 
     switch (me.area) {
     case 133: // Matron's Den
@@ -188,7 +188,7 @@ function OrgTorch () {
       // eslint-disable-next-line @stylistic/max-len
       findLoc = [20196, 8694, 20308, 8588, 20187, 8639, 20100, 8550, 20103, 8688, 20144, 8709, 20263, 8811, 20247, 8665];
 
-      for (i = 0; i < findLoc.length; i += 2) {
+      for (let i = 0; i < findLoc.length; i += 2) {
         Pather.moveTo(findLoc[i], findLoc[i + 1]);
         delay(500);
 
@@ -216,7 +216,7 @@ function OrgTorch () {
 
       findLoc = [25040, 5101, 25040, 5166, 25122, 5170];
 
-      for (i = 0; i < findLoc.length; i += 2) {
+      for (let i = 0; i < findLoc.length; i += 2) {
         Pather.moveTo(findLoc[i], findLoc[i + 1]);
       }
 
@@ -269,11 +269,10 @@ function OrgTorch () {
   };
 
   this.juvCheck = function () {
-    var i,
-      needJuvs = 0,
-      col = Town.checkColumns(Storage.BeltSize());
+    const col = Town.checkColumns(Storage.BeltSize());
+    let needJuvs = 0;
 
-    for (i = 0; i < 4; i += 1) {
+    for (let i = 0; i < 4; i += 1) {
       if (Config.BeltColumn[i] === "rv") {
         needJuvs += col[i];
       }
@@ -284,28 +283,22 @@ function OrgTorch () {
     return needJuvs;
   };
 
-  // Start
-  var i, portal, tkeys, hkeys, dkeys, brains, eyes, horns, timer, farmer, busy, busyTick,
-    neededItems = { pk1: 0, pk2: 0, pk3: 0, rv: 0 };
-
   // Do town chores and quit if MakeTorch is true and we have a torch.
   this.checkTorch();
 
   // Wait for other bots to drop off their keys. This works only if TorchSystem.js is configured properly.
   if (Config.OrgTorch.WaitForKeys) {
-    timer = getTickCount();
-
-    // Check if current character is the farmer
-    farmer = TorchSystem.isFarmer();
+    const timer = getTickCount();
+    const isFarmer = TorchSystem.isFarmer();
+    let waitTkeys, waitHkeys, waitDkeys, busyTick;
+    let busy;
 
     this.torchSystemEvent = function (mode, msg) {
-      var obj, farmer;
-
       if (mode === 6) {
-        farmer = TorchSystem.isFarmer();
+        const eventFarmer = TorchSystem.isFarmer();
 
-        if (farmer) {
-          obj = JSON.parse(msg);
+        if (eventFarmer) {
+          const obj = JSON.parse(msg);
 
           if (obj) {
             switch (obj.name) {
@@ -314,7 +307,7 @@ function OrgTorch () {
                 break;
               }
 
-              if (farmer.KeyFinderProfiles.indexOf(obj.profile) > -1) {
+              if (eventFarmer.KeyFinderProfiles.indexOf(obj.profile) > -1) {
                 print("Got game request from: " + obj.profile);
                 sendCopyData(null, obj.profile, 6, JSON.stringify({
                   name: "gameName",
@@ -330,14 +323,14 @@ function OrgTorch () {
 
               break;
             case "keyCheck":
-              if (farmer.KeyFinderProfiles.indexOf(obj.profile) > -1) {
+              if (eventFarmer.KeyFinderProfiles.indexOf(obj.profile) > -1) {
                 print("Got key count request from: " + obj.profile);
 
                 // Get the number of needed keys
-                neededItems = {
-                  pk1: 3 - tkeys,
-                  pk2: 3 - hkeys,
-                  pk3: 3 - dkeys,
+                const neededItems = {
+                  pk1: 3 - waitTkeys,
+                  pk2: 3 - waitHkeys,
+                  pk3: 3 - waitDkeys,
                   rv: this.juvCheck()
                 };
 
@@ -362,7 +355,7 @@ function OrgTorch () {
 
     while (true) {
       // Abort if the current character isn't a farmer
-      if (!farmer) {
+      if (!isFarmer) {
         break;
       }
 
@@ -372,12 +365,12 @@ function OrgTorch () {
       }
 
       // Get the number keys
-      tkeys = me.findItems("pk1", 0).length || 0;
-      hkeys = me.findItems("pk2", 0).length || 0;
-      dkeys = me.findItems("pk3", 0).length || 0;
+      waitTkeys = me.findItems("pk1", 0).length || 0;
+      waitHkeys = me.findItems("pk2", 0).length || 0;
+      waitDkeys = me.findItems("pk3", 0).length || 0;
 
       // Stop the loop if we  have enough keys or if wait time expired
-      if (((tkeys >= 3 && hkeys >= 3 && dkeys >= 3)
+      if (((waitTkeys >= 3 && waitHkeys >= 3 && waitDkeys >= 3)
         || (Config.OrgTorch.WaitTimeout && (getTickCount() - timer > Config.OrgTorch.WaitTimeout * 1000 * 60)))
         && this.aloneInGame()
       ) {
@@ -412,17 +405,20 @@ function OrgTorch () {
   }
 
   // Count keys and organs
-  tkeys = me.findItems("pk1", 0).length || 0;
-  hkeys = me.findItems("pk2", 0).length || 0;
-  dkeys = me.findItems("pk3", 0).length || 0;
-  brains = me.findItems("mbr", 0).length || 0;
-  eyes = me.findItems("bey", 0).length || 0;
-  horns = me.findItems("dhn", 0).length || 0;
+  const tkeys = me.findItems("pk1", 0).length || 0;
+  const hkeys = me.findItems("pk2", 0).length || 0;
+  const dkeys = me.findItems("pk3", 0).length || 0;
 
   // End the script if we don't have enough keys nor organs
-  if ((tkeys < 3 || hkeys < 3 || dkeys < 3) && (brains < 1 || eyes < 1 || horns < 1)) {
-    print("Not enough keys or organs.");
-    return true;
+  if (tkeys < 3 || hkeys < 3 || dkeys < 3) {
+    const initialBrains = me.findItems("mbr", 0).length || 0;
+    const initialEyes = me.findItems("bey", 0).length || 0;
+    const initialHorns = me.findItems("dhn", 0).length || 0;
+
+    if (initialBrains < 1 || initialEyes < 1 || initialHorns < 1) {
+      print("Not enough keys or organs.");
+      return true;
+    }
   }
 
   Config.UseMerc = false;
@@ -434,14 +430,14 @@ function OrgTorch () {
     print("Making organs.");
     D2Bot.printToConsole("OrgTorch: Making organs.", 7);
 
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       // Abort if we have a complete set of organs
       // If Config.OrgTorch.MakeTorch is false, check after at least one portal is made
       if ((Config.OrgTorch.MakeTorch || i > 0) && this.completeSetCheck()) {
         break;
       }
 
-      portal = this.openPortal(0);
+      const portal = this.openPortal(0);
 
       if (portal) {
         Pather.usePortal(null, null, portal);
@@ -457,9 +453,9 @@ function OrgTorch () {
   }
 
   // Count organs
-  brains = me.findItems("mbr", 0).length || 0;
-  eyes = me.findItems("bey", 0).length || 0;
-  horns = me.findItems("dhn", 0).length || 0;
+  const brains = me.findItems("mbr", 0).length || 0;
+  const eyes = me.findItems("bey", 0).length || 0;
+  const horns = me.findItems("dhn", 0).length || 0;
 
   // We have enough organs, do Tristram
   if (brains && eyes && horns) {
@@ -468,7 +464,7 @@ function OrgTorch () {
     print("Making torch");
     D2Bot.printToConsole("OrgTorch: Making torch.", 7);
 
-    portal = this.openPortal(1);
+    const portal = this.openPortal(1);
 
     if (portal) {
       Pather.usePortal(null, null, portal);

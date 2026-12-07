@@ -4,24 +4,25 @@
  * @desc      Walking Chaos Sanctuary leecher
  */
 
-var stopLvl = 99;
-
 function Wakka () {
-  var i, safeTP, portal, vizClear, seisClear, infClear, tick, diablo,
-    timeout = 1, // in minutes
-    minDist = 50,
-    maxDist = 80,
-    leaderUnit = null,
-    leaderPartyUnit = null,
-    leader = "";
+  const stopLvl = 99;
+  const minDist = 50;
+  const maxDist = 80;
+  let safeTP = false;
+  let vizClear = false;
+  let seisClear = false;
+  let infClear = false;
+  let tick = false;
+  let leaderUnit = null;
+  let leader = "";
 
   // autoleader by Ethic
   function autoLeaderDetect (destination) {
-    var solofail, suspect;
+    const timeout = 1; // in minutes
 
     do {
-      solofail = 0;
-      suspect = getParty(); // get party object (players in game)
+      let solofail = 0;
+      const suspect = getParty(); // get party object (players in game)
 
       do {
         if (suspect.name !== me.name) { // player isn't alone
@@ -58,7 +59,8 @@ function Wakka () {
   }
 
   this.checkMonsters = function (range, dodge) {
-    var monList = [], monster = getUnit(1);
+    const monList = [];
+    const monster = getUnit(1);
 
     if (monster) {
       do {
@@ -89,7 +91,7 @@ function Wakka () {
   };
 
   this.getLayout = function (seal, value) {
-    var sealPreset = getPresetUnit(108, 2, seal);
+    const sealPreset = getPresetUnit(108, 2, seal);
 
     if (!seal) {
       throw new Error("Seal preset not found. Can't continue.");
@@ -121,15 +123,15 @@ function Wakka () {
   };
 
   this.checkBoss = function (name) {
-    var i, boss, glow = getUnit(2, 131);
+    const glow = getUnit(2, 131);
 
     if (glow) {
-      for (i = 0; i < 10; i += 1) {
+      for (let i = 0; i < 10; i += 1) {
         if (me.getStat(12) >= stopLvl) {
           D2Bot.stop();
         }
 
-        boss = getUnit(1, name);
+        const boss = getUnit(1, name);
 
         if (boss && boss.mode === 12) {
           return true;
@@ -149,9 +151,8 @@ function Wakka () {
       me.revive();
     }
 
-    var corpse, rval = false;
-
-    corpse = getUnit(0, me.name, 17);
+    const corpse = getUnit(0, me.name, 17);
+    let rval = false;
 
     if (corpse) {
       do {
@@ -169,7 +170,7 @@ function Wakka () {
   };
 
   this.followPath = function (dest) {
-    var path = getPath(me.area, me.x, me.y, dest[0], dest[1], 0, 10);
+    let path = getPath(me.area, me.x, me.y, dest[0], dest[1], 0, 10);
 
     if (!path) {
       throw new Error("Failed go get path");
@@ -191,22 +192,20 @@ function Wakka () {
       if (leaderUnit) {
         if (this.checkMonsters(45, true) && getDistance(me, leaderUnit) <= maxDist) { // monsters nearby - don't move
           path = getPath(me.area, me.x, me.y, dest[0], dest[1], 0, 15);
-
           delay(200);
-
           continue;
         }
 
         // leader within minDist range - don't move
         if (getDistance(me, leaderUnit) <= minDist) {
           delay(200);
-
           continue;
         }
+
       } else {
         // leaderUnit out of getUnit range but leader is still within reasonable distance
         // check party unit's coords!
-        leaderPartyUnit = getParty(leader);
+        const leaderPartyUnit = getParty(leader);
 
         if (leaderPartyUnit) {
           if (leaderPartyUnit.area !== me.area) { // leader went to town - don't move
@@ -243,6 +242,8 @@ function Wakka () {
   if (Config.Leader) {
     leader = Config.Leader;
 
+    let i;
+
     for (i = 0; i < 30; i += 1) {
       if (Misc.inMyParty(leader)) {
         break;
@@ -268,7 +269,7 @@ function Wakka () {
       switch (me.area) {
       case 103: // Pandemonium Fortress
         //portal = Pather.getPortal(108, leader);
-        portal = Pather.getPortal(108, null);
+        const portal = Pather.getPortal(108, null);
 
         if (portal) {
           if (!safeTP) {
@@ -367,7 +368,7 @@ function Wakka () {
 
         Pather.moveTo(7767, 5263);
 
-        diablo = getUnit(1, 243);
+        const diablo = getUnit(1, 243);
 
         if (diablo && (diablo.mode === 0 || diablo.mode === 12)) {
           return true;

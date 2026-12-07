@@ -9,20 +9,20 @@
 
 function AutoBaal () {
   // editable variables
-  var i, baalCheck, throneCheck, hotCheck, leader, suspect, solofail, portal, baal,
-    // internal variables
-    safeMsg = ["safe", "throne clear", "leechers can come", "tp is up", "1 clear"], // safe message - casing doesn't matter
-    baalMsg = ["baal"], // baal message - casing doesn't matter
-    hotMsg = ["hot", "warm", "dangerous", "lethal"]; // used for shrine hunt
+  let baalCheck, throneCheck, hotCheck;
+  let leader;
+
+  // internal variables
+  const safeMsg = ["safe", "throne clear", "leechers can come", "tp is up", "1 clear"]; // safe message - casing doesn't matter
+  const baalMsg = ["baal"]; // baal message - casing doesn't matter
+  const hotMsg = ["hot", "warm", "dangerous", "lethal"]; // used for shrine hunt
 
   // chat event, listen to what leader says
   addEventListener("chatmsg", function (nick, msg) {
-    var i;
-
     // filter leader messages
     if (nick === leader) {
       // loop through all predefined messages to find a match
-      for (i = 0; i < hotMsg.length; i += 1) {
+      for (let i = 0; i < hotMsg.length; i += 1) {
         // leader says a hot tp message
         if (msg.toLowerCase().indexOf(hotMsg[i].toLowerCase()) > -1 && Config.AutoBaal.FindShrine === 1) {
           hotCheck = true; // safe to enter baal chamber
@@ -31,7 +31,7 @@ function AutoBaal () {
       }
 
       // loop through all predefined messages to find a match
-      for (i = 0; i < safeMsg.length; i += 1) {
+      for (let i = 0; i < safeMsg.length; i += 1) {
         // leader says a safe tp message
         if (msg.toLowerCase().indexOf(safeMsg[i].toLowerCase()) > -1) {
           throneCheck = true; // safe to enter throne
@@ -40,7 +40,7 @@ function AutoBaal () {
       }
 
       // loop through all predefined messages to find a match
-      for (i = 0; i < baalMsg.length; i += 1) {
+      for (let i = 0; i < baalMsg.length; i += 1) {
         // leader says a baal message
         if (msg.toLowerCase().indexOf(baalMsg[i].toLowerCase()) > -1) {
           baalCheck = true; // safe to enter baal chamber
@@ -52,7 +52,7 @@ function AutoBaal () {
 
   // test
   this.longRangeSupport = function () {
-    var monster, monList, index;
+    let monster;
 
     switch (me.classid) {
     case 0: // Amazon
@@ -102,8 +102,8 @@ function AutoBaal () {
       return false;
     }
 
+    const monList = [];
     monster = getUnit(1);
-    monList = [];
 
     if (monster) {
       do {
@@ -122,7 +122,7 @@ function AutoBaal () {
       monster = copyUnit(monList[0]);
 
       if (monster && Attack.checkMonster(monster)) {
-        index = monster.spectype & 0x7 ? 1 : 3;
+        const index = monster.spectype & 0x7 ? 1 : 3;
 
         if (Attack.checkResist(monster, Attack.getSkillElement(Config.AttackSkill[index]))) {
           if (Config.AttackSkill[index] > -1) {
@@ -144,8 +144,8 @@ function AutoBaal () {
 
   function autoLeaderDetect (destination) { // autoleader by Ethic
     do {
-      solofail = 0;
-      suspect = getParty(); // get party object (players in game)
+      let solofail = 0;
+      const suspect = getParty(); // get party object (players in game)
 
       do {
         if (suspect.name !== me.name) { // player isn't alone
@@ -179,6 +179,8 @@ function AutoBaal () {
   if (Config.Leader) {
     leader = Config.Leader;
 
+    let i;
+
     for (i = 0; i < 30; i += 1) {
       if (Misc.inMyParty(leader)) {
         break;
@@ -207,6 +209,8 @@ function AutoBaal () {
       if (hotCheck) {
         Pather.useWaypoint(4);
         Precast.doPrecast(true);
+
+        let i;
 
         for (i = 4; i > 1; i -= 1) {
           if (Misc.getShrinesInArea(i, 15, true)) {
@@ -255,7 +259,7 @@ function AutoBaal () {
           delay(500);
         }
 
-        portal = getUnit(2, 563);
+        const portal = getUnit(2, 563);
 
         // wait for others to enter first
         // helps with curses and tentacles from spawning around you
@@ -269,7 +273,7 @@ function AutoBaal () {
         Town.getCorpse(); // check for corpse - happens if you die and reenter
       }
 
-      baal = getUnit(1, 544);
+      const baal = getUnit(1, 544);
 
       if (baal) {
         if (baal.mode === 0 || baal.mode === 12) {

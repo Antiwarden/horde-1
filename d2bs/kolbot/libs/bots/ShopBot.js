@@ -1,26 +1,28 @@
 function ShopBot () {
-  var i, tickCount,
-    cycles = 0,
-    cyclesText = new Text("Cycles in last minute:", 50, 260, 2, 1),
-    title = new Text("kolbot shopbot", 50, 245, 2, 1),
-    frequency = new Text("Valid item frequency:", 50, 275, 2, 1),
-    totalCyclesText = new Text("Total cycles:", 50, 290, 2, 1),
-    validItems = 0,
-    totalCycles = 0;
+  const cyclesText = new Text("Cycles in last minute:", 50, 260, 2, 1);
+  const title = new Text("kolbot shopbot", 50, 245, 2, 1);
+  const frequency = new Text("Valid item frequency:", 50, 275, 2, 1);
+  const totalCyclesText = new Text("Total cycles:", 50, 290, 2, 1);
+
+  let cycles = 0;
+  let totalCycles = 0;
+  let validItems = 0;
 
   Pather.teleport = false;
+
   this.pickEntries = [];
   this.npcs = {};
 
   this.buildPickList = function () {
-    var i, nipfile, line, lines, info,
-      filepath = "pickit/shopbot.nip",
-      filename = filepath.substring(filepath.lastIndexOf("/") + 1, filepath.length);
+    const filepath = "pickit/shopbot.nip";
+    const filename = filepath.substring(filepath.lastIndexOf("/") + 1, filepath.length);
 
     if (!FileTools.exists(filepath)) {
       Misc.errorReport("ÿc1NIP file doesn't exist: ÿc0" + filepath);
       return false;
     }
+
+    let nipFile;
 
     try {
       nipfile = File.open(filepath, 0);
@@ -32,17 +34,17 @@ function ShopBot () {
       return false;
     }
 
-    lines = nipfile.readAllLines();
+    const lines = nipfile.readAllLines();
     nipfile.close();
 
-    for (i = 0; i < lines.length; i += 1) {
-      info = {
+    for (let i = 0; i < lines.length; i += 1) {
+      const info = {
         line: i + 1,
         file: filename,
         string: lines[i]
       };
 
-      line = NTIP.ParseLineInt(lines[i], info);
+      const line = NTIP.ParseLineInt(lines[i], info);
 
       if (line) {
         this.pickEntries.push(line);
@@ -57,7 +59,7 @@ function ShopBot () {
       throw new Error("Unit.openMenu: Must be used on NPCs.");
     }
 
-    var i, tick, interactedNPC = getInteractedNPC();
+    const interactedNPC = getInteractedNPC();
 
     if (interactedNPC && interactedNPC.name !== npc.name) {
       sendPacket(1, 0x30, 4, interactedNPC.type, 4, interactedNPC.gid);
@@ -68,7 +70,7 @@ function ShopBot () {
       return true;
     }
 
-    for (i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       if (getDistance(me.x, me.y, npc.x, npc.y) > 5) {
         Pather.walkTo(npc.x, npc.y);
       }
@@ -78,7 +80,7 @@ function ShopBot () {
         sendPacket(1, 0x2f, 4, 1, 4, npc.gid);
       }
 
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < Math.max(Math.round((i + 1) * 250 / (i / 3 + 1)), me.ping + 1)) {
         if (getUIFlag(0x08)) {
@@ -95,8 +97,6 @@ function ShopBot () {
   };
 
   this.shopItems = function (npc, menuId) {
-    var i, item, items, bought;
-
     if (!Storage.Inventory.CanFit({ sizex: 2, sizey: 4 }) && AutoMule.getMuleItems().length > 0) {
       D2Bot.printToConsole("Mule triggered");
       scriptBroadcast("mule");
@@ -109,7 +109,7 @@ function ShopBot () {
       return false;
     }
 
-    for (i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       delay(150);
 
       if (i % 2 === 0) {
@@ -122,13 +122,13 @@ function ShopBot () {
       }
     }
 
-    item = npc.getItem();
+    const item = npc.getItem();
 
     if (!item) {
       return false;
     }
 
-    items = [];
+    const items = [];
 
     do {
       if (Config.ShopBot.ScanIDs.indexOf(item.classid) > -1 || Config.ShopBot.ScanIDs.length === 0) {
@@ -140,6 +140,8 @@ function ShopBot () {
 
     validItems += items.length;
     frequency.text = "Valid base items / cycle: " + ((validItems / totalCycles).toFixed(2).toString());
+
+    let bought;
 
     for (i = 0; i < items.length; i += 1) {
       if (Storage.Inventory.CanFit(items[i])
@@ -172,7 +174,8 @@ function ShopBot () {
   };
 
   this.shopAtNPC = function (name) {
-    var i, npc, wp, menuId = "Shop";
+    let menuId = "Shop";
+    let wp;
 
     switch (name) {
     case NPC.Charsi:
@@ -217,7 +220,7 @@ function ShopBot () {
       return false;
     }
 
-    npc = this.npcs[name] || getUnit(1, name);
+    let npc = this.npcs[name] || getUnit(1, name);
 
     if (!npc || getDistance(me, npc) > 5) {
       Town.move(name);
@@ -244,6 +247,8 @@ function ShopBot () {
   };
 
   // START
+  let i;
+
   for (i = 0; i < Config.ShopBot.ScanIDs.length; i += 1) {
     if (isNaN(Config.ShopBot.ScanIDs[i])) {
       if (NTIPAliasClassID.hasOwnProperty(Config.ShopBot.ScanIDs[i].replace(/\s+/g, "").toLowerCase())) {
@@ -273,7 +278,7 @@ function ShopBot () {
 
   Town.doChores();
 
-  tickCount = getTickCount();
+  let tickCount = getTickCount();
 
   while (!Config.ShopBot.Cycles || totalCycles < Config.ShopBot.Cycles) {
     if (getTickCount() - tickCount >= 60 * 1000) {
@@ -288,11 +293,11 @@ function ShopBot () {
     }
 
     if (me.inTown) {
-      var area = getArea(),
-        wp = getPresetUnit(me.area, 2, [119, 156, 237, 398, 429][me.act - 1]),
-        wpX = wp.roomx * 5 + wp.x,
-        wpY = wp.roomy * 5 + wp.y,
-        exit = area.exits[0];
+      const area = getArea();
+      const wp = getPresetUnit(me.area, 2, [119, 156, 237, 398, 429][me.act - 1]);
+      const wpX = wp.roomx * 5 + wp.x;
+      const wpY = wp.roomy * 5 + wp.y;
+      let exit = area.exits[0];
 
       for (i = 1; i < area.exits.length; i++) {
         if (getDistance(me, exit) > getDistance(me, area.exits[i])) {

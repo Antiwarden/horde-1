@@ -54,7 +54,7 @@ function Diablo () {
 
   // general functions
   this.getLayout = function (seal, value) {
-    var sealPreset = getPresetUnit(108, 2, seal);
+    const sealPreset = getPresetUnit(108, 2, seal);
 
     if (!seal) {
       throw new Error("Seal preset not found. Can't continue.");
@@ -74,7 +74,7 @@ function Diablo () {
   };
 
   this.openSeal = function (classid) {
-    var i, seal, warn;
+    let warn;
 
     switch (classid) {
     case 396: // ???
@@ -89,10 +89,10 @@ function Diablo () {
       break;
     }
 
-    for (i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       Pather.moveToPreset(108, 2, classid, classid === 394 ? 5 : 2, classid === 394 ? 5 : 0);
 
-      seal = getUnit(2, classid);
+      const seal = getUnit(2, classid);
 
       if (!seal) {
         return false;
@@ -133,7 +133,7 @@ function Diablo () {
   };
 
   this.chaosPreattack = function (name, amount) {
-    var i, n, target, positions;
+    let target;
 
     switch (me.classid) {
     case 0: // Amazon
@@ -149,14 +149,14 @@ function Diablo () {
         return;
       }
 
-      positions = [[6, 11], [0, 8], [8, -1], [-9, 2], [0, -11], [8, -8]];
+      const positions = [[6, 11], [0, 8], [8, -1], [-9, 2], [0, -11], [8, -8]];
 
-      for (i = 0; i < positions.length; i += 1) {
+      for (let i = 0; i < positions.length; i += 1) {
         if (Attack.validSpot(target.x + positions[i][0], target.y + positions[i][1])) { // check if we can move there
           Pather.moveTo(target.x + positions[i][0], target.y + positions[i][1]);
           Skill.setSkill(Config.AttackSkill[2], 0);
 
-          for (n = 0; n < amount; n += 1) {
+          for (let n = 0; n < amount; n += 1) {
             Skill.cast(Config.AttackSkill[1], 1);
           }
 
@@ -175,10 +175,10 @@ function Diablo () {
   };
 
   this.getBoss = function (name) {
-    var i, boss, glow = getUnit(2, 131);
+    const glow = getUnit(2, 131);
 
-    for (i = 0; i < 16; i += 1) {
-      boss = getUnit(1, name);
+    for (let i = 0; i < 16; i += 1) {
+      const boss = getUnit(1, name);
 
       if (boss) {
         this.chaosPreattack(name, 8);
@@ -260,7 +260,7 @@ function Diablo () {
   };
 
   this.diabloPrep = function () {
-    var trapCheck, tick = getTickCount();
+    const tick = getTickCount();
 
     while (getTickCount() - tick < 30000) {
       if (getTickCount() - tick >= 8000) {
@@ -298,10 +298,10 @@ function Diablo () {
           break;
         case 6: // Assassin
           if (Config.UseTraps) {
-            trapCheck = ClassAttack.checkTraps({ x: 7793, y: 5293 });
+            const check = ClassAttack.checkTraps({ x: 7793, y: 5293 });
 
-            if (trapCheck) {
-              ClassAttack.placeTraps({ x: 7793, y: 5293, classid: 243 }, trapCheck);
+            if (check) {
+              ClassAttack.placeTraps({ x: 7793, y: 5293, classid: 243 }, check);
 
               break;
             }
@@ -329,9 +329,7 @@ function Diablo () {
   };
 
   this.followPath = function (path) {
-    var i;
-
-    for (i = 0; i < path.length; i += 2) {
+    for (let i = 0; i < path.length; i += 2) {
       if (this.cleared.length) {
         this.clearStrays();
       }
@@ -356,14 +354,13 @@ function Diablo () {
       return false;
     } */
 
-    var i,
-      oldPos = { x: me.x, y: me.y },
-      monster = getUnit(1);
+    const oldPos = { x: me.x, y: me.y };
+    const monster = getUnit(1);
 
     if (monster) {
       do {
         if (Attack.checkMonster(monster)) {
-          for (i = 0; i < this.cleared.length; i += 1) {
+          for (let i = 0; i < this.cleared.length; i += 1) {
             if (getDistance(monster, this.cleared[i][0], this.cleared[i][1]) < 30
               && Attack.validSpot(monster.x, monster.y)
             ) {
@@ -386,14 +383,13 @@ function Diablo () {
   };
 
   this.defendPlayers = function () {
-    var player,
-      oldPos = { x: me.x, y: me.y },
-      monster = getUnit(1);
+    const oldPos = { x: me.x, y: me.y };
+    const monster = getUnit(1);
 
     if (monster) {
       do {
         if (Attack.checkMonster(monster)) {
-          player = getUnit(0);
+          const player = getUnit(0);
 
           if (player) {
             do {

@@ -6,10 +6,7 @@
 
 function Mephisto () {
   this.killMephisto = function () {
-    var i, angle, angles,
-      pos = {},
-      attackCount = 0,
-      meph = getUnit(1, 242);
+    const meph = getUnit(1, 242);
 
     if (!meph) {
       throw new Error("Mephisto not found!");
@@ -20,14 +17,17 @@ function Mephisto () {
       say("kill " + meph.classid);
     }
 
+    const pos = {};
+    let attackCount = 0;
+
     while (attackCount < 300 && Attack.checkMonster(meph)) {
       //if (getUnit(3, 276)) {
       if (meph.mode === 5) {
         //if (attackCount % 2 === 0) {
-        angle = Math.round(Math.atan2(me.y - meph.y, me.x - meph.x) * 180 / Math.PI);
-        angles = me.y > meph.y ? [-30, -60, -90] : [30, 60, 90];
+        const angle = Math.round(Math.atan2(me.y - meph.y, me.x - meph.x) * 180 / Math.PI);
+        const angles = me.y > meph.y ? [-30, -60, -90] : [30, 60, 90];
 
-        for (i = 0; i < angles.length; i += 1) {
+        for (let i = 0; i < angles.length; i += 1) {
           //pos.dist = Math.round(getDistance(me, meph));
           pos.dist = 18;
           pos.x = Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * pos.dist + meph.x);
@@ -53,13 +53,10 @@ function Mephisto () {
   };
 
   this.moat = function () {
-    var count, distance, mephisto;
-
-    count = 0;
-
     delay(350);
     Pather.moveTo(17563, 8072);
-    mephisto = getUnit(1, 242);
+    
+    const mephisto = getUnit(1, 242);
 
     if (!mephisto) {
       throw new Error("Mephisto not found.");
@@ -82,7 +79,8 @@ function Mephisto () {
     Attack.clear(10);
     Pather.moveTo(17610, 8094);
 
-    distance = getDistance(me, mephisto);
+    let distance = getDistance(me, mephisto);
+    let count = 0;
 
     while (distance > 27) {
       count += 1;
@@ -125,9 +123,9 @@ function Mephisto () {
   };
 
   this.killCouncil = function () {
-    var i, coords = [17600, 8125, 17600, 8015, 17643, 8068];
+    const coords = [17600, 8125, 17600, 8015, 17643, 8068];
 
-    for (i = 0; i < coords.length; i += 2) {
+    for (let i = 0; i < coords.length; i += 2) {
       Pather.moveTo(coords[i], coords[i + 1]);
 
       if (Config.MFLeader) {

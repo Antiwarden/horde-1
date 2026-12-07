@@ -4,11 +4,8 @@
  * @desc      Assistant to help sorcs in public Chaos-runs games on classic.
  */
 function Idle () {
-  var stargo, infgo, seisgo, vizgo, infseal, seisseal, vizseal, diablopickup, normalpickup = false;
-  var i, tick, seal, boss, n, target, positions, trapCheck;
-
   this.getLayout = function (seal, value) {
-    var sealPreset = getPresetUnit(108, 2, seal);
+    const sealPreset = getPresetUnit(108, 2, seal);
 
     if (!seal) {
       throw new Error("Seal preset not found. Can't continue.");
@@ -30,17 +27,17 @@ function Idle () {
   this.openSeal = function (id) {
     Pather.moveToPreset(108, 2, id, id === 394 ? 5 : 2, id === 394 ? 5 : 0);
 
-    seal = getUnit(2, id);
+    const seal = getUnit(2, id);
 
     if (seal) {
-      for (i = 0; i < 3; i += 1) {
+      for (let i = 0; i < 3; i += 1) {
         if (id === 394) {
           Misc.click(0, 0, seal);
         } else {
           seal.interact();
         }
 
-        tick = getTickCount();
+        const tick = getTickCount();
 
         while (getTickCount() - tick < 500) {
           if (seal.mode) {
@@ -55,6 +52,12 @@ function Idle () {
     return false;
   };
 
+  let stargo, infgo, seisgo, vizgo;
+  let infseal, seisseal, vizseal;
+  let diablopickup;
+  let normalpickup = false;
+
+  // start
   addEventListener("keyup", function (key) {
     if (key === 97) { // Numpad 1
       stargo = true;
@@ -156,6 +159,7 @@ function Idle () {
 
         break;
       }
+      
       vizgo = false;
     }
 
@@ -220,7 +224,7 @@ function Idle () {
         this.openSeal(395);
         Pather.moveToPreset(108, 2, 255);
 
-        for (i = 0; i < 300; i += 1) {
+        for (let i = 0; i < 300; i += 1) {
           Pickit.pickItems();
           delay(100);
         }

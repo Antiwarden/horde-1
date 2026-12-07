@@ -5,11 +5,8 @@
  */
 
 function Rushee () {
-  var act, leader, target,
-    actions = [];
-
   this.findLeader = function (name) {
-    var party = getParty(name);
+    const party = getParty(name);
 
     if (party) {
       return party;
@@ -61,7 +58,7 @@ function Rushee () {
   };
 
   this.getQuestItem = function (classid, chestid) {
-    var chest, item, tick = getTickCount();
+    const tick = getTickCount();
 
     if (me.getItem(classid)) {
       return true;
@@ -71,7 +68,7 @@ function Rushee () {
       return false;
     }
 
-    chest = getUnit(2, chestid);
+    const chest = getUnit(2, chestid);
 
     if (!chest) {
       return false;
@@ -79,7 +76,7 @@ function Rushee () {
 
     Misc.openChest(chest);
 
-    item = getUnit(4, classid);
+    const item = getUnit(4, classid);
 
     if (!item) {
       if (getTickCount() - tick < 500) {
@@ -93,7 +90,7 @@ function Rushee () {
   };
 
   this.checkQuestMonster = function (classid) {
-    var monster = getUnit(1, classid);
+    const monster = getUnit(1, classid);
 
     if (monster) {
       while (monster.mode !== 12 && monster.mode !== 0) {
@@ -107,18 +104,18 @@ function Rushee () {
   };
 
   this.tyraelTalk = function () {
-    var i, npc = getUnit(1, NPC.Tyrael);
+    const tyrael = getUnit(1, NPC.Tyrael);
 
-    if (!npc) {
+    if (!tyrael) {
       return false;
     }
 
-    for (i = 0; i < 3; i += 1) {
-      if (getDistance(me, npc) > 3) {
-        Pather.moveToUnit(npc);
+    for (let i = 0; i < 3; i += 1) {
+      if (getDistance(me, tyrael) > 3) {
+        Pather.moveToUnit(tyrael);
       }
 
-      npc.interact();
+      tyrael.interact();
       delay(1000 + me.ping);
 
       me.cancel();
@@ -134,7 +131,8 @@ function Rushee () {
   };
 
   this.cubeStaff = function () {
-    var staff = me.getItem("vip"), amulet = me.getItem("msf");
+    const staff = me.getItem("vip");
+    const amulet = me.getItem("msf");
 
     if (!staff || !amulet) {
       return false;
@@ -149,13 +147,13 @@ function Rushee () {
     transmute();
     delay(750 + me.ping);
 
-    staff = me.getItem(91);
+    const cubedStaff = me.getItem(91);
 
-    if (!staff) {
+    if (!cubedStaff) {
       return false;
     }
 
-    Storage.Inventory.MoveTo(staff);
+    Storage.Inventory.MoveTo(cubedStaff);
 
     me.cancel();
 
@@ -163,9 +161,8 @@ function Rushee () {
   };
 
   this.placeStaff = function () {
-    var staff, item,
-      tick = getTickCount(),
-      orifice = getUnit(2, 152);
+    const tick = getTickCount();
+    const orifice = getUnit(2, 152);
 
     if (!orifice) {
       return false;
@@ -173,7 +170,7 @@ function Rushee () {
 
     Misc.openChest(orifice);
 
-    staff = me.getItem(91);
+    const staff = me.getItem(91);
 
     if (!staff) {
       if (getTickCount() - tick < 500) {
@@ -188,7 +185,7 @@ function Rushee () {
     delay(750 + me.ping);
 
     // unbug cursor
-    item = me.findItem(-1, 0, 3);
+    const item = me.findItem(-1, 0, 3);
 
     if (item && item.toCursor()) {
       Storage.Inventory.MoveTo(item);
@@ -198,7 +195,7 @@ function Rushee () {
   };
 
   this.changeAct = function (act) {
-    var npc, preArea = me.area;
+    const preArea = me.area;
 
     if (me.mode === 17) {
       me.revive();
@@ -220,9 +217,9 @@ function Rushee () {
         }
 
         Town.move(NPC.Warriv);
-        npc = getUnit(1, NPC.Warriv);
+        const warriv = getUnit(1, NPC.Warriv);
 
-        if (!npc || !npc.openMenu()) {
+        if (!warriv || !warriv.openMenu()) {
           return false;
         }
 
@@ -237,9 +234,9 @@ function Rushee () {
         Pather.usePortal(50, Config.Leader);
         Pather.moveToExit(40, true);
 
-        npc = getUnit(1, NPC.Jerhyn);
+        const jerhyn = getUnit(1, NPC.Jerhyn);
 
-        if (!npc || !npc.openMenu()) {
+        if (!jerhyn || !jerhyn.openMenu()) {
           Pather.moveTo(5166, 5206);
 
           return false;
@@ -251,9 +248,9 @@ function Rushee () {
         Pather.usePortal(40, Config.Leader);
 
         Town.move(NPC.Meshif);
-        npc = getUnit(1, NPC.Meshif);
+        const meshif = getUnit(1, NPC.Meshif);
 
-        if (!npc || !npc.openMenu()) {
+        if (!meshif || !meshif.openMenu()) {
           return false;
         }
 
@@ -267,9 +264,9 @@ function Rushee () {
 
         if (me.inTown) {
           Town.move(NPC.Cain);
-          npc = getUnit(1, NPC.Cain);
+          const cain = getUnit(1, NPC.Cain);
 
-          if (!npc || !npc.openMenu()) {
+          if (!cain || !cain.openMenu()) {
             return false;
           }
 
@@ -290,9 +287,9 @@ function Rushee () {
         }
 
         Town.move(NPC.Tyrael);
-        npc = getUnit(1, NPC.Tyrael);
+        const tyrael = getUnit(1, NPC.Tyrael);
 
-        if (!npc || !npc.openMenu()) {
+        if (!tyrael || !tyrael.openMenu()) {
           return false;
         }
 
@@ -331,6 +328,8 @@ function Rushee () {
     return true;
   };
 
+  const actions = [];
+
   addEventListener("chatmsg", function (who, msg) {
     if (who === Config.Leader) {
       actions.push(msg);
@@ -342,6 +341,8 @@ function Rushee () {
     Town.move("portalspot");
   }
 
+  let leader;
+
   while (!leader) {
     leader = this.findLeader(Config.Leader);
     delay(500);
@@ -352,6 +353,8 @@ function Rushee () {
   while (true) {
     try {
       if (actions.length > 0) {
+        let act;
+
         switch (actions[0]) {
         case "all in":
           switch (leader.area) {
@@ -361,13 +364,13 @@ function Rushee () {
             delay(500);
 
             while (true) {
-              target = getUnit(4, 552);
+              const bookOfSkill = getUnit(4, 552);
 
-              if (!target) {
+              if (!bookOfSkill) {
                 break;
               }
 
-              Pickit.pickItem(target);
+              Pickit.pickItem(bookOfSkill);
               delay(250);
 
               if (me.getItem(552)) {
@@ -414,10 +417,10 @@ function Rushee () {
               break;
             }
 
-            target = Pather.getPortal(null, Config.Leader);
+            const leaderTp = Pather.getPortal(null, Config.Leader);
 
-            if (target) {
-              Pather.walkTo(target.x, target.y);
+            if (leaderTp) {
+              Pather.walkTo(leaderTp.x, leaderTp.y);
             }
 
             actions.shift();
@@ -445,9 +448,9 @@ function Rushee () {
             Pather.usePortal(40, Config.Leader);
 
             Town.move(NPC.Drognan);
-            target = getUnit(1, NPC.Drognan);
+            const drognan = getUnit(1, NPC.Drognan);
 
-            if (target && target.openMenu()) {
+            if (drognan && drognan.openMenu()) {
               actions.shift();
               me.cancel();
               say("drognan done");
@@ -512,19 +515,19 @@ function Rushee () {
               break;
             }
 
-            target = getUnit(2, 193);
-            Misc.openChest(target);
+            const ruinedTempleChest = getUnit(2, 193);
+            Misc.openChest(ruinedTempleChest);
             delay(300);
 
-            target = getUnit(4, 548);
-            Pickit.pickItem(target);
+            const lamEsenBook = getUnit(4, 548);
+            Pickit.pickItem(lamEsenBook);
 
             Pather.usePortal(75, Config.Leader);
 
             Town.move(NPC.Alkor);
-            target = getUnit(1, NPC.Alkor);
+            const alkor = getUnit(1, NPC.Alkor);
 
-            if (target && target.openMenu()) {
+            if (alkor && alkor.openMenu()) {
               me.cancel();
             }
 
@@ -576,20 +579,20 @@ function Rushee () {
             break;
           case 114: // Frozen River
             Town.move(NPC.Malah);
-            target = getUnit(1, NPC.Malah);
+            const malahBeforeFrozenRiver = getUnit(1, NPC.Malah);
 
-            if (target && target.openMenu()) {
+            if (malahBeforeFrozenRiver && malahBeforeFrozenRiver.openMenu()) {
               me.cancel();
             }
 
             Pather.usePortal(114, Config.Leader);
             delay(500);
 
-            target = getUnit(2, 558);
+            const frozenAnya = getUnit(2, 558);
 
-            if (target) {
-              Pather.moveToUnit(target);
-              sendPacket(1, 0x13, 4, 0x2, 4, target.gid);
+            if (frozenAnya) {
+              Pather.moveToUnit(frozenAnya);
+              sendPacket(1, 0x13, 4, 0x2, 4, frozenAnya.gid);
               delay(1000);
 
               me.cancel();
@@ -612,9 +615,9 @@ function Rushee () {
             case 110: // Shenk
               if (me.act === 5) {
                 Town.move(NPC.Larzuk);
-                target = getUnit(1, NPC.Larzuk);
+                const larzukForShenk = getUnit(1, NPC.Larzuk);
 
-                if (target && target.openMenu()) {
+                if (larzukForShenk && larzukForShenk.openMenu()) {
                   me.cancel();
                 }
               }
@@ -623,9 +626,9 @@ function Rushee () {
             case 114: // Anya
               if (me.act === 5) {
                 Town.move(NPC.Malah);
-                target = getUnit(1, NPC.Malah);
+                const malahForAnya = getUnit(1, NPC.Malah);
 
-                if (target && target.openMenu()) {
+                if (malahForAnya && malahForAnya.openMenu()) {
                   me.cancel();
                 }
 
@@ -640,9 +643,9 @@ function Rushee () {
             case 105:
               if (me.act === 4 && this.checkQuest(25, 1)) {
                 Town.move(NPC.Tyrael);
-                target = getUnit(1, NPC.Tyrael);
+                const tyraelForLeaderQuest = getUnit(1, NPC.Tyrael);
 
-                if (target && target.openMenu()) {
+                if (tyraelForLeaderQuest && tyraelForLeaderQuest.openMenu()) {
                   me.cancel();
                 }
               }
@@ -690,9 +693,9 @@ function Rushee () {
             }
 
             Town.move(NPC.Atma);
-            target = getUnit(1, 176); // Atma
+            const atma = getUnit(1, 176);
 
-            if (target && target.openMenu()) {
+            if (atma && atma.openMenu()) {
               me.cancel();
             } else {
               break;
@@ -715,9 +718,9 @@ function Rushee () {
             }
 
             Town.move(NPC.Cain);
-            target = getUnit(1, NPC.Cain);
+            const cain = getUnit(1, NPC.Cain);
 
-            if (target && target.openMenu()) {
+            if (cain && cain.openMenu()) {
               me.cancel();
             } else {
               break;
@@ -752,9 +755,9 @@ function Rushee () {
 
             if (this.checkQuest(25, 1)) {
               Town.move(NPC.Tyrael);
-              target = getUnit(1, NPC.Tyrael);
+              const tyraelForActQuest = getUnit(1, NPC.Tyrael);
 
-              if (target && target.openMenu()) {
+              if (tyraelForActQuest && tyraelForActQuest.openMenu()) {
                 me.cancel();
               }
 
@@ -788,9 +791,9 @@ function Rushee () {
             }
 
             Town.move(NPC.Larzuk);
-            target = getUnit(1, NPC.Larzuk);
+            const larzukAfterShenk = getUnit(1, NPC.Larzuk);
 
-            if (target && target.openMenu()) {
+            if (larzukAfterShenk && larzukAfterShenk.openMenu()) {
               me.cancel();
             }
 
@@ -807,9 +810,9 @@ function Rushee () {
             }
 
             Town.move(NPC.Malah);
-            target = getUnit(1, NPC.Malah);
+            const malahAfterAnya = getUnit(1, NPC.Malah);
 
-            if (target && target.openMenu()) {
+            if (malahAfterAnya && malahAfterAnya.openMenu()) {
               me.cancel();
             }
 
@@ -898,10 +901,10 @@ function Rushee () {
             break;
           }
 
-          target = getUnit(1, NPC.Jerhyn);
+          const jerhyn = getUnit(1, NPC.Jerhyn);
 
-          if (target) {
-            target.openMenu();
+          if (jerhyn) {
+            jerhyn.openMenu();
           }
 
           me.cancel();
