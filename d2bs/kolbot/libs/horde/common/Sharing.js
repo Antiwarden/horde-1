@@ -1,6 +1,6 @@
 /**
  * @filename  Sharing.js
- * @author    Adpist
+ * @author    Adpist, Antiwarden
  * @desc      Sharing stuff between party
  * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
@@ -8,9 +8,14 @@
 var Sharing = {
   goldAnswers: [],
 
+  /**
+   * Checks whether this profile has equal or higher gear priority than another profile.
+   * @param {string} profile - Team profile to compare against.
+   * @returns {boolean} Whether this profile has equal or higher priority.
+   */
   hasGearPriority: function (profile) {
-    let myPrio = HordeSystem.team.profiles[me.profile].gearPriority;
-    let otherPrio = HordeSystem.team.profiles[profile].gearPriority;
+    const myPrio = HordeSystem.team.profiles[me.profile].gearPriority;
+    const otherPrio = HordeSystem.team.profiles[profile].gearPriority;
 
     if (!myPrio && !!otherPrio) {
       return false;
@@ -21,78 +26,102 @@ var Sharing = {
     return true;
   },
 
+  /**
+   * Parses and dispatches an incoming sharing command.
+   * @param {string} nick - Profile that sent the command.
+   * @param {string} msg - Serialized sharing command.
+   * @returns {void}
+   */
   onReceiveCommand: function (nick, msg) {
-    /*
-    if (HordeSettings.Debug.Verbose.sharing) {
-      print("[ÿc5Sharing.jsÿc0] " + nick + " sent " + msg);
-    } */
+    const args = msg.split(" ");
 
-    let args = msg.split(" ");
+    if (args.length < 2) {
+      return;
+    }
 
-    if (args.length >= 2) {
-      if (args[1] === "gold") {
-        if (args.length === 3) this.onReceiveGoldCommand(nick, args[2]);
-      } else if (args[1] === "gear") {
-        if (args.length >= 3) {
-          if (args[2] === "have") {
-            if (args.length === 4) this.onReceiveProfileGearCount(nick, parseInt(args[3]));
-          } else if (args[2] === "offer") {
-            let tier = parseFloat(args[3]);
-            let mercTier = parseFloat(args[4]);
-            let lvlReq = parseInt(args[5]);
-            let json = "";
+    switch (args[1]) {
+    case "gold":
+      args.length === 3 && this.onReceiveGoldCommand(nick, args[2]);
+      
+      break;
+    case "gear":
+      switch (args[2]) {
+      case "have":
+        if (args.length === 4) {
+          const count = parseInt(args[3], 10);
+          !isNaN(count) && this.onReceiveProfileGearCount(nick, count);
+        }
+        
+        break;
+      case "offer":
+        if (args.length >= 6) {
+          const tier = parseFloat(args[3]);
+          const mercTier = parseFloat(args[4]);
+          const lvlReq = parseInt(args[5], 10);
 
-            for (let i = 6; i < args.length; i++) {
-              if (i > 6) {
-                json += " ";
-              }
-
-              json += args[i];
-            }
-
-            this.onReceiveGearOffer(nick, tier, mercTier, lvlReq, json);
-
-          } else if (args[2] === "result") {
-            this.onReceiveGearResult(nick, args);
-          } else if (args[2] === "pick") {
-            if (args.length === 3) {
-              this.receiveItem(nick);
-            } else if (args.length === 4 && args[3] == "done") {
-              this.receivedPickDone = true;
-            }
+          if (!isNaN(tier) && !isNaN(mercTier) && !isNaN(lvlReq)) {
+            this.onReceiveGearOffer(nick, tier, mercTier, lvlReq, args.slice(6).join(" "));
           }
         }
+        
+        break;
+      case "result":
+        args.length >= 3 && this.onReceiveGearResult(nick, args);
 
-      } else if (args[1] === "rune") {
-        if (args.length >= 4) {
-          let json = "";
+        break;
+      case "pick":
+        if (args.length === 3) {
+          this.receiveItem(nick);
+        } else if (args.length === 4 && args[3] === "done") {
+          this.receivedPickDone = true;
+        }
+        
+        break;
+      }
+      
+      break;
+    case "rune":
+      switch (args[2]) {
+      case "need":
+      case "offer":
+      case "drop":
+        if (args.length < 4) break;
+        if (args[2] === "drop" && args[3] === "done") {
+          this.runeDropDone = true;
+          break;
+        }
 
-          for (let i = 3; i < args.length; i++) {
-            if (i > 3) {
-              json += " ";
-            }
-
-            json += args[i];
-          }
+        try {
+          const json = JSON.parse(args.slice(3).join(" "));
 
           if (args[2] === "need") {
-            this.onReceiveRuneNeedList(nick, JSON.parse(json));
+            this.onReceiveRuneNeedList(nick, json);
           } else if (args[2] === "offer") {
-            this.onReceiveRuneOfferList(nick, JSON.parse(json));
-          } else if (args[2] === "drop") {
-            if (args[3] === "done") {
-              this.runeDropDone = true;
-            } else {
-              this.onReceiveRuneDropList(nick, JSON.parse(json));
-            }
-          } else if (args[2] === "pick") {
-            if (args[3] === "done") this.runePickDone = true;
+            this.onReceiveRuneOfferList(nick, json);
+          } else {
+            this.onReceiveRuneDropList(nick, json);
           }
+
+        } catch (e) {
+          print("[ÿc9Errorÿc0] Error while Sharing.onReceiveCommand(): " + e); // invalid JSON payload
         }
+        
+        break;
+      case "pick":
+        args.length === 4 && args[3] === "done" && (this.runePickDone = true);
+        break;
       }
+    
+      break;
     }
   },
 
+  /**
+   * Records a profile's gold status and broadcasts this profile's status to the team.
+   * @param {string} profile - Profile whose gold status was received.
+   * @param {string} arg - Gold status, such as "need", "offer", or "good".
+   * @returns {void}
+   */
   onReceiveGoldCommand: function (profile, arg) {
     let found = false;
 
@@ -112,7 +141,12 @@ var Sharing = {
     }
   },
 
-  getProfileCommand: function (profile) {
+  /**
+   * Gets the recorded gold status for a profile.
+   * @param {string} profile - Team profile to look up.
+   * @returns {string} The profile's gold status, or an empty string if none was recorded.
+   */
+  getProfileGoldStatus: function (profile) {
     for (let i = 0; i < this.goldAnswers.length; i++) {
       if (this.goldAnswers[i].profile === profile) {
         return this.goldAnswers[i].cmd;
@@ -122,8 +156,13 @@ var Sharing = {
     return "";
   },
 
+  /**
+   * Gets all profiles with a recorded gold status.
+   * @param {string} cmd - Gold status to match.
+   * @returns {string[]} Profiles with the requested status.
+   */
   getProfilesForGoldCommand: function (cmd) {
-    let profiles = [];
+    const profiles = [];
 
     for (let i = 0; i < this.goldAnswers.length; i++) {
       if (this.goldAnswers[i].cmd === cmd) {
@@ -134,6 +173,10 @@ var Sharing = {
     return profiles;
   },
 
+  /**
+   * Stashes carried gold, picks up offered gold, and reports this profile's status.
+   * @returns {void}
+   */
   receiveGold: function () {
     if (me.getStat(14)) {
       Town.openStash();
@@ -144,7 +187,7 @@ var Sharing = {
       me.cancel();
     }
 
-    let goldPile = getUnit(4, 523, 3);
+    const goldPile = getUnit(4, 523, 3);
 
     if (goldPile) {
       Pickit.pickItem(goldPile);
@@ -157,21 +200,28 @@ var Sharing = {
     }
   },
 
+  /**
+   * Drops gold for team profiles that need it.
+   * @returns {void}
+   */
   giveGold: function () {
+    const maxDropAmmount = me.charlvl * 1000; // The maximum ammount of Gold that can be dropped at once.
     let dropAmmount = (me.gold - (Config.LowGold * 2)) / 2; // Keep some Gold for myself.
-    let maxDropAmmount = me.charlvl * 1e4; // The maximum ammount of Gold that can be dropped at once.
 
     Town.openStash();
     gold(me.getStat(14), 3); // Stash my Gold.
     delay(me.ping + 50);
 
-    dropAmmount = dropAmmount > maxDropAmmount ? maxDropAmmount : dropAmmount; // If dropAmmount is greater than maxDropAmmount override it.
-    dropAmmount = dropAmmount + me.getStat(14) > maxDropAmmount ? maxDropAmmount - me.getStat(14) : dropAmmount; // Handle residual Gold in Inventory screen (shouldn't ever be an issue, but let's be cautious).
+    // If dropAmmount is greater than maxDropAmmount, override it.
+    dropAmmount = dropAmmount > maxDropAmmount ? maxDropAmmount : dropAmmount;
+    // Handle residual Gold in Inventory screen (shouldn't ever be an issue, but let's be cautious).
+    dropAmmount = dropAmmount + me.getStat(14) > maxDropAmmount ? maxDropAmmount - me.getStat(14) : dropAmmount;
 
     gold(Math.round(dropAmmount), 4); // Remove Gold from Stash (must be a round number).
 
     /*
-    for (let i = 0 ; i < 50 ; i++) { // Wait up to two seconds. SiC-666 TODO: Does this not wait long enough and lead to C/I sometimes?
+    // Wait up to two seconds. SiC-666 TODO: Does this not wait long enough and lead to C/I sometimes?
+    for (let i = 0 ; i < 50 ; i++) {
       delay(40);
       
       if (me.getStat(14)) { // Once Gold has moved to Inventory, exit loop.
@@ -195,13 +245,17 @@ var Sharing = {
     this.onReceiveGoldCommand(me.profile, "good");
   },
 
+  /**
+   * Coordinates gold sharing among the team.
+   * @returns {void}
+   */
   shareGold: function () {
     if (HordeSystem.teamSize === 1) {
       return;
     }
 
-    let need = Role.isLowGold();
-    let offer = Role.isHighGold();
+    const need = Role.isLowGold();
+    const offer = Role.isHighGold();
 
     this.goldAnswers = [];
 
@@ -246,9 +300,9 @@ var Sharing = {
       while (this.getProfilesForGoldCommand("need").length > 0
         && this.getProfilesForGoldCommand("offer").length > 0
       ) {
-        if (this.getProfileCommand(me.profile) === "need") {
+        if (this.getProfileGoldStatus(me.profile) === "need") {
           this.receiveGold();
-        } else if (this.getProfileCommand(me.profile) === "offer") {
+        } else if (this.getProfileGoldStatus(me.profile) === "offer") {
           this.giveGold();
         } else {
           delay(50);
@@ -269,18 +323,17 @@ var Sharing = {
     Pickit.pickItems();
   },
 
+  /**
+   * Creates a town portal for a profile, subject to a per-profile cooldown.
+   * @param {string} nick - Profile requesting the portal.
+   * @returns {boolean} Whether a portal was made or is already available.
+   * @throws {Error} If the portal could not be created.
+   */
   giveTP: function (nick) {
     print("[ÿc5Sharing.jsÿc0] Giving TP");
 
-    if (!this.nickList) {
-      this.nickList = {};
-    }
-
-    if (!this.nickList[nick]) {
-      this.nickList[nick] = {
-        timer: 0
-      };
-    }
+    !this.nickList && (this.nickList = {});
+    !this.nickList[nick] && (this.nickList[nick] = { timer: 0 });
 
     if (getTickCount() - this.nickList[nick].timer < 60000) {
       Communication.sendToList(HordeSystem.allTeamProfiles, "I can only make one Tp per minute :(");
@@ -290,13 +343,20 @@ var Sharing = {
     Communication.sendToList(HordeSystem.allTeamProfiles, "Here you go :)");
 
     if (me.area !== 120) {
-      if (!Pather.makePortal()) throw new Error("giveTP: Failed to make TP");
+      if (!Pather.makePortal()) {
+        throw new Error("giveTP: Failed to make TP");
+      }
+
       this.nickList[nick].timer = getTickCount();
     }
 
     return true;
   },
 
+  /**
+   * Announces the Battle Orders role to the team when applicable.
+   * @returns {void}
+   */
   announceSharingSequence: function () {
     if (Role.boChar && me.charlvl >= 24) { // Announce Battle Orders
       Communication.sendToList(HordeSystem.allTeamProfiles, "bo");
@@ -312,6 +372,10 @@ var Sharing = {
   fieldSharing: false,
   receivedPickDone: false,
 
+  /**
+   * Resets the transient state used during gear sharing.
+   * @returns {void}
+   */
   clearGearSharingData: function () {
     this.gearAnswers = {};
     this.offeredGearAnswers = {};
@@ -321,6 +385,12 @@ var Sharing = {
     this.receivedPickDone = false;
   },
 
+  /**
+   * Records a profile's shareable gear count and broadcasts this profile's count.
+   * @param {string} profile - Profile whose gear count was received.
+   * @param {number} gearCount - Number of items the profile can share.
+   * @returns {void}
+   */
   onReceiveProfileGearCount: function (profile, gearCount) {
     if (!!this.gearAnswers[profile]) {
       this.gearAnswers[profile].count = gearCount;
@@ -338,8 +408,17 @@ var Sharing = {
     }
   },
 
+  /**
+   * Evaluates a received item offer and sends the result to the offering profile.
+   * @param {string} nick - Profile that offered the item.
+   * @param {number} tier - Recipient's character tier for the item.
+   * @param {number} mercTier - Recipient's mercenary tier for the item.
+   * @param {number} lvlReq - Item level requirement.
+   * @param {string} json - Serialized item data.
+   * @returns {void}
+   */
   onReceiveGearOffer: function (nick, tier, mercTier, lvlReq, json) {
-    let sentItem = JSON.parse(json);
+    const sentItem = JSON.parse(json);
     let resultStr = "";
 
     if (Item.autoEquipCheckTier(sentItem, lvlReq, tier)) {
@@ -357,6 +436,12 @@ var Sharing = {
     }
   },
 
+  /**
+   * Stores a received response to an item offer.
+   * @param {string} nick - Profile that responded.
+   * @param {string[]} args - Parsed sharing command arguments.
+   * @returns {void}
+   */
   onReceiveGearResult: function (nick, args) {
     if (args.length === 6) {
       this.offeredGearAnswers[nick] = { result: parseInt(args[3]), type: args[4], tier: parseInt(args[5]) };
@@ -369,6 +454,10 @@ var Sharing = {
     }
   },
 
+  /**
+   * Checks whether every team profile has reported its gear count.
+   * @returns {boolean} Whether all profile gear counts have been received.
+   */
   hasReceivedAllProfilesGear: function () {
     for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
       if (!this.gearAnswers[HordeSystem.allTeamProfiles[i]]) return false;
@@ -377,44 +466,84 @@ var Sharing = {
     return true;
   },
 
+  /**
+   * Selects the unfinished profile with the highest gear priority to share next.
+   * @returns {string|boolean} The selected profile, or false if none needs to share.
+   */
   getSharingProfile: function () {
     let lowestPrioProfile = false;
     let lowestPrio = 100;
 
-    for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
-      let profile = HordeSystem.allTeamProfiles[i];
+    if (HordeSettings.Debug.Verbose.sharing) {
+      print("[ÿc5Sharing.jsÿc0] getSharingProfile: leader=" + HordeSystem.leaderProfile);
+    }
 
-      if (this.gearAnswers[profile].status !== "done") {
-        if (!!HordeSystem.team.profiles[profile].gearPriority) {
-          if (lowestPrio > HordeSystem.team.profiles[profile].gearPriority) {
-            lowestPrio = HordeSystem.team.profiles[profile].gearPriority;
-            lowestPrioProfile = profile;
-          }
-        }
+    for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
+      const profile = HordeSystem.allTeamProfiles[i];
+      const priority = HordeSystem.team.profiles[profile].gearPriority;
+
+      if (HordeSettings.Debug.Verbose.sharing) {
+        print("[ÿc5Sharing.jsÿc0] getSharingProfile: candidate=" + profile
+          + ", priority=" + priority
+          + ", status=" + this.gearAnswers[profile].status
+          + (profile === HordeSystem.leaderProfile ? " (leader)" : ""));
       }
+
+      // skip profiles that are done or have no gear priority
+      if (this.gearAnswers[profile].status === "done" || !priority) {
+        continue;
+      }
+
+      // skip profiles with a numerically larger priority value
+      if (priority > lowestPrio) {
+        continue;
+      }
+
+      // keep the first profile on a tie unless this candidate is the leader
+      if (priority === lowestPrio && profile !== HordeSystem.leaderProfile) {
+        continue;
+      }
+
+      lowestPrio = priority;
+      lowestPrioProfile = profile;
+    }
+
+    if (HordeSettings.Debug.Verbose.sharing) {
+      print("[ÿc5Sharing.jsÿc0] getSharingProfile: selected=" + (lowestPrioProfile || "none"));
     }
 
     return lowestPrioProfile;
   },
 
+  /**
+   * Gets profiles with a higher gear priority than the current profile.
+   * @returns {string[]} Higher-priority team profiles.
+   */
   getHigherPriorityProfiles: function () {
-    let targetProfiles = [];
-    let myPriority = HordeSystem.team.profiles[me.profile].gearPriority;
+    const myPriority = HordeSystem.team.profiles[me.profile].gearPriority;
+    const targetProfiles = [];
 
     for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
-      let profile = HordeSystem.allTeamProfiles[i];
+      const profile = HordeSystem.allTeamProfiles[i];
 
       if (profile !== me.profile) {
-        if (HordeSystem.team.profiles[profile].gearPriority < myPriority) targetProfiles.push(profile);
+        if (HordeSystem.team.profiles[profile].gearPriority < myPriority) {
+          targetProfiles.push(profile);
+        }
       }
     }
 
     return targetProfiles;
   },
 
+  /**
+   * Checks whether all target profiles have responded to an item offer.
+   * @param {string[]} profiles - Profiles that received the offer.
+   * @returns {boolean} Whether all target profiles have responded.
+   */
   hasReceivedAllGearAnswers: function (profiles) {
     for (let i = 0; i < profiles.length; i++) {
-      let profile = profiles[i];
+      const profile = profiles[i];
 
       if (profile !== me.profile) {
         if (!this.offeredGearAnswers[profile]) {
@@ -426,54 +555,98 @@ var Sharing = {
     return true;
   },
 
+
+  /**
+   * Selects the highest-priority eligible recipient for an offered item.
+   * @param {string[]} profiles - Profiles considered for the item.
+   * @param {Object} myResult - This profile's item evaluation result.
+   * @returns {string|boolean} The winning profile, or false if no profile needs the item.
+   */
   getOfferWinner: function (profiles, myResult) {
     let winnerProfile = false;
     let highestPrio = 100000;
-    let winnerResult = {}; // What's the point of this?
 
     for (let i = 0; i < profiles.length; i++) {
-      let profile = profiles[i];
+      const profile = profiles[i];
 
-      if (profile !== me.profile && HordeSystem.team.profiles[profile].gearPriority < highestPrio) {
-        let profileResult = this.offeredGearAnswers[profile];
+      // only teammates can receive the offer
+      if (profile === me.profile) {
+        continue;
+      }
 
-        if (profileResult.result > 0) {
-          let shouldKeep = false;
+      const priority = HordeSystem.team.profiles[profile].gearPriority;
 
-          if (profileResult.result === 1) {
-            if (profileResult.type === "merctier" && myResult.result === 1 && !!myResult.tier) {
-              shouldKeep = true; // He needs for merc & I need for char
-            }
-          }
+      print("[DEBUG] getOfferWinner: candidate=" + profile
+        + ", priority=" + priority
+        + (profile === HordeSystem.leaderProfile ? " (leader)" : " (follower)")
+      );
 
-          if (!shouldKeep) {
-            winnerProfile = profile;
-            highestPrio = HordeSystem.team.profiles[profile].gearPriority;
-          }
+      // skip profiles with a numerically larger priority value
+      if (priority > highestPrio) {
+        continue;
+      }
+
+      const profileResult = this.offeredGearAnswers[profile];
+
+      print("[DEBUG] getOfferWinner: answer from " + profile
+        + ", result=" + profileResult.result
+        + ", type=" + (Object.prototype.hasOwnProperty.call(profileResult, "type") ? profileResult.type : "n/a")
+      );
+
+      // skip profiles that do not need the item
+      if (profileResult.result <= 0) {
+        continue;
+      }
+
+      // keep character-tier gear when we need it for our character
+      if (profileResult.result === 1
+       && Object.prototype.hasOwnProperty.call(profileResult, "type")
+       && profileResult.type === "merctier"
+       && myResult.result === 1
+       && !!myResult.tier
+      ) {
+        continue;
+      }
+
+      // on a tie, keep the current winner unless this candidate is the leader
+      if (priority === highestPrio && winnerProfile) {
+        if (profile !== HordeSystem.leaderProfile || winnerProfile === HordeSystem.leaderProfile) {
+          continue;
         }
       }
+
+      winnerProfile = profile;
+      highestPrio = priority;
     }
+
+    print("[ÿc5Sharing.jsÿc0] getOfferWinner: selected=" + (winnerProfile || "none"));
 
     return winnerProfile;
   },
 
+  /**
+   * Sends an item offer to target profiles and waits for their responses.
+   * @param {Object} item - Item being offered.
+   * @param {string[]} targetProfiles - Profiles that should evaluate the item.
+   * @returns {void}
+   */
   offerItem: function (item, targetProfiles) {
     if (HordeSettings.Debug.Verbose.sharing) {
       print("[ÿc5Sharing.jsÿc0] Offering " + Pickit.itemColor(item) + item.name.trim() + " (gid : " + item.gid + ")");
     }
 
     for (let i = 0; i < targetProfiles.length; i++) {
-      let profile = targetProfiles[i];
+      const profile = targetProfiles[i];
 
       if (profile !== me.profile) {
-        let tier = NTIP.GetTierEx(item, "Tier", TeamData.profilesGearPickits[profile].checkList);
-        let mercTier = NTIP.GetTierEx(item, "MercTier", TeamData.profilesGearPickits[profile].checkList);
+        const tier = NTIP.GetTierEx(item, "Tier", TeamData.profilesGearPickits[profile].checkList);
+        const mercTier = NTIP.GetTierEx(item, "MercTier", TeamData.profilesGearPickits[profile].checkList);
 
         if (HordeSettings.Debug.Verbose.sharing) {
           print("[ÿc5Sharing.jsÿc0] :: Sending " + Pickit.itemColor(item) + item.name.trim() + " to " + profile + " (tier: " + tier + " - merc tier: " + mercTier + ")");
         }
 
-        let convertedItem = JSON.parse(JSON.stringify(item));
+        const convertedItem = JSON.parse(JSON.stringify(item));
 
         convertedItem.dexreq = item.dexreq;
         convertedItem.strreq = item.strreq;
@@ -496,6 +669,12 @@ var Sharing = {
     }
   },
 
+  /**
+   * Drops an item for a profile and waits for confirmation that it was picked up.
+   * @param {string} profile - Profile receiving the item.
+   * @param {Object} item - Item to give.
+   * @returns {void}
+   */
   giveItem: function (profile, item) {
     if (HordeSettings.Debug.Verbose.sharing) {
       HordeDebug.logScriptInfo("GearSharing", "dropping " + item.name + " for " + profile);
@@ -505,7 +684,6 @@ var Sharing = {
 
     Town.goToTown(Party.lowestAct);
     Town.move("stash");
-
     item.drop();
     delay(me.ping * 2 + 250);
 
@@ -527,13 +705,17 @@ var Sharing = {
     }
   },
 
+  /**
+   * Picks up an offered item, updates gear-sharing state, and notifies the sender.
+   * @param {string} profile - Profile that sent the item.
+   * @returns {void}
+   */
   receiveItem: function (profile) {
     if (HordeSettings.Debug.Verbose.sharing) {
       HordeDebug.logScriptInfo("GearSharing", "picking item from " + profile);
     }
 
     Town.goToTown(Party.lowestAct);
-
     Town.move("stash");
     delay(me.ping * 2 + 250);
 
@@ -550,6 +732,11 @@ var Sharing = {
     Communication.sendToProfile(profile, "sharing gear pick done");
   },
 
+  /**
+   * Checks whether an item has already been offered during this sharing session.
+   * @param {Object} item - Item to check.
+   * @returns {boolean} Whether the item is in the offer history.
+   */
   isInOfferedGearHistory: function (item) {
     for (let i = 0; i < this.offeredGearHistory.length; i++) {
       if (item.gid === this.offeredGearHistory[i].gid && item.classid === this.offeredGearHistory[i].classid) {
@@ -560,18 +747,25 @@ var Sharing = {
     return false;
   },
 
+  /**
+   * Evaluates whether gear sharing is enabled in the team configuration.
+   * @returns {boolean} Whether gear sharing is enabled.
+   */
   isGearSharingEnabled: function () {
     return eval(HordeSystem.team.enableGearSharing);
   },
 
+  /**
+   * Coordinates gear offers, recipient selection, and item transfers for the team.
+   * @param {boolean} [fieldSharing=false] - Whether to share only currently equipped items.
+   * @returns {void}
+   */
   shareGear: function (fieldSharing) {
     if (HordeSystem.teamSize === 1 || !this.isGearSharingEnabled()) {
       return;
     }
 
-    if (fieldSharing === undefined) {
-      fieldSharing = false;
-    }
+    fieldSharing = fieldSharing === undefined ? false : fieldSharing;
 
     this.clearGearSharingData();
     this.fieldSharing = fieldSharing;
@@ -583,106 +777,102 @@ var Sharing = {
       quit();
     }
 
-    print("[ÿc2Start shareGearÿc0] :: Starting gear sharing");
+    print("[ÿc2Start shareGearÿc0] :: Start sharing gear");
 
     this.sharableGear = this.getGearToShare(fieldSharing);
     this.onReceiveProfileGearCount(me.profile, this.sharableGear.length);
 
-    // Wait all answers
+    // wait all answers
     while (!this.hasReceivedAllProfilesGear()) {
       delay(50);
       Party.wholeTeamInGame();
     }
 
     if (HordeSettings.Debug.Verbose.sharing) {
-      print("[ÿc8shareGearÿc0] :: Received all profiles gear offers");
+      print("[ÿc8shareGearÿc0] :: Received all profiles' gear offers");
     }
 
     let sharingProfile = this.getSharingProfile();
+    const startedSharing = !!sharingProfile;
 
-    if (sharingProfile) {
-      do {
-        if (sharingProfile === me.profile) {
-          if (HordeSettings.Debug.Verbose.sharing) {
-            print("[ÿc2shareGearÿc0] :: Offering " + this.sharableGear.length + " items");
-          }
+    if (!startedSharing && HordeSettings.Debug.Verbose.sharing) {
+      print("[ÿc8shareGearÿc0] No gear to share");
+    }
 
-          for (let i = 0; i < this.sharableGear.length; i++) {
-            let itemToShare = this.sharableGear[i];
-            let checkResult = Pickit.checkItem(itemToShare);
-            let targetProfiles = checkResult.result === 1 && (!!checkResult.tier || !!checkResult.merctier)
-              ? this.getHigherPriorityProfiles()
-              : HordeSystem.allTeamProfiles;
-
-            this.offeredGearAnswers = {};
-
-            this.offerItem(itemToShare, targetProfiles);
-
-            let winner = this.getOfferWinner(targetProfiles, checkResult);
-
-            if (winner) {
-              if (itemToShare.location === 7) {
-                if (Storage.Inventory.CanFit(itemToShare)) {
-                  Storage.Inventory.MoveTo(itemToShare);
-                }
-              }
-
-              print("[ÿc2shareGearÿc0] :: ÿc4" + JSON.stringify(winner) + "ÿc0 needs " + Pickit.itemColor(itemToShare) + itemToShare.name.trim());
-              this.giveItem(winner, itemToShare);
-
-            } else {
-              print("[ÿc8shareGearÿc0] :: Nobody needs " + Pickit.itemColor(itemToShare) + itemToShare.name.trim());
-            }
-
-            Pickit.pickItems();
-
-            this.offeredGearHistory.push({
-              gid: itemToShare.gid,
-              classid: itemToShare.classid
-            });
-          }
-
-          delay(me.ping + 50);
-
-          Item.autoEquip();
-          Item.autoEquipMerc();
-          delay(me.ping + 50);
-
-          this.sharableGear = this.getGearToShare(fieldSharing);
-          this.onReceiveProfileGearCount(me.profile, this.sharableGear.length);
-
-          if (this.sharableGear.length == 0) {
-            if (HordeSettings.Debug.Verbose.sharing) {
-              print("[ÿc1shareGearÿc0] Finished offering gear");
-            }
-
-            sharingProfile = this.getSharingProfile();
-          } else if (HordeSettings.Debug.Verbose.sharing) {
-            print("[ÿc2shareGearÿc0] Still have " + this.sharableGear.length + " items to offer");
-          }
-
-        } else {
-          if (HordeSettings.Debug.Verbose.sharing) {
-            print("[ÿc8shareGearÿc0] Waiting for " + sharingProfile + " to offer items...");
-          }
-
-          while (this.gearAnswers[sharingProfile].status !== "done") {
-            delay(50);
-            Party.wholeTeamInGame();
-          }
-
-          sharingProfile = this.getSharingProfile();
+    while (sharingProfile) {
+      if (sharingProfile !== me.profile) {
+        if (HordeSettings.Debug.Verbose.sharing) {
+          print("[ÿc8shareGearÿc0] Waiting for " + sharingProfile + " to offer items...");
         }
-      } while (sharingProfile);
 
-      if (HordeSettings.Debug.Verbose.sharing) {
-        print("[ÿc2shareGearÿc0] All offers processed");
+        while (this.gearAnswers[sharingProfile].status !== "done") {
+          delay(50);
+          Party.wholeTeamInGame();
+        }
+
+        sharingProfile = this.getSharingProfile();
+        continue;
       }
 
-    } else {
       if (HordeSettings.Debug.Verbose.sharing) {
-        print("[ÿc8shareGearÿc0] No gear to share");
+        print("[ÿc2shareGearÿc0] :: Offering " + this.sharableGear.length + " items");
       }
+
+      for (let i = 0; i < this.sharableGear.length; i++) {
+        const itemToShare = this.sharableGear[i];
+        const checkResult = Pickit.checkItem(itemToShare);
+
+        const targetProfiles = checkResult.result === 1 && (!!checkResult.tier || !!checkResult.merctier)
+          ? this.getHigherPriorityProfiles()
+          : HordeSystem.allTeamProfiles;
+
+        this.offeredGearAnswers = {};
+        this.offerItem(itemToShare, targetProfiles);
+
+        const winner = this.getOfferWinner(targetProfiles, checkResult);
+
+        if (winner && itemToShare.location === 7 && Storage.Inventory.CanFit(itemToShare)) {
+          Storage.Inventory.MoveTo(itemToShare);
+        }
+
+        if (winner) {
+          print("[ÿc2shareGearÿc0] :: ÿc4" + winner + "ÿc0 needs " + Pickit.itemColor(itemToShare) + itemToShare.name.trim());
+          this.giveItem(winner, itemToShare);
+        } else {
+          print("[ÿc8shareGearÿc0] :: Nobody needs " + Pickit.itemColor(itemToShare) + itemToShare.name.trim());
+        }
+
+        Pickit.pickItems();
+
+        this.offeredGearHistory.push({
+          gid: itemToShare.gid,
+          classid: itemToShare.classid
+        });
+      }
+
+      delay(me.ping + 50);
+
+      Item.autoEquip();
+      Item.autoEquipMerc();
+      delay(me.ping + 50);
+
+      this.sharableGear = this.getGearToShare(fieldSharing);
+      this.onReceiveProfileGearCount(me.profile, this.sharableGear.length);
+
+      if (this.sharableGear.length === 0) {
+        if (HordeSettings.Debug.Verbose.sharing) {
+          print("[ÿc1shareGearÿc0] Finished offering gear");
+        }
+
+        sharingProfile = this.getSharingProfile();
+        
+      } else if (HordeSettings.Debug.Verbose.sharing) {
+        print("[ÿc2shareGearÿc0] Still have " + this.sharableGear.length + " items to offer");
+      }
+    }
+
+    if (startedSharing && HordeSettings.Debug.Verbose.sharing) {
+      print("[ÿc2shareGearÿc0] All offers processed");
     }
 
     print("[ÿc1End shareGearÿc0] :: Gear sharing done");
@@ -691,11 +881,13 @@ var Sharing = {
     Pickit.pickItems();
   },
 
+  /**
+   * Collects eligible equipped or stored items that can be shared.
+   * @param {boolean} fieldSharing - Whether to include only equipped items.
+   * @returns {Object[]} Items eligible for sharing.
+   */
   getGearToShare: function (fieldSharing) {
-    let sharableItems = [];
-    let item = me.getItem();
-    let locationsToCheck = fieldSharing ? [3] : [3, 7];
-
+    const locationsToCheck = fieldSharing ? [3] : [3, 7];
     const itemTypesToShare = [
       2, // Shields
       3, // Armors
@@ -731,13 +923,13 @@ var Sharing = {
       51, // Any Shield
       55, // Staves and Rods
       59, // Class specific
-      60, // Amazon
-      61, // Barbarian
-      62, // Necromancer
-      63, // Paladin
-      64, // Sorceress
-      65, // Assassin
-      66, // Druid
+      60, // Amazon only
+      61, // Barbarian only
+      62, // Necromancer only
+      63, // Paladin only
+      64, // Sorceress only
+      65, // Assassin only
+      66, // Druid only
       68, // Orbs
       69, // Voodoo Heads
       70, // Auric Shields
@@ -754,27 +946,28 @@ var Sharing = {
       88 // Assassin Claws
     ];
 
+    const sharableItems = [];
+    const item = me.getItem();
+
     do {
-      if (locationsToCheck.indexOf(item.location) !== -1) {
-        if (itemTypesToShare.indexOf(item.itemType) !== -1) {
-          if (!this.isInOfferedGearHistory(item)) {
-            let pickResult = Pickit.checkItem(item);
-
-            if (pickResult.result === 0 || pickResult.result === 1) {
-              //if (!AutoMule.isIngredient(item)) {
-              if (HordeSettings.Debug.Verbose.sharing) {
-                print("[ÿc5Sharing.jsÿc0] Can share " + Pickit.itemColor(item) + item.name.trim() + " (gid: " + item.gid + " - result: " + pickResult.result + " - line: " + pickResult.line);
-              }
-
-              sharableItems.push(copyUnit(item));
-              /*
-              } else if (HordeSettings.Debug.Verbose.sharing) {
-                print("Skipping ingredient: " + Pickit.itemColor(item) + item.name.trim() + " (gid: " + item.gid + ")");
-              } */
-            }
-          }
-        }
+      if (locationsToCheck.indexOf(item.location) === -1
+        || itemTypesToShare.indexOf(item.itemType) === -1
+        || this.isInOfferedGearHistory(item)
+      ) {
+        continue;
       }
+
+      const pickResult = Pickit.checkItem(item);
+
+      if (pickResult.result !== 0 && pickResult.result !== 1) {
+        continue;
+      }
+
+      if (HordeSettings.Debug.Verbose.sharing) {
+        print("[ÿc5Sharing.jsÿc0] Can share " + Pickit.itemColor(item) + item.name.trim() + " (gid: " + item.gid + " - result: " + pickResult.result + " - line: " + pickResult.line);
+      }
+
+      sharableItems.push(copyUnit(item));
     } while (item.getNext());
 
     return sharableItems;
@@ -785,6 +978,10 @@ var Sharing = {
   runeDropDone: false,
   runePickDone: false,
 
+  /**
+   * Resets the transient state used during rune sharing.
+   * @returns {void}
+   */
   clearRuneSharingData: function () {
     this.runeNeeds = {};
     this.runeOffers = {};
@@ -792,81 +989,129 @@ var Sharing = {
     this.runePickDone = false;
   },
 
+  /**
+   * Records a profile's rune needs and broadcasts this profile's needs to the team.
+   * @param {string} profile - Profile whose rune needs were received.
+   * @param {number[]} runes - Rune and crafting ingredient class IDs needed.
+   * @returns {void}
+   */
   onReceiveRuneNeedList: function (profile, runes) {
-    this.runeNeeds[profile] = { runes: runes, status: runes.length > 0 ? "need" : "done" };
+    this.runeNeeds[profile] = {
+      runes: runes,
+      status: runes.length > 0 ? "need" : "done"
+    };
 
     if (profile === me.profile) {
-      if (HordeSettings.Debug.Verbose.sharing) print("[ÿc5Sharing.jsÿc0] Sending need " + JSON.stringify(runes));
+      if (HordeSettings.Debug.Verbose.sharing) {
+        print("[ÿc5Sharing.jsÿc0] Sending need " + JSON.stringify(runes));
+      }
+
       Communication.sendToList(HordeSystem.allTeamProfiles, "sharing rune need " + JSON.stringify(runes));
     }
   },
 
+  /**
+   * Records the runes a profile has offered.
+   * @param {string} profile - Profile that sent the offer list.
+   * @param {number[]} runes - Offered rune class IDs.
+   * @returns {void}
+   */
   onReceiveRuneOfferList: function (profile, runes) {
     this.runeOffers[profile] = runes;
   },
 
+  /**
+   * Handles a request for this profile to drop runes for another profile.
+   * @param {string} profile - Profile requesting the runes.
+   * @param {number[]} runes - Rune class IDs to drop.
+   * @returns {void}
+   */
   onReceiveRuneDropList: function (profile, runes) {
     this.dropRune(profile, runes);
   },
 
+  /**
+   * Evaluates whether rune sharing is enabled, falling back to gear-sharing settings.
+   * @returns {boolean} Whether rune sharing is enabled.
+   */
   isRuneSharingEnabled: function () {
-    if (HordeSystem.team.enableRuneSharing !== undefined) return eval(HordeSystem.team.enableRuneSharing);
+    if (HordeSystem.team.enableRuneSharing !== undefined) {
+      return eval(HordeSystem.team.enableRuneSharing);
+    }
 
     return this.isGearSharingEnabled(); // Fallback on gear sharing activation
   },
 
+  /**
+   * Checks whether every team profile has reported its rune needs.
+   * @returns {boolean} Whether all rune need lists have been received.
+   */
   hasReceivedAllProfilesNeedList: function () {
     for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
-      if (!this.runeNeeds[HordeSystem.allTeamProfiles[i]]) return false;
-    }
-
-    return true;
-  },
-
-  hasReceivedAllProfilesOfferList: function () {
-    for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
-      if (HordeSystem.allTeamProfiles[i] !== me.profile) {
-        if (!this.runeOffers[HordeSystem.allTeamProfiles[i]]) return false;
+      if (!this.runeNeeds[HordeSystem.allTeamProfiles[i]]) {
+        return false;
       }
     }
 
     return true;
   },
 
+  /**
+   * Checks whether every other team profile has sent its rune offer list.
+   * @returns {boolean} Whether all required offer lists have been received.
+   */
+  hasReceivedAllProfilesOfferList: function () {
+    for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
+      if (HordeSystem.allTeamProfiles[i] !== me.profile) {
+        if (!this.runeOffers[HordeSystem.allTeamProfiles[i]]) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  },
+
+  /**
+   * Selects the unfinished profile with the highest gear priority to receive runes.
+   * @returns {string|boolean} The selected profile, or false if no profile needs runes.
+   */
   getRuneRequestProfile: function () {
     let lowestPrioProfile = false;
     let lowestPrio = 100;
 
     for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
-      let profile = HordeSystem.allTeamProfiles[i];
+      const profile = HordeSystem.allTeamProfiles[i];
+      const priority = HordeSystem.team.profiles[profile].gearPriority;
 
-      if (this.runeNeeds[profile].status !== "done") {
-        if (!!HordeSystem.team.profiles[profile].gearPriority) {
-          if (lowestPrio > HordeSystem.team.profiles[profile].gearPriority) {
-            lowestPrio = HordeSystem.team.profiles[profile].gearPriority;
-            lowestPrioProfile = profile;
-          }
-        }
+      if (this.runeNeeds[profile].status === "done" || !priority || priority >= lowestPrio) {
+        continue;
       }
+
+      lowestPrio = priority;
+      lowestPrioProfile = profile;
     }
 
     return lowestPrioProfile;
   },
 
+  /**
+   * Gets requested runes currently held by this profile and available to offer.
+   * @param {string} requestProfile - Profile requesting the runes.
+   * @param {number[]} needList - Requested rune class IDs.
+   * @returns {number[]} Available requested rune class IDs.
+   */
   getOfferList: function (requestProfile, needList) {
-    let item = me.getItem();
-    let offerList = [];
+    const offerList = [];
+    const item = me.getItem();
 
     if (!!item) {
       do {
         if ([3, 7].indexOf(item.location) !== -1
           && (!AutoMule.isIngredient(item) || !this.hasGearPriority(requestProfile))
         ) {
-          let runeListIndex = needList.indexOf(item.classid);
-
-          if (runeListIndex !== -1) {
-            offerList.push(item.classid);
-          }
+          const runeListIndex = needList.indexOf(item.classid);
+          runeListIndex !== -1 && offerList.push(item.classid);
         }
       } while (item.getNext());
     }
@@ -874,14 +1119,18 @@ var Sharing = {
     return offerList;
   },
 
+  /**
+   * Filters received rune offers against crafting needs and requests eligible drops.
+   * @returns {void}
+   */
   processOfferList: function () {
-    let keyNeeds = Role.uberChar ? Role.getKeysNeeds() : false;
+    const keyNeeds = Role.uberChar ? Role.getKeysNeeds() : false;
 
     for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
-      let profile = HordeSystem.allTeamProfiles[i];
+      const profile = HordeSystem.allTeamProfiles[i];
 
       if (profile != me.profile) {
-        let requestedRunes = [];
+        const requestedRunes = [];
 
         if (this.runeOffers[profile].length > 0) {
           for (let j = 0; j < this.runeOffers[profile].length; j++) {
@@ -930,6 +1179,12 @@ var Sharing = {
     this.onReceiveRuneNeedList(me.profile, []);
   },
 
+  /**
+   * Requests that a profile drop runes, then picks them up and confirms completion.
+   * @param {string} profile - Profile holding the requested runes.
+   * @param {number[]} runeList - Rune class IDs to request.
+   * @returns {void}
+   */
   requestDropRune: function (profile, runeList) {
     if (HordeSettings.Debug.Verbose.sharing) {
       HordeDebug.logScriptInfo("RuneSharing", "requesting " + profile + " to drop " + JSON.stringify(runeList));
@@ -961,6 +1216,12 @@ var Sharing = {
     Communication.sendToProfile(profile, "sharing rune pick done");
   },
 
+  /**
+   * Drops the requested runes and waits for the recipient to pick them up.
+   * @param {string} profile - Profile receiving the runes.
+   * @param {number[]} runeList - Rune class IDs to drop.
+   * @returns {void}
+   */
   dropRune: function (profile, runeList) {
     if (HordeSettings.Debug.Verbose.sharing) {
       print("[ÿc5Sharing.jsÿc0] Dropping " + JSON.stringify(runeList) + " for " + profile);
@@ -969,12 +1230,12 @@ var Sharing = {
     Town.goToTown(Party.lowestAct);
     Town.move("stash");
 
-    let item = me.getItem();
-    let itemsToDrop = [];
+    const itemsToDrop = [];
+    const item = me.getItem();
 
     do {
       if ([3, 7].indexOf(item.location) !== -1) {
-        let runeListIndex = runeList.indexOf(item.classid);
+        const runeListIndex = runeList.indexOf(item.classid);
 
         if (runeListIndex !== -1) {
           itemsToDrop.push(copyUnit(item));
@@ -983,7 +1244,7 @@ var Sharing = {
       }
     } while (item.getNext());
 
-    for (var i = 0; i < itemsToDrop.length; i++) {
+    for (let i = 0; i < itemsToDrop.length; i++) {
       if (HordeSettings.Debug.Verbose.sharing) {
         HordeDebug.logScriptInfo("RuneSharing", "dropping " + itemsToDrop[i].name + " for " + profile);
       }
@@ -1013,6 +1274,11 @@ var Sharing = {
     Pickit.pickItems();
   },
 
+  /**
+   * Checks whether a class ID is required by the cubing system.
+   * @param {number} classid - Item class ID to check.
+   * @returns {boolean} Whether the item is a required cubing ingredient.
+   */
   isInCubingNeedlist: function (classid) {
     for (let i = 0; i < Cubing.neededIngredients.length; i++) {
       if (Cubing.neededIngredients[i].classid === classid) return true;
@@ -1021,15 +1287,19 @@ var Sharing = {
     return false;
   },
 
+  /**
+   * Builds a unique list of runeword, cubing, and relevant key requirements.
+   * @returns {number[]} Required item class IDs.
+   */
   getCraftingNeedList: function () {
-    let needList = [];
+    const needList = [];
 
     for (let i = 0; i < Runewords.needList.length; i++) {
       if (needList.indexOf(Runewords.needList[i]) === -1) needList.push(Runewords.needList[i]);
     }
 
     for (let i = 0; i < Cubing.neededIngredients.length; i++) {
-      let ingredientClassId = Cubing.neededIngredients[i].classid;
+      const ingredientClassId = Cubing.neededIngredients[i].classid;
 
       if ((ingredientClassId >= 610 && ingredientClassId <= 642) // Runes
         || (ingredientClassId >= 557 && ingredientClassId <= 586) // Gems
@@ -1042,27 +1312,19 @@ var Sharing = {
     }
 
     if (Role.uberChar) {
-      var keyNeeds = Role.getKeysNeeds();
-
-      // Terror Keys
-      if (keyNeeds.terror > 0) {
-        needList.push(647);
-      }
-
-      // Hate Keys
-      if (keyNeeds.hate > 0) {
-        needList.push(648);
-      }
-
-      // Destruction Keys
-      if (keyNeeds.dest > 0) {
-        needList.push(649);
-      }
+      const keyNeeds = Role.getKeysNeeds();
+      keyNeeds.terror > 0 && needList.push(647);
+      keyNeeds.hate > 0 && needList.push(648);
+      keyNeeds.dest > 0 && needList.push(649);
     }
 
     return needList;
   },
 
+  /**
+   * Coordinates rune need collection, offer processing, and rune transfers.
+   * @returns {void}
+   */
   shareRunes: function () {
     if (HordeSystem.teamSize === 1 || !this.isRuneSharingEnabled()) {
       return;
@@ -1090,7 +1352,7 @@ var Sharing = {
       print("[ÿc8shareRunesÿc0] Received all rune need lists");
     }
 
-    var requestProfile = this.getRuneRequestProfile();
+    let requestProfile = this.getRuneRequestProfile();
 
     if (requestProfile) {
       do {
