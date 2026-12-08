@@ -35,7 +35,7 @@ function pindle_requirements (mfRun) {
 }
 
 function pindle (mfRun) {
-  print("[ÿc2Start Pindleskinÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Pindleskin");
   const pindleStartTick = getTickCount();
 
   Town.goToTown(5);
@@ -76,6 +76,6 @@ function pindle (mfRun) {
   Pickit.pickItems();
   Role.backToTown();
   
-  print("[ÿc1End Pindleskinÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - pindleStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Pindleskin ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - pindleStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

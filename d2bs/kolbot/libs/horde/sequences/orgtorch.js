@@ -19,7 +19,7 @@ function orgtorch_requirements (mfRun) {
 }
 
 function orgtorch (mfRun) {
-  print("[ÿc2Start OrgTorchÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: OrgTorch");
   const orgTorchStartTick = getTickCount();
 
   this.doneAreas = [];
@@ -643,6 +643,6 @@ function orgtorch (mfRun) {
   Config.TownCheck = oldTownCheck;
   Config.MercWatch = oldMercWatch;
   
-  print("[ÿc1End OrgTorchÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - orgTorchStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7OrgTorch ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - orgTorchStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

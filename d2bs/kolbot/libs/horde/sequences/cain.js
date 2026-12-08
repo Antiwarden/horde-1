@@ -19,7 +19,7 @@ function cain_requirements (mfRun) {
 }
 
 function cain (mfRun) { // Dark-f: rewrite rescue cain
-  print("[ÿc2Start Cainÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Cain");
   const cainStartTick = getTickCount();
 
   Communication.Questing.cainStartPoint = "none";
@@ -283,6 +283,6 @@ function cain (mfRun) { // Dark-f: rewrite rescue cain
     me.cancel();
   }
 
-  print("[ÿc1End Cainÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - cainStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Cain ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - cainStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

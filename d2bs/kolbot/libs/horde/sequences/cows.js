@@ -32,7 +32,7 @@ function cows_requirements (mfRun) {
 }
 
 function cows (mfRun) { // SiC-666 TODO: Rewrite this.
-  print("[ÿc2Start Cowsÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Cows");
   const cowsStartTick = getTickCount();
 
   this.buildCowRooms = function () {
@@ -257,6 +257,6 @@ function cows (mfRun) { // SiC-666 TODO: Rewrite this.
 
   Pather.teleport = true;
   
-  print("[ÿc1End Cowsÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - cowsStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Cows ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - cowsStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

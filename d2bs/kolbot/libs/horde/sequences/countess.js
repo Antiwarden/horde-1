@@ -18,7 +18,7 @@ function countess_requirements (mfRun) {
 }
 
 function countess (mfRun) {
-  print("[ÿc2Start Countessÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Countess");
   const countessStartTick = getTickCount();
 
   const clearPath = me.diff === 0;
@@ -113,6 +113,6 @@ function countess (mfRun) {
 
   Pather.teleport = true;
 
-  print("[ÿc1End Countessÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - countessStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Countess ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - countessStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

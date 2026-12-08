@@ -26,7 +26,7 @@ function izual_requirements (mfRun) {
 }
 
 function izual (mfRun) {
-  print("[ÿc2Start Izualÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Izual");
   const izualStartTick = getTickCount();
 
   Town.goToTown(4);
@@ -102,6 +102,6 @@ function izual (mfRun) {
     me.cancel();
   }
 
-  print("[ÿc1End Izualÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - izualStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Izual ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - izualStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

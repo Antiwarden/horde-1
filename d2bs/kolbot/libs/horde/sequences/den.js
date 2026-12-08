@@ -19,7 +19,7 @@ function den_requirements (mfRun) {
 }
 
 function den (mfRun) {
-  print("[ÿc2Start Den of Evilÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Den of Evil");
   const denStartTick = getTickCount();
 
   // All characters grab Cold Plains Waypoint in Normal.
@@ -160,6 +160,6 @@ function den (mfRun) {
     delay(me.ping * 2 + 250);
   }
 
-  print("[ÿc1End Den of Evilÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - denStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Den of Evil ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - denStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

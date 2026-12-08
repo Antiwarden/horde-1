@@ -11,7 +11,7 @@ function bloodmoor_requirements (mfRun) {
 }
 
 function bloodmoor (mfRun) {
-  print("[ÿc2Start Blood Moorÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Blood Moor");
   const bloodMoorStartTick = getTickCount();
 
   Pather.teleport = false;
@@ -44,6 +44,6 @@ function bloodmoor (mfRun) {
 
   Pather.teleport = true;
   
-  print("[ÿc1End Blood Moorÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - bloodMoorStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Blood Moor ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - bloodMoorStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

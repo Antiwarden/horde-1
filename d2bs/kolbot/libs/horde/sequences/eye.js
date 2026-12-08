@@ -27,7 +27,7 @@ function eye_requirements (mfRun) {
 }
 
 function eye (mfRun) {
-  print("[ÿc2Start Eyeÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Eye");
   const eyeStartTick = getTickCount();
 
   Town.goToTown(3);
@@ -36,7 +36,7 @@ function eye (mfRun) {
   if (Role.teleportingChar) {
     Travel.travel(6); // Travel to all waypoints up to and including Travincal if I don't have them.
   } else if (!Role.isLeader) {
-    print("[ÿc1End Eyeÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - eyeStartTick) / 1000).toFixed(2) + "s");
+    print("ÿc7Eye ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - eyeStartTick) / 1000).toFixed(2) + "s");
     return Sequencer.done;
   }
 
@@ -84,6 +84,6 @@ function eye (mfRun) {
     Storage.Stash.MoveTo(me.getItem(553));
   }
 
-  print("[ÿc1End Eyeÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - eyeStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Eye ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - eyeStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

@@ -27,7 +27,7 @@ function diablo_requirements (mfRun) {
 }
 
 function diablo (mfRun) {
-  print("[ÿc2Start Diabloÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Diablo");
   const diabloStartTick = getTickCount();
 
   Town.goToTown(4);
@@ -560,7 +560,7 @@ function diablo (mfRun) {
     Party.waitForMembers();
     delay(2000);
 
-    print("[ÿc1End Diabloÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - diabloStartTick) / 1000).toFixed(2) + "s");
+    print("ÿc7Diablo ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - diabloStartTick) / 1000).toFixed(2) + "s");
     return Sequencer.done;
   }
 
@@ -651,6 +651,6 @@ function diablo (mfRun) {
     }
   }
 
-  print("[ÿc1End Diabloÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - diabloStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Diablo ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - diabloStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done; // Continue to Act 5 in expansion.
 }

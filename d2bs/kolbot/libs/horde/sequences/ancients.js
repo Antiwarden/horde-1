@@ -34,7 +34,7 @@ function ancients_requirements (mfRun) {
 }
 
 function ancients (mfRun) {
-  print("[ÿc2Start Ancientsÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Ancients");
   const ancientsStartTick = getTickCount();
 
   Party.wholeTeamInGame();
@@ -190,6 +190,6 @@ function ancients (mfRun) {
   Role.backToTown();
   Party.wholeTeamInGame();
 
-  print("[ÿc1End Ancientsÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - ancientsStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Ancients ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - ancientsStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

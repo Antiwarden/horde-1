@@ -28,7 +28,7 @@ function radament_requirements (mfRun) {
 }
 
 function radament (mfRun) {
-  print("[ÿc2Start Radamentÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Radament");
   const radamentStartTick = getTickCount();
 
   Town.goToTown(2);
@@ -151,6 +151,6 @@ function radament (mfRun) {
     me.cancel();
   }
   
-  print("[ÿc1End Radamentÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - radamentStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Radament ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - radamentStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

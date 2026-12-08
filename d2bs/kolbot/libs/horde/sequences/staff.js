@@ -27,7 +27,7 @@ function staff_requirements (mfRun) {
 }
 
 function staff (mfRun) {
-  print("[ÿc2Start Staffÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Staff");
   const staffStartTick = getTickCount();
 
   if (Role.teleportingChar) {
@@ -108,6 +108,6 @@ function staff (mfRun) {
     }
   }
 
-  print("[ÿc1End Staffÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - staffStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Staff ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - staffStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

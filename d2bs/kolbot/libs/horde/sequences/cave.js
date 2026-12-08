@@ -14,7 +14,7 @@ function cave_requirements (mfRun) {
 }
 
 function cave (mfRun) {
-  print("[ÿc2Start Caveÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Cave");
   const caveStartTick = getTickCount();
 
   Pather.teleport = false;
@@ -60,6 +60,6 @@ function cave (mfRun) {
 
   Pather.teleport = true;
   
-  print("[ÿc1End Caveÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - caveStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Cave ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - caveStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

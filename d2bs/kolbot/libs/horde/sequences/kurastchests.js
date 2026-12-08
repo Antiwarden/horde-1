@@ -24,7 +24,7 @@ function kurastchests_requirements (mfRun) {
 }
 
 function kurastchests (mfRun) {
-  print("[ÿc2Start Kurast Chestsÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Kurast Chests");
   const kurastchestsStartTick = getTickCount();
 
   Party.wholeTeamInGame();
@@ -74,6 +74,6 @@ function kurastchests (mfRun) {
     Town.goToTown(3);
   }
   
-  print("[ÿc1End Kurast Chestsÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - kurastchestsStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Kurast Chests ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - kurastchestsStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

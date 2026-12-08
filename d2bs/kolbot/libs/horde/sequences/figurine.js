@@ -26,7 +26,7 @@ function figurine_requirements (mfRun) {
 }
 
 function figurine (mfRun) {
-  print("[ÿc2Start Figurineÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Figurine");
   const figurineStartTick = getTickCount();
 
   /**
@@ -121,6 +121,6 @@ function figurine (mfRun) {
 
   Town.move(NPC.Cain);
 
-  print("[ÿc1End Figurineÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - figurineStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Figurine ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - figurineStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

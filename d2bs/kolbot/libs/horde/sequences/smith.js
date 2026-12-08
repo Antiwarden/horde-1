@@ -19,7 +19,7 @@ function smith_requirements (mfRun) {
 }
 
 function smith (mfRun) {
-  print("[ÿc2Start Smithÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Smith");
   const smithStartTick = getTickCount();
 
   const clearPath = me.diff === 0;
@@ -113,6 +113,6 @@ function smith (mfRun) {
 
   Pather.teleport = true;
   
-  print("[ÿc1End Smithÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - smithStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Smith ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - smithStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

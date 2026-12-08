@@ -27,7 +27,7 @@ function gidbinn_requirements (mfRun) {
 }
 
 function gidbinn (mfRun) {
-  print("[ÿc2Start Gidbinnÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Gidbinn");
   const gidbinnStartTick = getTickCount();
 
   Town.goToTown(3);
@@ -158,6 +158,6 @@ function gidbinn (mfRun) {
 
   Town.move("stash");
 
-  print("[ÿc1End Gidbinnÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - gidbinnStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Gidbinn ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - gidbinnStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

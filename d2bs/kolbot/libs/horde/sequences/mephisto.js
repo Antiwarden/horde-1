@@ -33,7 +33,7 @@ function mephisto_requirements (mfRun) {
 }
 
 function mephisto (mfRun) {
-  print("[ÿc2Start Mephistoÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Mephisto");
   const mephistoStartTick = getTickCount();
 
   const clearLvl3 = false; // needs a char config option maybe?
@@ -134,6 +134,6 @@ function mephisto (mfRun) {
 
   Party.waitForMembers();
 
-  print("[ÿc1End Mephistoÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - mephistoStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Mephisto ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - mephistoStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

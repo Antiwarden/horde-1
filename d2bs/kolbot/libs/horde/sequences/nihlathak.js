@@ -33,7 +33,7 @@ function nihlathak_requirements (mfRun) {
 }
 
 function nihlathak (mfRun) {
-  print("[ÿc2Start Nihlathakÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Nihlathak");
   const nihlathakStartTick = getTickCount();
 
   const useWaypoint = false; // make it a char config maybe?
@@ -115,6 +115,6 @@ function nihlathak (mfRun) {
 
   Role.backToTown();
 
-  print("[ÿc1End Nihlathakÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - nihlathakStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Nihlathak ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - nihlathakStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

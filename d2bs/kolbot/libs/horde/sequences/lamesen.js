@@ -28,7 +28,7 @@ function lamesen_requirements (mfRun) {
 }
 
 function lamesen (mfRun) {
-  print("[ÿc2Start Lam Esenÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Lam Esen");
   const lamesenStartTick = getTickCount();
 
   Town.goToTown(3);
@@ -136,6 +136,6 @@ function lamesen (mfRun) {
 
   Town.move("stash");
 
-  print("[ÿc1End Lam Esenÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - lamesenStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Lam Esen ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - lamesenStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

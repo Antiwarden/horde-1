@@ -18,7 +18,7 @@ function andy_requirements (mfRun) {
 }
 
 function andy (mfRun) {
-  print("[ÿc2Start Andarielÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Andariel");
   const andyStartTick = getTickCount();
 
   const oldPickRange = Config.PickRange;
@@ -33,7 +33,7 @@ function andy (mfRun) {
     if (me.getQuest(6, 0) && !me.getQuest(7, 0)) {
       Travel.changeAct(2);
 
-      print("[ÿc1End Andarielÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - andyStartTick) / 1000).toFixed(2) + "s");
+      print("ÿc7Andariel ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - andyStartTick) / 1000).toFixed(2) + "s");
       return Sequencer.done;
     }
   }
@@ -181,6 +181,6 @@ function andy (mfRun) {
     Role.backToTown();
   }
 
-  print("[ÿc1End Andarielÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - andyStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Andariel ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - andyStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

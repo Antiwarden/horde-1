@@ -29,7 +29,7 @@ function summoner_requirements (mfRun) {
 // Teleporting Sorc will be at least level 18 as required by MAIN to reach this stage.
 // TODO : no guarantee anymore
 function summoner (mfRun) {
-  print("[ÿc2Start Summonerÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Summoner");
   const summonerStartTick = getTickCount();
 
   Town.goToTown(2);
@@ -202,6 +202,6 @@ function summoner (mfRun) {
     me.cancel();
   }
 
-  print("[ÿc1End Summonerÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - summonerStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Summoner ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - summonerStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

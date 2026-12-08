@@ -19,7 +19,7 @@ function trist_requirements (mfRun) {
 }
 
 function trist (mfRun) {
-  print("[ÿc2Start Tristramÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Tristram");
   const tristStartTick = getTickCount();
 
   const wasTeleporting = Pather.teleport;
@@ -66,6 +66,6 @@ function trist (mfRun) {
 
   Role.backToTown();
   
-  print("[ÿc1End Tristramÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - tristStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Tristram ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - tristStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

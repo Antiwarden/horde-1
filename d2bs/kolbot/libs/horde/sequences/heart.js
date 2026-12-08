@@ -27,7 +27,7 @@ function heart_requirements (mfRun) {
 }
 
 function heart (mfRun) {
-  print("[ÿc2Start Heartÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Heart");
   const heartStartTick = getTickCount();
 
   Town.goToTown(3);
@@ -36,7 +36,7 @@ function heart (mfRun) {
   if (Role.teleportingChar) {
     Travel.travel(6); // Travel to all waypoints up to and including Travincal if I don't have them.
   } else if (!Role.isLeader) {
-    print("[ÿc1End Heartÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - heartStartTick) / 1000).toFixed(2) + "s");
+    print("ÿc7Heart ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - heartStartTick) / 1000).toFixed(2) + "s");
     return Sequencer.done;
   }
 
@@ -87,6 +87,6 @@ function heart (mfRun) {
 
   //Pather.teleport = false;
 
-  print("[ÿc1End Heartÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - heartStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Heart ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - heartStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 };

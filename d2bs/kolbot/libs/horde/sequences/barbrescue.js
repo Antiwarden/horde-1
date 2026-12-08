@@ -36,7 +36,7 @@ function barbrescue_requirements (mfRun) {
 }
 
 function barbrescue (mfRun) { // SiC-666 TODO: Rewrite this.
-  print("[ÿc2Start Barbarian Rescueÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Barbarian Rescue");
   const barbRescueTick = getTickCount();
 
   Town.goToTown(5);
@@ -163,6 +163,6 @@ function barbrescue (mfRun) { // SiC-666 TODO: Rewrite this.
     completionTries += 1;
   }
 
-  print("[ÿc1End Barbarian Rescueÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - barbRescueTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Barbarian Rescue ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - barbRescueTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

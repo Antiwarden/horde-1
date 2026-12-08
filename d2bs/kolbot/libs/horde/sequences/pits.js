@@ -15,7 +15,7 @@ function pits_requirements (mfRun) {
 }
 
 function pits (mfRun) {
-  print("[ÿc2Start Pitsÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Pits");
   const pitsStartTick = getTickCount();
 
   const startLvl2 = true; // make it a char config option maybe?
@@ -86,6 +86,6 @@ function pits (mfRun) {
   Pather.teleport = true;
   Role.backToTown();
 
-  print("[ÿc1End Pitsÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - pitsStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Pits ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - pitsStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

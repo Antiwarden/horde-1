@@ -10,7 +10,7 @@ function coldplains_requirements (mfRun) {
 }
 
 function coldplains (mfRun) {
-  print("[ÿc2Start Cold Plainsÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Cold Plains");
   const coldPlainsStartTick = getTickCount();
 
   Town.goToTown(1);
@@ -71,6 +71,6 @@ function coldplains (mfRun) {
   
   Pather.teleport = true;
 
-  print("[ÿc1End Cold Plainsÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - coldPlainsStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Cold Plains ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - coldPlainsStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

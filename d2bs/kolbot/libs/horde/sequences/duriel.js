@@ -34,7 +34,7 @@ function duriel_requirements (mfRun) {
 }
 
 function duriel (mfRun) {
-  print("[ÿc2Start Durielÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Duriel");
   const durielStartTick = getTickCount();
 
   if (!mfRun && Role.isLeader) {
@@ -307,6 +307,6 @@ function duriel (mfRun) {
     Travel.changeAct(3);
   }
 
-  print("[ÿc1End Durielÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - durielStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Duriel ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - durielStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

@@ -26,7 +26,7 @@ function hellforge_requirements (mfRun) {
 }
 
 function hellforge (mfRun) {
-  print("[ÿc2Start Hellforgeÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Hellforge");
   const hellforgeStartTick = getTickCount();
 
   const leaveParty = false; //me.diff !== 0; // wanna do the quest separately?
@@ -243,6 +243,6 @@ function hellforge (mfRun) {
     }
   }
 
-  print("[ÿc1End Hellforgeÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - hellforgeStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Hellforge ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - hellforgeStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

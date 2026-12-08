@@ -33,7 +33,7 @@ function amulet_requirements (mfRun) {
 }
 
 function amulet (mfRun) {
-  print("[ÿc2Start Amuletÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Amulet");
   const amuletStartTick = getTickCount();
 
   let drognan;
@@ -138,6 +138,6 @@ function amulet (mfRun) {
 
   me.cancel();
 
-  print("[ÿc1End Amuletÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - amuletStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Amulet ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - amuletStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

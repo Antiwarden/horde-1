@@ -20,7 +20,7 @@ function mausoleum_requirements (mfRun) {
 }
 
 function mausoleum (mfRun) {
-  print("[ÿc2Start Mausoleumÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Mausoleum");
   const mausoleumStartTick = getTickCount();
 
   if (Role.teleportingChar) {
@@ -74,6 +74,6 @@ function mausoleum (mfRun) {
 
   Role.backToTown();
 
-  print("[ÿc1End Mausoleumÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - mausoleumStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Mausoleum ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - mausoleumStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

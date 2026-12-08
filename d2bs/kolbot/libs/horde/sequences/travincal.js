@@ -35,7 +35,7 @@ function travincal_requirements (mfRun) {
 }
 
 function travincal (mfRun) {
-  print("[ÿc2Start Travincalÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Travincal");
   const travincalStartTick = getTickCount();
 
   // For now we always start near wp when questing for safety reasons.
@@ -286,6 +286,6 @@ function travincal (mfRun) {
   Config.MercWatch = ogMercWatch;
   Config.HPBuffer = ogHPBuffer;
 
-  print("[ÿc1End Travincalÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - travincalStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Travincal ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - travincalStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

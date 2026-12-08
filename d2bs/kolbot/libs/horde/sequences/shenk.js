@@ -31,7 +31,7 @@ function shenk_requirements (mfRun) {
 }
 
 function shenk (mfRun) { // SiC-666 TODO: Rewrite this.
-  print("[ÿc2Start Shenkÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Shenk");
   const shenkStartTick = getTickCount();
 
   const killEldritch = false; // make it a char config option maybe?
@@ -118,6 +118,6 @@ function shenk (mfRun) { // SiC-666 TODO: Rewrite this.
   Pickit.pickItems();
   Role.backToTown();
   
-  print("[ÿc1End Shenkÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - shenkStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Shenk ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - shenkStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

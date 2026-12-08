@@ -26,7 +26,7 @@ function cube_requirements (mfRun) {
 }
 
 function cube (mfRun) { // Only called in Normal Difficulty.
-  print("[ÿc2Start Cubeÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Cube");
   const cubeStartTick = getTickCount();
 
   Party.wholeTeamInGame();
@@ -77,6 +77,6 @@ function cube (mfRun) { // Only called in Normal Difficulty.
 
   Role.backToTown();
   
-  print("[ÿc1End Cubeÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - cubeStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Cube ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - cubeStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

@@ -19,7 +19,7 @@ function blood_requirements (mfRun) {
 }
 
 function blood (mfRun) {
-  print("[ÿc2Start Blood Ravenÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Blood Raven");
   const bloodRavenStartTick = getTickCount();
 
   Town.repair();
@@ -84,6 +84,6 @@ function blood (mfRun) {
 
   me.cancel();
 
-  print("[ÿc1End Blood Ravenÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - bloodRavenStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Blood Raven ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - bloodRavenStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

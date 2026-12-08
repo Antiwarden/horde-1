@@ -33,7 +33,7 @@ function tombs_requirements (mfRun) {
 }
 
 function tombs (mfRun) {
-  print("[ÿc2Start Tombsÿc0] ::");
+  print("ÿc2Starting script: ÿc9 :: Tombs");
   const tombsStartTick = getTickCount();
 
   const clearAreas = true; // make it a char config option maybe?
@@ -165,6 +165,6 @@ function tombs (mfRun) {
 
   Role.backToTown();
 
-  print("[ÿc1End Tombsÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - tombsStartTick) / 1000).toFixed(2) + "s");
+  print("ÿc7Tombs ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - tombsStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }
