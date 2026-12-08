@@ -35,7 +35,12 @@ function travincal_requirements (mfRun) {
 }
 
 function travincal (mfRun) {
-  const startNearWp = !mfRun; //For now we always start near wp when questing for safety reasons. could be added as an option when sequence parameters are a thing.
+  print("[ÿc2Start Travincalÿc0] ::");
+  const travincalStartTick = getTickCount();
+
+  // For now we always start near wp when questing for safety reasons.
+  // Could be added as an option when sequence parameters are a thing.
+  const startNearWp = !mfRun;
   
   Town.repair();
 
@@ -281,5 +286,6 @@ function travincal (mfRun) {
   Config.MercWatch = ogMercWatch;
   Config.HPBuffer = ogHPBuffer;
 
+  print("[ÿc1End Travincalÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - travincalStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

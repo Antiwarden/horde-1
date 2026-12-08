@@ -34,6 +34,9 @@ function ancients_requirements (mfRun) {
 }
 
 function ancients (mfRun) {
+  print("[ÿc2Start Ancientsÿc0] ::");
+  const ancientsStartTick = getTickCount();
+
   Party.wholeTeamInGame();
   Town.goToTown(5);
 
@@ -187,5 +190,6 @@ function ancients (mfRun) {
   Role.backToTown();
   Party.wholeTeamInGame();
 
+  print("[ÿc1End Ancientsÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - ancientsStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

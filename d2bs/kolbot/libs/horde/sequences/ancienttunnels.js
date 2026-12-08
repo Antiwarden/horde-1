@@ -20,6 +20,9 @@ function ancienttunnels_requirements (mfRun) {
 }
 
 function ancienttunnels (mfRun) {
+  print("[ÿc2Start Ancient Tunnelsÿc0] ::");
+  const ancientTunnelsStartTick = getTickCount();
+
   if (Role.teleportingChar) {
     Town.goToTown();
 
@@ -113,6 +116,8 @@ function ancienttunnels (mfRun) {
   }
 
   Role.backToTown();
+
+  print("[ÿc1End Ancient Tunnelsÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - ancientTunnelsStartTick) / 1000).toFixed(2) + "s");
 
   return Sequencer.done;
 }

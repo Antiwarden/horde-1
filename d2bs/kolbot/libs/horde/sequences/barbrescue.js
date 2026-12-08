@@ -6,7 +6,6 @@
  */
 
 function barbrescue_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (me.gametype !== 1) {
     HordeDebug.logUserError("barbrescue", "not supported as classic run");
     return Sequencer.stop; // Stop: classic
@@ -33,12 +32,13 @@ function barbrescue_requirements (mfRun) {
     return Sequencer.skip;
   }
 
-  /***** END OF REQUIREMENTS ******/
-
   return Sequencer.ok;
 }
 
 function barbrescue (mfRun) { // SiC-666 TODO: Rewrite this.
+  print("[ÿc2Start Barbarian Rescueÿc0] ::");
+  const barbRescueTick = getTickCount();
+
   Town.goToTown(5);
 
   Role.teleportingChar && Travel.travel(9); // Get all act WPs if needed
@@ -163,5 +163,6 @@ function barbrescue (mfRun) { // SiC-666 TODO: Rewrite this.
     completionTries += 1;
   }
 
+  print("[ÿc1End Barbarian Rescueÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - barbRescueTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

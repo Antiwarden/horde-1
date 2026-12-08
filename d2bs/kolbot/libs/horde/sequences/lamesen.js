@@ -8,8 +8,10 @@
 
 function lamesen_requirements (mfRun) {
   if (!me.getQuest(15, 0)) {
-    if (!mfRun)
+    if (!mfRun) {
       HordeDebug.logUserError("lamesen", "Can't be done before duriel");
+    }
+
     return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
   }
 
@@ -26,6 +28,9 @@ function lamesen_requirements (mfRun) {
 }
 
 function lamesen (mfRun) {
+  print("[ÿc2Start Lam Esenÿc0] ::");
+  const lamesenStartTick = getTickCount();
+
   Town.goToTown(3);
   Party.wholeTeamInGame();
 
@@ -131,5 +136,6 @@ function lamesen (mfRun) {
 
   Town.move("stash");
 
+  print("[ÿc1End Lam Esenÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - lamesenStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

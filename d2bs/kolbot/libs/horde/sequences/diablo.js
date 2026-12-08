@@ -7,13 +7,12 @@
  */
 
 function diablo_requirements (mfRun) {
-  /***** REQUIREMENTS ******/
   if (!me.getQuest(23, 0)) {
     if (!mfRun) {
       HordeDebug.logUserError("diablo", "mephisto isn't dead");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop, Mephisto isn't dead
+    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Mephisto isn't dead
   }
 
   if (mfRun && !me.getQuest(me.gametype === 0 ? 26 : 28, 0)) {
@@ -21,15 +20,16 @@ function diablo_requirements (mfRun) {
   }
 
   if ((!mfRun && me.getQuest(me.gametype === 0 ? 26 : 28, 0))) {
-    return Sequencer.skip; // Skip, quest already complete
+    return Sequencer.skip; // Skip: quest already complete
   }
-  
-  /***** END OF REQUIREMENTS ******/
 
-  return Sequencer.ok; // We can process sequence
+  return Sequencer.ok;
 }
 
 function diablo (mfRun) {
+  print("[ÿc2Start Diabloÿc0] ::");
+  const diabloStartTick = getTickCount();
+
   Town.goToTown(4);
 
   if (Role.teleportingChar) {
@@ -560,6 +560,7 @@ function diablo (mfRun) {
     Party.waitForMembers();
     delay(2000);
 
+    print("[ÿc1End Diabloÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - diabloStartTick) / 1000).toFixed(2) + "s");
     return Sequencer.done;
   }
 
@@ -650,5 +651,6 @@ function diablo (mfRun) {
     }
   }
 
+  print("[ÿc1End Diabloÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - diabloStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done; // Continue to Act 5 in expansion.
 }

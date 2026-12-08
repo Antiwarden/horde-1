@@ -7,8 +7,10 @@
 
 function izual_requirements (mfRun) {
   if (!me.getQuest(23, 0)) {
-    if (!mfRun)
+    if (!mfRun) {
       HordeDebug.logUserError("izual", "mephisto isn't dead");
+    }
+
     return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Mephisto isn't dead
   }
 
@@ -24,6 +26,9 @@ function izual_requirements (mfRun) {
 }
 
 function izual (mfRun) {
+  print("[ÿc2Start Izualÿc0] ::");
+  const izualStartTick = getTickCount();
+
   Town.goToTown(4);
 
   if (Role.teleportingChar) {
@@ -97,5 +102,6 @@ function izual (mfRun) {
     me.cancel();
   }
 
+  print("[ÿc1End Izualÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - izualStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

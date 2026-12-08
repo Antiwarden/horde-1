@@ -19,6 +19,9 @@ function den_requirements (mfRun) {
 }
 
 function den (mfRun) {
+  print("[ÿc2Start Den of Evilÿc0] ::");
+  const denStartTick = getTickCount();
+
   // All characters grab Cold Plains Waypoint in Normal.
   // Only the Teleporting Sorc grabs it in Nightmare and Hell.
   if (me.diff === 0) {
@@ -157,5 +160,6 @@ function den (mfRun) {
     delay(me.ping * 2 + 250);
   }
 
+  print("[ÿc1End Den of Evilÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - denStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

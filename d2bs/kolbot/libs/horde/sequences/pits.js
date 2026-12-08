@@ -15,6 +15,9 @@ function pits_requirements (mfRun) {
 }
 
 function pits (mfRun) {
+  print("[ÿc2Start Pitsÿc0] ::");
+  const pitsStartTick = getTickCount();
+
   const startLvl2 = true; // make it a char config option maybe?
 
   if (Role.teleportingChar) {
@@ -83,5 +86,6 @@ function pits (mfRun) {
   Pather.teleport = true;
   Role.backToTown();
 
+  print("[ÿc1End Pitsÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - pitsStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

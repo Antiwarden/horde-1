@@ -7,8 +7,10 @@
 
 function heart_requirements (mfRun) {
   if (!me.getQuest(15, 0)) {
-    if (!mfRun)
+    if (!mfRun) {
       HordeDebug.logUserError("heart", "Can't be done before duriel");
+    }
+
     return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
   }
 
@@ -25,12 +27,16 @@ function heart_requirements (mfRun) {
 }
 
 function heart (mfRun) {
+  print("[ÿc2Start Heartÿc0] ::");
+  const heartStartTick = getTickCount();
+
   Town.goToTown(3);
   Party.wholeTeamInGame();
 
   if (Role.teleportingChar) {
     Travel.travel(6); // Travel to all waypoints up to and including Travincal if I don't have them.
   } else if (!Role.isLeader) {
+    print("[ÿc1End Heartÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - heartStartTick) / 1000).toFixed(2) + "s");
     return Sequencer.done;
   }
 
@@ -81,5 +87,6 @@ function heart (mfRun) {
 
   //Pather.teleport = false;
 
+  print("[ÿc1End Heartÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - heartStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 };

@@ -24,13 +24,16 @@ function shenk_requirements (mfRun) {
   }
 
   if (!mfRun && (me.getQuest(35, 0) || me.getQuest(35, 1))) {
-    return Sequencer.skip; // Skip: quest run, but quest is already completed
+    return Sequencer.skip; // Skip: quest run, but quest already completed
   }
 
   return Sequencer.ok;
 }
 
 function shenk (mfRun) { // SiC-666 TODO: Rewrite this.
+  print("[ÿc2Start Shenkÿc0] ::");
+  const shenkStartTick = getTickCount();
+
   const killEldritch = false; // make it a char config option maybe?
 
   Town.goToTown(4);
@@ -115,5 +118,6 @@ function shenk (mfRun) { // SiC-666 TODO: Rewrite this.
   Pickit.pickItems();
   Role.backToTown();
   
+  print("[ÿc1End Shenkÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - shenkStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

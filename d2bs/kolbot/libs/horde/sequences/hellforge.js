@@ -26,6 +26,9 @@ function hellforge_requirements (mfRun) {
 }
 
 function hellforge (mfRun) {
+  print("[ÿc2Start Hellforgeÿc0] ::");
+  const hellforgeStartTick = getTickCount();
+
   const leaveParty = false; //me.diff !== 0; // wanna do the quest separately?
 
   Town.goToTown(4);
@@ -240,5 +243,6 @@ function hellforge (mfRun) {
     }
   }
 
+  print("[ÿc1End Hellforgeÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - hellforgeStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

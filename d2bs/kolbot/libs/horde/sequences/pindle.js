@@ -35,6 +35,9 @@ function pindle_requirements (mfRun) {
 }
 
 function pindle (mfRun) {
+  print("[ÿc2Start Pindleskinÿc0] ::");
+  const pindleStartTick = getTickCount();
+
   Town.goToTown(5);
 
   if (Role.teleportingChar) {
@@ -73,5 +76,6 @@ function pindle (mfRun) {
   Pickit.pickItems();
   Role.backToTown();
   
+  print("[ÿc1End Pindleskinÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - pindleStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

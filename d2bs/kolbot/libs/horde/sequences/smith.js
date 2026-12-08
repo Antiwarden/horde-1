@@ -19,6 +19,9 @@ function smith_requirements (mfRun) {
 }
 
 function smith (mfRun) {
+  print("[ÿc2Start Smithÿc0] ::");
+  const smithStartTick = getTickCount();
+
   const clearPath = me.diff === 0;
 
   Town.goToTown();
@@ -110,5 +113,6 @@ function smith (mfRun) {
 
   Pather.teleport = true;
   
+  print("[ÿc1End Smithÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - smithStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

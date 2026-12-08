@@ -33,6 +33,9 @@ function amulet_requirements (mfRun) {
 }
 
 function amulet (mfRun) {
+  print("[ÿc2Start Amuletÿc0] ::");
+  const amuletStartTick = getTickCount();
+
   let drognan;
 
   Town.goToTown(2);
@@ -135,5 +138,6 @@ function amulet (mfRun) {
 
   me.cancel();
 
+  print("[ÿc1End Amuletÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - amuletStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

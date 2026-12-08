@@ -27,6 +27,9 @@ function brain_requirements (mfRun) {
 }
 
 function brain (mfRun) {
+  print("[ÿc2Start Brainÿc0] ::");
+  const brainStartTick = getTickCount();
+
   Town.goToTown(3);
 
   Party.wholeTeamInGame();
@@ -34,6 +37,7 @@ function brain (mfRun) {
   if (Role.teleportingChar) {
     Travel.travel(6); // Travel to all waypoints up to and including Travincal if I don't have them.
   } else if (!Role.isLeader) {
+    print("[ÿc1End Brainÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - brainStartTick) / 1000).toFixed(2) + "s");
     return Sequencer.done;
   }
 
@@ -84,5 +88,6 @@ function brain (mfRun) {
 
   //Pather.teleport = false;
 
+  print("[ÿc1End Brainÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - brainStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

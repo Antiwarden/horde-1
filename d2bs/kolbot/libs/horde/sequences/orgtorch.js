@@ -19,6 +19,9 @@ function orgtorch_requirements (mfRun) {
 }
 
 function orgtorch (mfRun) {
+  print("[ÿc2Start OrgTorchÿc0] ::");
+  const orgTorchStartTick = getTickCount();
+
   this.doneAreas = [];
 
   this.checkTorch = function () {
@@ -640,5 +643,6 @@ function orgtorch (mfRun) {
   Config.TownCheck = oldTownCheck;
   Config.MercWatch = oldMercWatch;
   
+  print("[ÿc1End OrgTorchÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - orgTorchStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

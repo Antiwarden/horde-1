@@ -28,6 +28,9 @@ function radament_requirements (mfRun) {
 }
 
 function radament (mfRun) {
+  print("[ÿc2Start Radamentÿc0] ::");
+  const radamentStartTick = getTickCount();
+
   Town.goToTown(2);
   Party.wholeTeamInGame();
 
@@ -148,5 +151,6 @@ function radament (mfRun) {
     me.cancel();
   }
   
+  print("[ÿc1End Radamentÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - radamentStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

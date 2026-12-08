@@ -34,6 +34,9 @@ function duriel_requirements (mfRun) {
 }
 
 function duriel (mfRun) {
+  print("[ÿc2Start Durielÿc0] ::");
+  const durielStartTick = getTickCount();
+
   if (!mfRun && Role.isLeader) {
     Quest.cubeStaff();
   }
@@ -304,5 +307,6 @@ function duriel (mfRun) {
     Travel.changeAct(3);
   }
 
+  print("[ÿc1End Durielÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - durielStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

@@ -33,6 +33,9 @@ function anya_requirements (mfRun) {
 }
 
 function anya (mfRun) {
+  print("[ÿc2Start Anyaÿc0] ::");
+  const anyaStartTick = getTickCount();
+
   let anyaUnit, malah;
   let unit;
 
@@ -236,5 +239,6 @@ function anya (mfRun) {
     me.cancel();
   }
 
+  print("[ÿc1End Anyaÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - anyaStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

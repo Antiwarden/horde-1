@@ -27,6 +27,9 @@ function gidbinn_requirements (mfRun) {
 }
 
 function gidbinn (mfRun) {
+  print("[ÿc2Start Gidbinnÿc0] ::");
+  const gidbinnStartTick = getTickCount();
+
   Town.goToTown(3);
   Party.wholeTeamInGame();
 
@@ -155,5 +158,6 @@ function gidbinn (mfRun) {
 
   Town.move("stash");
 
+  print("[ÿc1End Gidbinnÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - gidbinnStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

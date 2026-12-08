@@ -32,6 +32,9 @@ function baal_requirements (mfRun) {
 }
 
 function baal (mfRun) {
+  print("[ÿc2Start Baalÿc0] ::");
+  const baalStartTick = getTickCount();
+
   if (Role.teleportingChar && !getWaypoint(38)) {
     Pather.getWP(129, false);
   }
@@ -285,18 +288,21 @@ function baal (mfRun) {
 
     Pather.moveToExit(131, true, false);
     if (this.monsterChickenCheck()) {
+      print("[ÿc1End Baalÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - baalStartTick) / 1000).toFixed(2) + "s");
       return Sequencer.skip;
     }
 
     Pather.moveTo(15095, 5029);
 
     if (this.monsterChickenCheck()) {
+      print("[ÿc1End Baalÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - baalStartTick) / 1000).toFixed(2) + "s");
       return Sequencer.skip;
     }
 
     Pather.moveTo(15118, 5002);
 
     if (this.monsterChickenCheck()) {
+      print("[ÿc1End Baalÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - baalStartTick) / 1000).toFixed(2) + "s");
       return Sequencer.skip;
     }
 
@@ -445,6 +451,7 @@ function baal (mfRun) {
 
   if (!HordeSystem.shouldKillBaal()) {
     print("Don't kill baal");
+    print("[ÿc1End Baalÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - baalStartTick) / 1000).toFixed(2) + "s");
     return Sequencer.done;
   }
 
@@ -550,5 +557,6 @@ function baal (mfRun) {
     }
   }
 
+  print("[ÿc1End Baalÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - baalStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

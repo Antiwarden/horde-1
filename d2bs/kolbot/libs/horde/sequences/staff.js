@@ -27,6 +27,9 @@ function staff_requirements (mfRun) {
 }
 
 function staff (mfRun) {
+  print("[ÿc2Start Staffÿc0] ::");
+  const staffStartTick = getTickCount();
+
   if (Role.teleportingChar) {
     if (me.diff !== 0) { // The Teleporting Sorc needs to travel to Lost City in Nightmare and Hell, otherwise it's already been done in this.cube();
       Travel.travel(2); // Halls Of The Dead Level 2
@@ -105,5 +108,6 @@ function staff (mfRun) {
     }
   }
 
+  print("[ÿc1End Staffÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - staffStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

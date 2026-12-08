@@ -26,6 +26,9 @@ function figurine_requirements (mfRun) {
 }
 
 function figurine (mfRun) {
+  print("[ÿc2Start Figurineÿc0] ::");
+  const figurineStartTick = getTickCount();
+
   /**
    * ------- SiC-666 NOTES ------
    * me.getQuest(20, 6) = ask cain about the jade figurine (persists after talking to cain)
@@ -118,5 +121,6 @@ function figurine (mfRun) {
 
   Town.move(NPC.Cain);
 
+  print("[ÿc1End Figurineÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - figurineStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }

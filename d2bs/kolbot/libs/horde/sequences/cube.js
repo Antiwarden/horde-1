@@ -26,6 +26,9 @@ function cube_requirements (mfRun) {
 }
 
 function cube (mfRun) { // Only called in Normal Difficulty.
+  print("[ÿc2Start Cubeÿc0] ::");
+  const cubeStartTick = getTickCount();
+
   Party.wholeTeamInGame();
 
   Travel.travel(2); // Halls Of The Dead Level 2
@@ -74,5 +77,6 @@ function cube (mfRun) { // Only called in Normal Difficulty.
 
   Role.backToTown();
   
+  print("[ÿc1End Cubeÿc0] ::  - ÿc4Durationÿc0: " + ((getTickCount() - cubeStartTick) / 1000).toFixed(2) + "s");
   return Sequencer.done;
 }
