@@ -47,7 +47,7 @@ var HordeTown = {
   },
 
   lightChores: function () {
-    print("[ÿc2Start doChoresÿc0] ::");
+    print("[ÿc2Start doLightChoresÿc0] ::");
     const start = getTickCount();
 
     if (!me.inTown) {
@@ -75,17 +75,14 @@ var HordeTown = {
 
     if (!Party.waitSynchro("light_chores_done")) {
       HordeDebug.logCriticalError("light chores", "light_chores_done synchro failed");
-      print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+      print("[ÿc1End doLightChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       quit();
     }
 
-    print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+    print("[ÿc1End doLightChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 
   doChores: function (repair = false) {
-    print("[ÿc2Start doChoresÿc0] ::");
-    const start = getTickCount();
-
     if (!me.inTown) {
       Role.backToTown();
     }
@@ -130,17 +127,14 @@ var HordeTown = {
 
     if (!Party.waitSynchro("chores_done")) {
       HordeDebug.logCriticalError("town chores", "chores_done synchro failed");
-      print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       quit();
     }
 
-
-    print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
     return true;
   },
 
   doSharingChores: function (repair = false) {
-    print("[ÿc2Start doChoresÿc0] ::");
+    print("[ÿc2Start doSharingChoresÿc0] ::");
     const start = getTickCount();
 
     // Restore status, id items & craft
@@ -166,7 +160,7 @@ var HordeTown = {
 
     if (!Party.waitSynchro("begin_gearing")) {
       HordeDebug.logCriticalError("town chores", "begin_gearing synchro failed");
-      print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+      print("[ÿc1End doSharingChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       quit();
     }
 
@@ -219,11 +213,11 @@ var HordeTown = {
     Town.stash(true);
     Town.clearScrolls();
 
-    print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+    print("[ÿc1End doSharingChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 
   doNoSharingChores: function (repair = false) {
-    print("[ÿc2Start doChoresÿc0] ::");
+    print("[ÿc2Start doNoSharingChoresÿc0] ::");
     const start = getTickCount();
 
     // Restore status, id items & craft
@@ -280,6 +274,6 @@ var HordeTown = {
     this.goToTownWp();
     Quest.goToHighestTown(); // go back to highest town & shop
 
-    print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+    print("[ÿc1End doNoSharingChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 };

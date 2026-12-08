@@ -94,7 +94,7 @@ var Sequencer = {
       break;
     case Sequencer.none:
     default:
-      HordeDebug.logScriptError("Sequencer", "Sequence " + sequence + " returned unhandled completion state : " + sequenceResult);
+      HordeDebug.logScriptError("Sequencer", "Sequence " + sequence + " returned unhandled completion state: " + sequenceResult);
       
       break;
     }
@@ -169,13 +169,11 @@ var Sequencer = {
 
       // run sequence
       this.preSequence(sequence, timeline);
-      print("[ÿc9Sequencerÿc0] :: Pre-" + sequence.charAt(0).toUpperCase() + sequence.slice(1).toLowerCase());
       scriptBroadcast("run " + sequence + " " + this.runTimeline);
 
       try {
         sequenceResult = global[sequence](timeline != this.quest);
       } catch (error) {
-        HordeDebug.logScriptError("Sequencer", "Error while running sequence " + sequence + " : " + error + "\n" + error.toSource());
         sequenceResult = this.error;
         quit();
       }

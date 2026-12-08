@@ -665,7 +665,7 @@ var Town = {
         // magics are often not worth iding.
         case 4:
           if (!this.isQuestItem(item)) {
-            print("[ÿc2clearInventoryÿc0] Selling " + Pickit.itemColor(item) + item.name.trim());
+            print("[ÿc8clearInventoryÿc0] Selling " + Pickit.itemColor(item) + item.name.trim());
             Misc.itemLogger("Sold", item);
             item.sell();
           } else {
@@ -741,7 +741,7 @@ var Town = {
           default:
             if (!keepItems) {
               if (!this.isQuestItem(item)) {
-                print("[ÿc2clearInventoryÿc0] Selling " + Pickit.itemColor(item) + item.name.trim());
+                print("[ÿc8clearInventoryÿc0] Selling " + Pickit.itemColor(item) + item.name.trim());
                 Misc.itemLogger("Sold", item);
                 item.sell();
               } else {
@@ -1158,7 +1158,7 @@ var Town = {
               break;
             default:
               if (!this.isQuestItem(newItem)) {
-                print("[ÿc2clearInventoryÿc0] Selling " + Pickit.itemColor(newItem) + newItem.name.trim());
+                print("[ÿc8clearInventoryÿc0] Selling " + Pickit.itemColor(newItem) + newItem.name.trim());
                 Misc.itemLogger("Sold", newItem, "Gambling");
                 me.overhead("Sell: " + newItem.name);
                 newItem.sell();
@@ -1964,7 +1964,7 @@ var Town = {
       if (items[i].location === 3 && items[i].mode === 0 && items[i].itemType === 22) {
         if (getUIFlag(0xC) || (Config.PacketShopping && getInteractedNPC() && getInteractedNPC().itemcount > 0)) { // Might as well sell the item if already in shop
           if (!this.isQuestItem(items[i])) {
-            print("[ÿc2clearInventoryÿc0] Selling " + Pickit.itemColor(items[i]) + items[i].name.trim());
+            print("[ÿc8clearInventoryÿc0] Selling " + Pickit.itemColor(items[i]) + items[i].name.trim());
             Misc.itemLogger("Sold", items[i]);
             items[i].sell();
           } else {
@@ -2126,7 +2126,7 @@ var Town = {
             || (Config.PacketShopping && getInteractedNPC() && getInteractedNPC().itemcount > 0)
           ) {
             if (!this.isQuestItem(items[i])) {
-              print("[ÿc2clearInventoryÿc0] Selling " + Pickit.itemColor(items[i]) + items[i].name.trim());
+              print("[ÿc8clearInventoryÿc0] Selling " + Pickit.itemColor(items[i]) + items[i].name.trim());
               Misc.itemLogger("Sold", items[i]);
               items[i].sell();
             } else {
@@ -2134,7 +2134,7 @@ var Town = {
             }
 
           } else {
-            print("[ÿc2clearInventoryÿc0] Dropped " + Pickit.itemColor(items[i]) + items[i].name.trim());
+            print("[ÿc8clearInventoryÿc0] Dropped " + Pickit.itemColor(items[i]) + items[i].name.trim());
             Misc.itemLogger("Dropped", items[i], "clearInventory");
             items[i].drop();
           }
@@ -2143,7 +2143,7 @@ var Town = {
         case 4: // Sell item
           try {
             if (!this.isQuestItem(items[i])) {
-              print("[ÿc2clearInventoryÿc0] Selling " + Pickit.itemColor(items[i]) + items[i].name.trim() + " ÿc0(lowGold)");
+              print("[ÿc8clearInventoryÿc0] Selling " + Pickit.itemColor(items[i]) + items[i].name.trim() + " ÿc0(lowGold)");
               this.initNPC("Shop", "clearInventory");
               Misc.itemLogger("Sold", items[i]);
               items[i].sell();
