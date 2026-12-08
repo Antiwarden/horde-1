@@ -140,7 +140,7 @@ function main () {
     return false;
   };
 
-  this.togglePause = function () {
+  this.togglePause = function (pauseOnly) {
     const scripts = [
       "default.dbj",
       "tools/townchicken.js",
@@ -163,7 +163,7 @@ function main () {
             script.pause();
           }
 
-        } else {
+        } else if (!pauseOnly) {
           if (i === 0) { // default.dbj
             print("ÿc2Resuming.");
           }
@@ -452,9 +452,68 @@ function main () {
       ) {
         print(name1 + (mode === 0 ? " timed out" : " left"));
 
-        // we need to stall in town, not on the battlefield
-        this.togglePause();
-        !me.inTown && Town.goToTown();
+        /**
+         * Check if there is any portal to go back to town with.
+         * If there is no TP back to town, we check if we can make one ourself.
+         * If we can't make one ourselves, we check one last time if there is another portal.
+         * If there is really no other portals, we insta-quit.
+         */
+        if (!me.inTown) {
+          const towns = [1, 40, 75, 103, 109];
+          let portal = false;
+
+          for (let i = 0; i < towns.length; i++) {
+            portal = Pather.getPortal(towns[i], null);
+            if (portal) break;
+          }
+
+          if (portal) {
+            this.togglePause(true);
+            Pather.usePortal(null, null, portal);
+          } else {
+            const tpTome = me.findItem("tbk", 0, 3);
+            const tpScroll = me.findItem(529, 0, 3);
+
+            if (tpTome && tpTome.getStat(70) > 0) {
+              this.togglePause(true);
+              Town.goToTown();
+            }
+
+            if (tpScroll && !tpTome) {
+              tpScroll.interact();
+              delay(250);
+
+              for (let j = 0; j < towns.length; j++) {
+                portal = Pather.getPortal(towns[j], null);
+                if (portal) break;
+              }
+
+              if (portal) {
+                this.togglePause(true);
+                Pather.usePortal(null, null, portal);
+              }
+            }
+
+            // check for a portal one last time
+            if (!tpScroll && !tpTome) {
+              for (let k = 0; k < towns.length; k++) {
+                portal = Pather.getPortal(towns[k], null);
+                if (portal) break;
+              }
+
+              if (portal) {
+                this.togglePause(true);
+                Pather.usePortal(null, null, portal);
+              } else {
+                // ugh, no portal, what a bummer
+                print("No portal found. Insta-quitting... :(");
+                quitListDelayTime = getTickCount();
+              }
+            }
+          }
+        } else {
+          this.togglePause(true);
+        }
 
         if (typeof Config.QuitListDelay !== "undefined"
           && typeof quitListDelayTime === "undefined"
