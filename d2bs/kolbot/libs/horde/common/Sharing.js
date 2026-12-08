@@ -400,7 +400,10 @@ var Sharing = {
     }
 
     if (HordeSettings.Debug.Verbose.sharing) {
-      print("[ÿc5Sharing.jsÿc0] Received " + profile + " gear sharing - status: " + this.gearAnswers[profile].status + " - Items: " + this.gearAnswers[profile].count);
+      print("[ÿc5Sharing.jsÿc0] Received " + profile + " gear sharing"
+        + " - status: " + this.gearAnswers[profile].status
+        + " - Items: " + this.gearAnswers[profile].count
+      );
     }
 
     if (profile === me.profile) {
@@ -555,7 +558,6 @@ var Sharing = {
     return true;
   },
 
-
   /**
    * Selects the highest-priority eligible recipient for an offered item.
    * @param {string[]} profiles - Profiles considered for the item.
@@ -576,10 +578,12 @@ var Sharing = {
 
       const priority = HordeSystem.team.profiles[profile].gearPriority;
 
-      print("[DEBUG] getOfferWinner: candidate=" + profile
-        + ", priority=" + priority
-        + (profile === HordeSystem.leaderProfile ? " (leader)" : " (follower)")
-      );
+      if (HordeSettings.Debug.Verbose.sharing) {
+        print("[DEBUG] getOfferWinner: candidate=" + profile
+          + ", priority=" + priority
+          + (profile === HordeSystem.leaderProfile ? " (leader)" : " (follower)")
+        );
+      }
 
       // skip profiles with a numerically larger priority value
       if (priority > highestPrio) {
@@ -588,10 +592,12 @@ var Sharing = {
 
       const profileResult = this.offeredGearAnswers[profile];
 
-      print("[DEBUG] getOfferWinner: answer from " + profile
-        + ", result=" + profileResult.result
-        + ", type=" + (Object.prototype.hasOwnProperty.call(profileResult, "type") ? profileResult.type : "n/a")
-      );
+      if (HordeSettings.Debug.Verbose.sharing) {
+        print("[DEBUG] getOfferWinner: answer from " + profile
+          + ", result=" + profileResult.result
+          + ", type=" + (Object.prototype.hasOwnProperty.call(profileResult, "type") ? profileResult.type : "n/a")
+        );
+      }
 
       // skip profiles that do not need the item
       if (profileResult.result <= 0) {
@@ -619,7 +625,9 @@ var Sharing = {
       highestPrio = priority;
     }
 
-    print("[ÿc5Sharing.jsÿc0] getOfferWinner: selected=" + (winnerProfile || "none"));
+    if (HordeSettings.Debug.Verbose.sharing) {
+      print("[ÿc5Sharing.jsÿc0] getOfferWinner: selected=" + (winnerProfile || "none"));
+    }
 
     return winnerProfile;
   },
