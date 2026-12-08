@@ -29,12 +29,12 @@ var HordeTown = {
   },
 
   clearStash: function () {
-    let item = me.getItem(-1, 0);
+    const item = me.getItem(-1, 0);
 
     do {
       if (item.location == 7) {
-        let checkResult = NTIP.CheckItem(item, NTIP_CheckListNoTier, true);
-        let result = (checkResult.result > 0 && checkResult.result < 4)
+        const checkResult = NTIP.CheckItem(item, NTIP_CheckListNoTier, true);
+        const result = (checkResult.result > 0 && checkResult.result < 4)
           || Cubing.keepItem(item)
           || Runewords.keepItem(item)
           || CraftingSystem.keepItem(item)
@@ -47,6 +47,9 @@ var HordeTown = {
   },
 
   lightChores: function () {
+    print("[ÿc2Start doChoresÿc0] ::");
+    const start = getTickCount();
+
     if (!me.inTown) {
       Role.backToTown();
     }
@@ -72,27 +75,22 @@ var HordeTown = {
 
     if (!Party.waitSynchro("light_chores_done")) {
       HordeDebug.logCriticalError("light chores", "light_chores_done synchro failed");
+      print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       quit();
     }
+
+    print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 
   doChores: function (repair = false) {
+    print("[ÿc2Start doChoresÿc0] ::");
+    const start = getTickCount();
+
     if (!me.inTown) {
       Role.backToTown();
     }
 
-    let cancelFlags = [0x01, 0x02, 0x04, 0x08, 0x14, 0x16, 0x0c, 0x0f, 0x19, 0x1a];
-    let startTick = getTickCount();
-
-    if (HordeSettings.Debug.Verbose.chores) {
-      print("[ÿc5Debugÿc0] Start Town chores");
-    }
-
     TeamData.save();
-
-    if (HordeSettings.Debug.Verbose.chores) {
-      print("[ÿc5Debugÿc0] Town chores prepare for sharing");
-    }
 
     Attack.weaponSwitch(Attack.getPrimarySlot());
 
@@ -109,6 +107,8 @@ var HordeTown = {
     if (me.gametype !== 0) {
       Role.mercCheck();
     }
+
+    const cancelFlags = [0x01, 0x02, 0x04, 0x08, 0x14, 0x16, 0x0c, 0x0f, 0x19, 0x1a];
 
     for (let i = 0; i < cancelFlags.length; i += 1) {
       if (getUIFlag(cancelFlags[i])) {
@@ -128,32 +128,20 @@ var HordeTown = {
       MuleLogger.logChar();
     }
 
-    if (HordeSettings.Debug.Verbose.chores) {
-      print("[ÿc5Debugÿc0] Town chores wait all done");
-    }
-
     if (!Party.waitSynchro("chores_done")) {
       HordeDebug.logCriticalError("town chores", "chores_done synchro failed");
+      print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       quit();
     }
 
-    if (HordeSettings.Debug.Verbose.chores) {
-      if (Role.isLeader) {
-        HordeDebug.logScriptInfo("TownChores", "town chores total time: " + (getTickCount() - startTick) + " ms");
-      }
 
-      print("[ÿc5Debugÿc0] Town chores done");
-    }
-
+    print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
     return true;
   },
 
   doSharingChores: function (repair = false) {
-    let prepareTick = getTickCount();
-
-    if (HordeSettings.Debug.Verbose.chores) {
-      print("[ÿc5Debugÿc0] Town chores with sharing");
-    }
+    print("[ÿc2Start doChoresÿc0] ::");
+    const start = getTickCount();
 
     // Restore status, id items & craft
     Quest.checkAndUseConsumable();
@@ -176,25 +164,14 @@ var HordeTown = {
 
     this.goToTownWp();
 
-    if (HordeSettings.Debug.Verbose.chores) {
-      print("[ÿc5Debugÿc0] Town chores wait all prepared");
-    }
-
     if (!Party.waitSynchro("begin_gearing")) {
       HordeDebug.logCriticalError("town chores", "begin_gearing synchro failed");
+      print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       quit();
     }
 
-    if (HordeSettings.Debug.Verbose.chores) {
-      if (Role.isLeader) {
-        print("[ÿc5Debugÿc0] Prepare sharing time: " + (getTickCount() - prepareTick) + " ms");
-      }
-
-      print("[ÿc5Debugÿc0] Town chores gear sharing");
-    }
-
     // Share gear & try auto equip
-    let gearTick = getTickCount();
+    const gearTick = getTickCount();
 
     Sharing.shareGear();
     Pickit.pickItems();
@@ -204,36 +181,16 @@ var HordeTown = {
       Item.autoEquipMerc();
     }
 
-    if (HordeSettings.Debug.Verbose.chores && Role.isLeader) {
-      HordeDebug.logScriptInfo("TownChores", "gear sharing time: " + (getTickCount() - gearTick) + " ms");
-    }
-
     // Update highest town
     if (this.needUpdateLowestAct) {
-      if (HordeSettings.Debug.Verbose.chores) {
-        print("[ÿc5Debugÿc0] Town chores update lowest act");
-      }
-
-      let lowestActTick = getTickCount();
+      const lowestActTick = getTickCount();
 
       Quest.goToHighestTown();
       Party.updateLowestAct();
 
-      if (HordeSettings.Debug.Verbose.chores) {
-        if (Role.isLeader) {
-          print("[ÿc5Debugÿc0] Update lowest act: " + (getTickCount() - lowestActTick) + " ms");
-        }
-
-        print("[ÿc5Debugÿc0] Town chores wait all ready selling");
-      }
-
       this.goToTownWp();
 
       this.needUpdateLowestAct = false;
-    }
-
-    if (HordeSettings.Debug.Verbose.chores) {
-      print("Town chores start selling");
     }
 
     // Sell Inventory
@@ -241,18 +198,10 @@ var HordeTown = {
     HordeStorage.removeUnwearableItems();
     HordeStorage.organize();
 
-    if (HordeSettings.Debug.Verbose.chores) {
-      print("[ÿc5Debugÿc0] Town chores share gold");
-    }
-
     // Share gold if needed
     Sharing.shareGold();
 
     this.goToTownWp();
-
-    if (HordeSettings.Debug.Verbose.chores) {
-      print("[ÿc5Debugÿc0] Town chores Process shopping");
-    }
 
     // Go back to highest town & shop
     Quest.goToHighestTown();
@@ -267,15 +216,15 @@ var HordeTown = {
     Town.buyKeys();
     Town.repair(repair);
     Town.gamble(); // need to update this to check against other players pickits
-
     Town.stash(true);
     Town.clearScrolls();
+
+    print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 
   doNoSharingChores: function (repair = false) {
-    if (HordeSettings.Debug.Verbose.chores) {
-      print("[ÿc5Debugÿc0] Town chores no sharing");
-    }
+    print("[ÿc2Start doChoresÿc0] ::");
+    const start = getTickCount();
 
     // Restore status, id items & craft
     Quest.checkAndUseConsumable();
@@ -298,70 +247,39 @@ var HordeTown = {
 
     Town.shopItems();
     Town.fillTome(518);
-
-    if (Config.FieldID) {
-      Town.fillTome(519);
-    }
-
+    Config.FieldID && Town.fillTome(519);
     Town.gamble(); // Need to update this to check against other players pickits
-
     Town.stash(true);
     HordeStorage.organize();
     Town.clearScrolls();
-
-    if (me.gametype !== 0) {
-      Town.reviveMerc();
-    }
-
+    me.gametype !== 0 && Town.reviveMerc();
     Cubing.doCubing();
     Runewords.makeRunewords();
-
     //this.clearStash();
     Item.autoEquip();
-
-    if (me.gametype !== 0) {
-      Item.autoEquipMerc();
-    }
+    me.gametype !== 0 && Item.autoEquipMerc();
 
     // Update highest town
     if (this.needUpdateLowestAct) {
-      if (HordeSettings.Debug.Verbose.chores) {
-        print("Town chores update lowest act");
-      }
-
-      let lowestActTick = getTickCount();
+      const lowestActTick = getTickCount();
 
       Quest.goToHighestTown();
       Party.updateLowestAct();
-
-      if (HordeSettings.Debug.Verbose.chores) {
-        if (Role.isLeader) {
-          print("[ÿc5Debugÿc0] Update lowest act: " + (getTickCount() - lowestActTick) + " ms");
-        }
-        
-        print("[ÿc5Debugÿc0] Town chores wait all ready selling");
-      }
 
       this.goToTownWp();
 
       this.needUpdateLowestAct = false;
     }
 
-    if (HordeSettings.Debug.Verbose.chores) {
-      print("Town chores share gold");
-    }
-
-    // Share gold if needed
-    Sharing.shareGold();
-
+    Sharing.shareGold(); // share gold if needed
     Town.buyPotions();
     Town.buyKeys();
     Town.repair(repair);
     Town.fillTome(518);
 
     this.goToTownWp();
+    Quest.goToHighestTown(); // go back to highest town & shop
 
-    // Go back to highest town & shop
-    Quest.goToHighestTown();
+    print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 };

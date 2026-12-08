@@ -7,11 +7,11 @@
 
 var HordeStorage = {
   organize: function () {
-    let stash = [{ item: me.getItem(549), x: 0, y: 0 }]; // Cube
-    let inventory = [{ item: Role.getTpTome(), x: 0, y: 0 }]; // TP Tome
+    const stash = [{ item: me.getItem(549), x: 0, y: 0 }]; // Cube
+    const inventory = [{ item: Role.getTpTome(), x: 0, y: 0 }]; // TP Tome
 
     // Keys if any
-    let keys = me.findItems(543, 0, 3);
+    const keys = me.findItems(543, 0, 3);
 
     for (let k = 0; k < keys.length; k += 1) {
       if (k === 0) {
@@ -114,12 +114,12 @@ var HordeStorage = {
   },
 
   toInventory: function (itemClassId) {
-    var items = [];
-    var item = me.getItem(-1, 0);
-
     if (!Town.openStash()) {
       Town.openStash();
     }
+
+    const items = [];
+    const item = me.getItem(-1, 0);
 
     if (item) {
       do {
@@ -145,7 +145,7 @@ var HordeStorage = {
   // Will try to place in Inventory to be checked against Pickit.
   // Clearinventory sells to NPC if there is no Pickit match.
   removeUnwearableItems: function () {
-    let item = me.findItem(null, 1, 1); // Equipped item.
+    const item = me.findItem(null, 1, 1); // Equipped item.
 
     if (item) {
       do {
@@ -177,6 +177,7 @@ var HordeStorage = {
             }
 
             Pickit.pickItems();
+
           } else {
             while (me.itemoncursor) {
               delay(1000);
@@ -203,10 +204,10 @@ var HordeStorage = {
   stashQuestItems: function () {
     // Check to make sure this includes all quest items that need to be moved to Stash.
     // Doesn't actually need the Horadric Cube to be in this list?
-    let questStuff = [91, 92, 173, 174, 521, 524, 525, 553, 554, 555];
+    const questStuff = [91, 92, 173, 174, 521, 524, 525, 553, 554, 555];
 
     for (let i = 0; i < questStuff.length; i += 1) {
-      let item = me.getItem(questStuff[i]);
+      const item = me.getItem(questStuff[i]);
 
       // Have the item and it's not in Stash or Cube and it can fit in Stash.
       if (item && item.location !== 7 && item.location !== 6) {

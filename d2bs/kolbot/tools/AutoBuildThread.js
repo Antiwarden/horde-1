@@ -79,10 +79,6 @@ function main () {
     const unusedSkillPoints = me.getStat(5);
     const haveUnusedSkillpoints = unusedSkillPoints >= 1; // We spend 1 skill point per level up
 
-    if (debug) {
-      AutoBuild.print("Stat points: " + unusedStatPoints + ", Skill points: " + unusedSkillPoints);
-    }
-
     return haveUnusedStatpoints && haveUnusedSkillpoints;
   };
 

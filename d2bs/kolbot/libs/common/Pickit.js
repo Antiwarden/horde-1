@@ -12,8 +12,7 @@ var Pickit = {
 
   init: function (notify) {
     for (let i = 0; i < Config.PickitFiles.length; i++) {
-      let filename = "pickit/" + Config.PickitFiles[i];
-
+      const filename = "pickit/" + Config.PickitFiles[i];
       NTIP.OpenFile(filename, notify);
     }
 
@@ -28,7 +27,7 @@ var Pickit = {
   //  3 - Runeword wants
   //  4 - Pickup to sell (triggered when low on gold)
   checkItem: function (unit) {
-    var rval = NTIP.CheckItem(unit, false, true);
+    let rval = NTIP.CheckItem(unit, false, true);
 
     if ((unit.classid === 617 || unit.classid === 618) && Town.repairIngredientCheck(unit)) {
       return {
@@ -113,10 +112,6 @@ var Pickit = {
   },
 
   pickItems: function () {
-    var status, item, canFit,
-      needMule = false,
-      pickList = [];
-
     Town.clearBelt();
 
     if (me.dead) {
@@ -127,8 +122,11 @@ var Pickit = {
       delay(40);
     }
 
+    let needMule = false;
+
     try {
-      item = getUnit(4);
+      const pickList = [];
+      const item = getUnit(4);
 
       if (item) {
         do {
@@ -151,13 +149,13 @@ var Pickit = {
           && (pickList[0].mode === 3 || pickList[0].mode === 5) // Item on ground or being dropped
           && (Pather.useTeleport() || me.inTown || !checkCollision(me, pickList[0], 0x1))) {
 
-          status = this.checkItem(pickList[0]); // Assess the item for pickup suitability
+          const status = this.checkItem(pickList[0]); // Assess the item for pickup suitability
 
           // Check if the item can and should be picked
           if (status.result && this.canPick(pickList[0]) /*&& Item.autoEquipCheck(pickList[0])*/) {
             if (pickList[0].gid !== undefined) {
               // Determine if the item can fit in the inventory
-              canFit = pickList[0].gid !== undefined
+              let canFit = pickList[0].gid !== undefined
                 && (Storage.Inventory.CanFit(pickList[0]) || [4, 22, 76, 77, 78].indexOf(pickList[0].itemType) > -1);
 
               // Attempt to make room using FieldID
@@ -208,7 +206,7 @@ var Pickit = {
       }
 
     } catch (e) {
-      print("[ÿc9Errorÿc0] Error in Pickit.js: Exception during pickItems: " + e.message);
+      print("[ÿc9Errorÿc0] Error while Pickit.pickItems(): " + e);
       return false;
     }
 
@@ -221,7 +219,7 @@ var Pickit = {
       return false;
     }
 
-    let items = Storage.Inventory.Compare(Config.Inventory);
+    const items = Storage.Inventory.Compare(Config.Inventory);
 
     if (items) {
       for (let i = 0; i < items.length; i++) {
@@ -249,27 +247,27 @@ var Pickit = {
   },
 
   pickItem: function (unit, status, keptLine) {
-    function ItemStats (unit) {
-      this.ilvl = unit.ilvl;
-      this.type = unit.itemType;
-      this.classid = unit.classid;
-      this.name = unit.name;
-      this.color = Pickit.itemColor(unit);
-      this.gold = unit.getStat(14);
+    function ItemStats (itemUnit) {
+      this.ilvl = itemUnit.ilvl;
+      this.type = itemUnit.itemType;
+      this.classid = itemUnit.classid;
+      this.name = itemUnit.name;
+      this.color = Pickit.itemColor(itemUnit);
+      this.gold = itemUnit.getStat(14);
       this.useTk = Config.UseTelekinesis
         && me.classid === 1
         && me.getSkill(43, 1)
         && (this.type === 4 || this.type === 22 || (this.type > 75 && this.type < 82))
-        && getDistance(me, unit) > 5
-        && getDistance(me, unit) < 20
-        && !checkCollision(me, unit, 0x4);
+        && getDistance(me, itemUnit) > 5
+        && getDistance(me, itemUnit) < 20
+        && !checkCollision(me, itemUnit, 0x4);
 
       this.picked = false;
     }
 
-    var i, item, tick, gid, stats,
-      cancelFlags = [0x01, 0x08, 0x14, 0x0c, 0x19, 0x1a],
-      itemCount = me.itemcount;
+    const itemCount = me.itemcount;
+    let item;
+    let gid;
 
     if (unit.gid) {
       gid = unit.gid;
@@ -280,7 +278,9 @@ var Pickit = {
       return false;
     }
 
-    for (i = 0; i < cancelFlags.length; i++) {
+    const cancelFlags = [0x01, 0x08, 0x14, 0x0c, 0x19, 0x1a];
+
+    for (let i = 0; i < cancelFlags.length; i++) {
       if (getUIFlag(cancelFlags[i])) {
         delay(500);
         me.cancel(0);
@@ -289,10 +289,10 @@ var Pickit = {
       }
     }
 
-    stats = new ItemStats(item);
+    const stats = new ItemStats(item);
 
     MainLoop:
-    for (i = 0; i < 3; i++) {
+    for (let i = 0; i < 3; i++) {
       if (!getUnit(4, -1, -1, gid)) {
         break MainLoop;
       }
@@ -327,7 +327,7 @@ var Pickit = {
         }
       }
 
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 1000) {
         item = copyUnit(item);
@@ -343,12 +343,12 @@ var Pickit = {
         if (item.mode !== 3 && item.mode !== 5) {
           switch (stats.classid) {
           case 543: // Key
-            print("ÿc7Picked up " + stats.color + stats.name + " ÿc7(" + Town.checkKeys() + "/12)");
+            print("ÿc7Picked up " + stats.color + stats.name + "ÿc7 (" + Town.checkKeys() + "/12)");
 
             return true;
           case 529: // Scroll of Town Portal
           case 530: // Scroll of Identify
-            print("ÿc7Picked up " + stats.color + stats.name + " ÿc7(" + Town.checkScrolls(stats.classid === 529 ? "tbk" : "ibk") + "/20)");
+            print("ÿc7Picked up " + stats.color + stats.name + "ÿc7 (" + Town.checkScrolls(stats.classid === 529 ? "tbk" : "ibk") + "/20)");
 
             return true;
           }
@@ -372,7 +372,7 @@ var Pickit = {
 
       switch (status) {
       case 1: // Keep
-        print("ÿc7Picked up " + stats.color + stats.name + " ÿc0(ilvl " + stats.ilvl + (keptLine ? ") (" + keptLine + ")" : ")"));
+        print("ÿc7Picked up " + stats.color + stats.name + "ÿc0 (ilvl " + stats.ilvl + (keptLine ? ") (" + keptLine + ")" : ")"));
 
         if (this.ignoreLog.indexOf(stats.type) === -1) {
           Misc.itemLogger("Kept", item);
@@ -381,24 +381,24 @@ var Pickit = {
 
         break;
       case 2: // Cubing
-        print("ÿc7Picked up " + stats.color + stats.name + " ÿc0(ilvl " + stats.ilvl + ")" + " (Cubing)");
+        print("ÿc7Picked up " + stats.color + stats.name + "ÿc0 (ilvl " + stats.ilvl + ")" + " (Cubing)");
         Misc.itemLogger("Kept", item, "Cubing " + me.findItems(item.classid).length);
         Cubing.update();
 
         break;
       case 3: // Runewords
-        print("ÿc7Picked up " + stats.color + stats.name + " ÿc0(ilvl " + stats.ilvl + ")" + " (Runewords)");
+        print("ÿc7Picked up " + stats.color + stats.name + "ÿc0 (ilvl " + stats.ilvl + ")" + " (Runewords)");
         Misc.itemLogger("Kept", item, "Runewords");
         Runewords.update(stats.classid, gid);
 
         break;
       case 5: // Crafting System
-        print("ÿc7Picked up " + stats.color + stats.name + " ÿc0(ilvl " + stats.ilvl + ")" + " (Crafting System)");
+        print("ÿc7Picked up " + stats.color + stats.name + "ÿc0 (ilvl " + stats.ilvl + ")" + " (Crafting System)");
         CraftingSystem.update(item);
 
         break;
       default:
-        print("ÿc7Picked up " + stats.color + stats.name + " ÿc0(ilvl " + stats.ilvl + (keptLine ? ") (" + keptLine + ")" : ")"));
+        print("ÿc7Picked up " + stats.color + stats.name + "ÿc0 (ilvl " + stats.ilvl + (keptLine ? ") (" + keptLine + ")" : ")"));
 
         break;
       }
@@ -408,8 +408,7 @@ var Pickit = {
   },
 
   itemQualityToName: function (quality) {
-    var qualNames = ["", "lowquality", "normal", "superior", "magic", "set", "rare", "unique", "crafted"];
-
+    const qualNames = ["", "lowquality", "normal", "superior", "magic", "set", "rare", "unique", "crafted"];
     return quality !== undefined ? qualNames[quality] : "";
   },
 
@@ -442,10 +441,7 @@ var Pickit = {
         }
       }
     } catch (e) {
-      /**
-       * Ugh, stupid reference to undefined property unit.itemType ...
-       * For now, we have to live with the warning until we found a workaround.
-       */
+      print("[ÿc9Errorÿc0] Error while Pickit.itemColor(): " + e);
     }
 
     switch (unit.quality) {
@@ -465,8 +461,6 @@ var Pickit = {
   },
 
   canPick: function (unit) {
-    var tome, charm, i, potion, needPots, buffers, pottype, myKey, key;
-
     switch (unit.classid) {
     case 92: // Staff of Kings
     case 173: // Khalim's Flail
@@ -493,7 +487,7 @@ var Pickit = {
 
       break;
     case 22: // Scroll
-      tome = me.getItem(unit.classid - 11, 0); // 518 - Tome of Town Portal or 519 - Tome of Identify, mode 0 - inventory/stash
+      const tome = me.getItem(unit.classid - 11, 0); // 518 - Tome of Town Portal or 519 - Tome of Identify, mode 0 - inventory/stash
 
       if (tome) {
         do {
@@ -511,8 +505,8 @@ var Pickit = {
         return false;
       }
 
-      myKey = me.getItem(543, 0);
-      key = getUnit(4, -1, -1, unit.gid); // Passed argument isn't an actual unit, we need to get it
+      const myKey = me.getItem(543, 0);
+      const key = getUnit(4, -1, -1, unit.gid); // Passed argument isn't an actual unit, we need to get it
 
       if (myKey && key) {
         do {
@@ -527,7 +521,7 @@ var Pickit = {
     case 83: // Large Charm
     case 84: // Grand Charm
       if (unit.quality === 7) { // Unique
-        charm = me.getItem(unit.classid, 0);
+        const charm = me.getItem(unit.classid, 0);
 
         if (charm) {
           do {
@@ -542,15 +536,16 @@ var Pickit = {
     case 76: // Healing Potion
     case 77: // Mana Potion
     case 78: // Rejuvenation Potion
-      needPots = 0;
+      let needPots = 0;
 
-      for (i = 0; i < 4; i++) {
+      for (let i = 0; i < 4; i++) {
         if (typeof unit.code === "string" && unit.code.indexOf(Config.BeltColumn[i]) > -1) {
           needPots += this.beltSize;
         }
       }
 
-      potion = me.getItem(-1, 2);
+      let potion = me.getItem(-1, 2);
+      let potType;
 
       if (potion) {
         do {
@@ -561,26 +556,26 @@ var Pickit = {
       }
 
       if (needPots < 1 && this.checkBelt()) {
-        buffers = ["HPBuffer", "MPBuffer", "RejuvBuffer"];
+        const buffers = ["HPBuffer", "MPBuffer", "RejuvBuffer"];
 
-        for (i = 0; i < buffers.length; i++) {
+        for (let i = 0; i < buffers.length; i++) {
           if (Config[buffers[i]]) {
             switch (buffers[i]) {
             case "HPBuffer":
-              pottype = 76;
+              potType = 76;
 
               break;
             case "MPBuffer":
-              pottype = 77;
+              potType = 77;
 
               break;
             case "RejuvBuffer":
-              pottype = 78;
+              potType = 78;
 
               break;
             }
 
-            if (unit.itemType === pottype) {
+            if (unit.itemType === potType) {
               if (!Storage.Inventory.CanFit(unit)) {
                 return false;
               }
@@ -590,7 +585,7 @@ var Pickit = {
 
               if (potion) {
                 do {
-                  if (potion.itemType === pottype && potion.location === 3) {
+                  if (potion.itemType === potType && potion.location === 3) {
                     needPots--;
                   }
                 } while (potion.getNext());
@@ -634,7 +629,8 @@ var Pickit = {
   },
 
   checkBelt: function () {
-    var check = 0, item = me.getItem(-1, 2);
+    const item = me.getItem(-1, 2);
+    let check = 0;
 
     if (item) {
       do {
@@ -666,11 +662,11 @@ var Pickit = {
   },
 
   fastPick: function () {
-    var item, gid, status,
-      itemList = [];
+    const itemList = [];
+    let item;
 
     while (this.gidList.length > 0) {
-      gid = this.gidList.shift();
+      const gid = this.gidList.shift();
       item = getUnit(4, -1, -1, gid);
 
       if (item
@@ -689,7 +685,7 @@ var Pickit = {
 
       // Check if the item unit is still valid
       if (item.x !== undefined) {
-        status = this.checkItem(item);
+        const status = this.checkItem(item);
 
         if (status.result
           && this.canPick(item)

@@ -8,12 +8,15 @@
 var Farm = {
   mfSync: function () {
     print("[ÿc2Start doPrecastÿc0] :: Start Battle Orders");
+    const start = getTickCount();
 
     if (HordeSystem.teamSize == 1) {
+      print("[ÿc1End doPrecastÿc0] :: Battle Orders done  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       return;
     }
 
     if (!me.getQuest(7, 0) && !getWaypoint(Pather.wpAreas.indexOf(35))) {
+      print("[ÿc1End doPrecastÿc0] :: Battle Orders done  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       return; // Right now not supported before andy
     }
 
@@ -23,7 +26,7 @@ var Farm = {
 
     Pather.useWaypoint(35);
 
-    var waypoint;
+    let waypoint;
 
     while (!waypoint) {
       waypoint = getUnit(2, "waypoint");
@@ -50,7 +53,7 @@ var Farm = {
       print("Bo-ed");
     }
 
-    print("[ÿc1End doPrecastÿc0] :: Battle Orders done");
+    print("[ÿc1End doPrecastÿc0] :: Battle Orders done  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
     Pather.useWaypoint(1);
   },
 

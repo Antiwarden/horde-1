@@ -15,36 +15,36 @@ var TeamData = {
   },
 
   saveQuestData: function () {
-    var lastQuest = HordeSystem.team.expansion ? 40 : 28; // Baal for LOD - Diablo for classic
-    var questCompletionKeys = [
+    const lastQuest = HordeSystem.team.expansion ? 40 : 28; // Baal for LOD - Diablo for classic
+    const questCompletionKeys = [
       [0], // 0 = Spoke to Warriv
-      [0], // 1 = Den of Evil
-      [0], // 2 = Sisters' Burial Grounds
-      [0, 1], // 3 = Tools of the Trade
-      [0], // 4 = The Search for Cain
-      [0], // 5 = Forgotten Tower
-      [0], // 6 = Sisters to the Slaughter
+      [0], // 1 = Den of Evil (A1Q1)
+      [0], // 2 = Sisters' Burial Grounds (A1Q2)
+      [0, 1], // 3 = Tools of the Trade (A1Q5)
+      [0], // 4 = The Search for Cain (A1Q3)
+      [0], // 5 = Forgotten Tower (A1Q4)
+      [0], // 6 = Sisters to the Slaughter (A1Q6)
       [0], // 7 = Able to go to Act II
       [0], // 8 = Spoke to Jerhyn
-      [0], // 9 = Radament's Lair
-      [0], // 10 = The Horadric Staff
-      [0], // 11 = The Tainted Sun
-      [0], // 12 = The Arcane Sanctuary
-      [0], // 13 = The Summoner
-      [0], // 14 = The Seven Tombs
+      [0], // 9 = Radament's Lair (A2Q1)
+      [0], // 10 = The Horadric Staff (A2Q2)
+      [0], // 11 = The Tainted Sun (A2Q3)
+      [0], // 12 = The Arcane Sanctuary (A2Q4)
+      [0], // 13 = The Summoner (A2Q5)
+      [0], // 14 = The Seven Tombs (A2Q6)
       [0], // 15 = Able to go to Act III
       [0], // 16 = Spoke to Hratli
-      [0], // 17 = Lam Esen's Tome
-      [0], // 18 = Khalim's Will
-      [0], // 19 = Blade of the Old Religion
-      [0], // 20 = The Golden Bird
-      [0], // 21 = The Blackened Temple
-      [0], // 22 = The Guardian
+      [0], // 17 = Lam Esen's Tome (A3Q4)
+      [0], // 18 = Khalim's Will (A3Q3)
+      [0], // 19 = Blade of the Old Religion (A3Q2)
+      [0], // 20 = The Golden Bird (A3Q1)
+      [0], // 21 = The Blackened Temple (A3Q5)
+      [0], // 22 = The Guardian (A3Q6)
       [0], // 23 = Able to go to Act IV
       [0], // 24 = Spoke to Tyrael
-      [0], // 25 = The Fallen Angel
-      [0], // 26 = Terror's End
-      [0], // 27 = Hell's Forge
+      [0], // 25 = The Fallen Angel (A4Q1)
+      [0], // 26 = Terror's End (A4Q3)
+      [0], // 27 = Hell's Forge (A4Q2)
       [0], // 28 = Able to go to Act V
       [0], // 29
       [0], // 30
@@ -52,15 +52,16 @@ var TeamData = {
       [0], // 32
       [0], // 33
       [0], // 34
-      [0, 1], // 35 = Siege on Haggorath
-      [0], // 36 = Rescue on Mount Arreat
-      [0], // 37 = Prison of Ice
-      [0, 1], // 38 = Betrayal of Harrogath
-      [0], // 39 = Rite of Passage
-      [0] // 40 = Eve of Destruction
+      [0, 1], // 35 = Siege on Haggorath (A5Q1)
+      [0], // 36 = Rescue on Mount Arreat (A5Q2)
+      [0], // 37 = Prison of Ice (A5Q3)
+      [0, 1], // 38 = Betrayal of Harrogath (A5Q4)
+      [0], // 39 = Rite of Passage (A5Q5)
+      [0] // 40 = Eve of Destruction (A5Q6)
     ];
 
-    sendPacket(1, 0x40); // Refresh quest status
+    // refresh quest status
+    sendPacket(1, 0x40);
     delay(me.ping * 2 + 250);
 
     if (HordeSettings.Debug.Verbose.quests) {
@@ -83,8 +84,7 @@ var TeamData = {
     }
 
     try {
-      let questJson = {};
-      let hordeInfo = {};
+      const questJson = {};
 
       for (let i = 1; i <= lastQuest; i += 1) {
         let questResult = 0;
@@ -100,21 +100,28 @@ var TeamData = {
         questJson[i] = questResult;
       }
 
+      const hordeInfo = {};
       hordeInfo[me.diff] = questJson;
       DataFile.updateStats("hordeInfo", JSON.stringify(hordeInfo));
+
     } catch (error) {
       HordeDebug.logScriptError("TeamData", "Failed to save character quest data : " + error);
     }
   },
 
   getTeamQuestData: function () {
-    let teamData = { uncompletedQuests: { 0: {}, 1: {}, 2: {} }, avgLvl: 1, lowestLvl: 100 };
-    let lastQuest = HordeSystem.team.expansion ? 40 : 28; // Baal for LOD - Diablo for classic
-    let ignoredQuests = [8, 16, 24];
+    const lastQuest = HordeSystem.team.expansion ? 40 : 28; // Baal for LOD - Diablo for classic
+    const ignoredQuests = [8, 16, 24];
+
+    const teamData = {
+      uncompletedQuests: { 0: {}, 1: {}, 2: {} },
+      avgLvl: 1,
+      lowestLvl: 100
+    };
 
     for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
-      let profile = HordeSystem.allTeamProfiles[i];
-      let profileData = this.getOtherPlayerData(profile);
+      const profile = HordeSystem.allTeamProfiles[i];
+      const profileData = this.getOtherPlayerData(profile);
 
       if (!!profileData) {
         if (!!profileData.level) {
@@ -129,7 +136,7 @@ var TeamData = {
           teamData.lowestLvl = 1;
         }
 
-        let hordeInfo = !!profileData.hordeInfo ? JSON.parse(profileData.hordeInfo) : undefined;
+        const hordeInfo = !!profileData.hordeInfo ? JSON.parse(profileData.hordeInfo) : undefined;
 
         for (let diff = 0; diff <= 2; diff += 1) {
           for (let quest = 1; quest <= lastQuest; quest += 1) {
@@ -168,22 +175,23 @@ var TeamData = {
   },
 
   getOtherPlayerData: function (profileName) {
-    let profileFile = "data/" + profileName + ".json";
+    const profileFile = "data/" + profileName + ".json";
 
     if (!FileTools.exists(profileFile)) {
       throw new Error("Did not find for leader election: " + profileFile);
     }
 
-    let string = Misc.fileAction(profileFile, 0);
+    const string = Misc.fileAction(profileFile, 0);
 
     return JSON.parse(string);
   },
 
   getTeamLevels: function () {
-    let teamLevels = [];
+    const teamLevels = [];
 
     for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
-      let profileData = this.getOtherPlayerData(HordeSystem.allTeamProfiles[i]), found = false;
+      const profileData = this.getOtherPlayerData(HordeSystem.allTeamProfiles[i]);
+      let found = false;
 
       if (!!profileData) {
         if (!!profileData.level) {
@@ -201,9 +209,9 @@ var TeamData = {
   },
 
   getAverageLevel: function () {
-    let teamLevels = this.getTeamLevels();
+    const teamLevels = this.getTeamLevels();
+    const levelCount = teamLevels.length;
     let levelSum = 0;
-    let levelCount = teamLevels.length;
 
     for (let i = 0; i < levelCount; i += 1) {
       levelSum += teamLevels[i];
@@ -213,11 +221,11 @@ var TeamData = {
   },
 
   getLowestLevel: function () {
-    var teamLevels = this.getTeamLevels();
-    var lowestLevel = 100; // Todo: own level
+    const teamLevels = this.getTeamLevels();
+    let lowestLevel = 100; // Todo: own level
 
     for (let i = 0; i < teamLevels.length; i += 1) {
-      let level = teamLevels[i];
+      const level = teamLevels[i];
 
       if (level < lowestLevel) {
         lowestLevel = level;
@@ -231,13 +239,13 @@ var TeamData = {
 
   setupProfilesGearPickits: function () {
     for (let i = 0; i < HordeSystem.allTeamProfiles.length; i += 1) {
-      let profile = HordeSystem.allTeamProfiles[i];
+      const profile = HordeSystem.allTeamProfiles[i];
 
       if (profile !== me.profile) {
         if (!!HordeSystem.team.profiles[profile]) {
           print("setup " + profile + " gear pickits");
 
-          var build = HordeSystem.getBuild(
+          const build = HordeSystem.getBuild(
             HordeSystem.team.profiles[profile].build,
             HordeSystem.team.profiles[profile].className
           );
@@ -254,6 +262,7 @@ var TeamData = {
                 this.parseProfilePickit(profile, "pickit/" + build.classicPickits[j], false);
               }
             }
+
           } else {
             if (!!build.xpacPickits) {
               for (let j = 0; j < build.xpacPickits.length; j += 1) {
@@ -275,10 +284,9 @@ var TeamData = {
       return false;
     }
 
+    const tick = getTickCount();
+    const filename = filepath.substring(filepath.lastIndexOf("/") + 1, filepath.length);
     let nipfile;
-    let line;
-    let tick = getTickCount();
-    let filename = filepath.substring(filepath.lastIndexOf("/") + 1, filepath.length);
 
     try {
       nipfile = File.open(filepath, 0);
@@ -292,13 +300,14 @@ var TeamData = {
       return false;
     }
 
+    const lines = nipfile.readAllLines();
     let entries = 0;
-    let lines = nipfile.readAllLines();
+    let line;
 
     nipfile.close();
 
     for (let i = 0; i < lines.length; i += 1) {
-      let info = {
+      const info = {
         line: i + 1,
         file: filename,
         string: lines[i]

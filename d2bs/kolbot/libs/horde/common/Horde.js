@@ -5,6 +5,7 @@
  * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  */
 
+
 var HordeSystem = {
   team: {},
   build: {},
@@ -19,6 +20,10 @@ var HordeSystem = {
   allTeamCharacters: [],
   loadedBuilds: {},
 
+  /**
+   * Initializes the HordeSystem state to its default values.
+   * @returns {void}
+   */
   init: function () {
     print("Init horde");
 
@@ -34,10 +39,19 @@ var HordeSystem = {
     this.allTeamCharacters = [];
   },
 
+  /**
+   * Returns whether the active team profile has enabled end-game mode.
+   * @returns {boolean} True if end-game mode is enabled.
+   */
   isEndGame: function () {
     return !this.team.endgame ? false : eval(this.team.endgame);
   },
 
+  /**
+   * Gets the zero-based index of a team profile.
+   * @param {string} [profile=me.profile] - The profile name to find.
+   * @returns {number} The profile index, or -1 when the profile is not in the team.
+   */
   getTeamIndex: function (profile) {
     if (profile === undefined) {
       profile = me.profile;
@@ -46,10 +60,22 @@ var HordeSystem = {
     return this.allTeamProfiles.indexOf(profile);
   },
 
+  /**
+   * Returns whether a character is part of our horde team.
+   * @param {string} charName - The character name to check.
+   * @returns {boolean} True if the character belongs to the horde team.
+   */
   isTeammate: function (charName) {
     return this.allTeamCharacters.indexOf(charName) !== -1;
   },
 
+  /**
+   * Loads and returns a Horde build for the specified character class.
+   * @param {string} buildName - The build profile name.
+   * @param {string} className - The character class name.
+   * @returns {object} The loaded Horde build.
+   * @throws {Error} Throws when the build file cannot be included.
+   */
   getBuild: function (buildName, className) {
     if (!!this.loadedBuilds[buildName]) {
       return this.loadedBuilds[buildName];
@@ -64,6 +90,12 @@ var HordeSystem = {
     return this.loadedBuilds[buildName];
   },
 
+  /**
+   * Configures stats, skills, AutoBuild, equipment, and pickit settings for a build.
+   * @param {string} buildName - The build profile name.
+   * @returns {void}
+   * @throws {Error} Throws when a required build template or build is invalid.
+   */
   setupBuild: function (buildName) {
     const className = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"][me.classid];
 
@@ -128,6 +160,11 @@ var HordeSystem = {
     }
   },
 
+  /**
+   * Removes spaces from an item base name and converts it to lowercase.
+   * @param {string} name - The item base name.
+   * @returns {string} The normalized item base name.
+   */
   trimBaseName: function (name) {
     const splitted = name.split(" ");
     let result = "";
@@ -141,6 +178,13 @@ var HordeSystem = {
 
   pushedRunewords: [],
 
+  /**
+   * Adds runeword and base recipes for one equipment location.
+   * @param {string} locationName - The equipment location name.
+   * @param {object} runewordLocation - The runeword configuration for the location.
+   * @param {boolean} merc - Whether the location belongs to the mercenary.
+   * @returns {void}
+   */
   setupRunewordLocation: function (locationName, runewordLocation, merc) {
     const runewords = Object.keys(runewordLocation);
     const bodyLocMap = { "auricshields": 5, "shield": 5, "armor": 3, "helm": 1 };
@@ -235,6 +279,12 @@ var HordeSystem = {
     }
   },
 
+  /**
+   * Sets up all runeword locations in an equipment category.
+   * @param {object} category - Equipment locations and their runeword configurations.
+   * @param {boolean} merc - Whether the category belongs to the mercenary.
+   * @returns {void}
+   */
   setupRunewordCategory: function (category, merc) {
     const locations = Object.keys(category);
 
@@ -243,6 +293,12 @@ var HordeSystem = {
     }
   },
 
+  /**
+   * Loads a runeword profile and configures character and mercenary runewords.
+   * @param {string|undefined} runewordProfile - The runeword profile name.
+   * @returns {void}
+   * @throws {Error} Throws when the runeword profile cannot be included.
+   */
   setupRunewords: function (runewordProfile) {
     if (runewordProfile === undefined) {
       return;
@@ -294,6 +350,10 @@ var HordeSystem = {
     }
   },
 
+  /**
+   * Adds team-wide conditional pickit files to the Kolbot configuration.
+   * @returns {void}
+   */
   setupPickits: function () {
     if (!!this.team.commonPickits) {
       print("[ÿc8Horde.jsÿc0] Setup common pickits");
@@ -315,6 +375,10 @@ var HordeSystem = {
     }
   },
 
+  /**
+   * Configures town, cubing, shop bot, and Cain identification.
+   * @returns {void}
+   */
   setupTownConfig: function () {
     Config.Cubing = me.charlvl > 24;
 
@@ -326,13 +390,20 @@ var HordeSystem = {
     }
   },
 
-  // Gambling config
+  /**
+   * Configures gambling and its gold thresholds.
+   * @returns {void}
+   */
   setupGambling: function () {
     Config.Gamble = me.charlvl > 80;
     Config.GambleGoldStart = Config.Gamble ? 1500000 : 3000000;
     Config.GambleGoldStop = Config.Gamble ? 1000000 : 2900000;
   },
 
+  /**
+   * Applies Horde item logging options to the Kolbot configuration.
+   * @returns {void}
+   */
   setupOptions: function () {
     Config.LogExperience = HordeSettings.Log.Experience; // Print experience statistics in the manager.
     Config.LogKeys = HordeSettings.Log.Keys; // Log keys on item viewer
@@ -344,6 +415,13 @@ var HordeSystem = {
     Config.LogHighGems = HordeSettings.Log.LogHighGems; // Log high gems (flawless, perfect) on item viewer
   },
 
+  /**
+   * Loads a team profile and configures Horde and Kolbot settings for the character.
+   * @param {string} teamName - The Horde team profile name.
+   * @param {boolean} oog - Whether setup is running outside of a game.
+   * @returns {boolean} True after configuration completes.
+   * @throws {Error} Throws when the team or character profile cannot be found.
+   */
   setupConfig: function (teamName, oog) {
     print("[ÿc8Horde.jsÿc0] Setup config " + me.profile + "[" + teamName + "]");
 
@@ -476,6 +554,10 @@ var HordeSystem = {
     return true;
   },
 
+  /**
+   * Runs setup steps required immediately before the Horde sequence starts.
+   * @returns {void}
+   */
   preRunSetup: function () {
     Misc.cursorCheck(); // Handle any items that could be stuck on the cursor before doing anything else
     Town.reviveMerc();
@@ -486,6 +568,10 @@ var HordeSystem = {
     Cubing.init();
   },
 
+  /**
+   * Returns whether Baal should be killed according to the difficulty profile.
+   * @returns {boolean} True if Baal should be killed.
+   */
   shouldKillBaal: function () {
     if (!!this.team.difficulties) {
       if (!!this.team.difficulties[me.diff] && !!this.team.difficulties[me.diff].killBaalIf) {
@@ -496,6 +582,10 @@ var HordeSystem = {
     return true;
   },
 
+  /**
+   * Determines the difficulty to use from the active team profile.
+   * @returns {string} The selected difficulty name.
+   */
   getGameDifficulty: function () {
     let selectedDifficulty;
 
@@ -523,11 +613,19 @@ var HordeSystem = {
     return selectedDifficulty;
   },
 
+  /**
+   * Starts the Horde sequencer and cleans up communication synchronization.
+   * @returns {void}
+   */
   boot: function () {
     Sequencer.run();
     Communication.Synchro.cleanup();
   },
 
+  /**
+   * Pauses or resumes Horde tool-thread helper scripts.
+   * @returns {boolean} True after processing all helper scripts.
+   */
   toggleThreadsPause: function () {
     const scripts = [
       "tools/townchicken.js",
@@ -554,6 +652,10 @@ var HordeSystem = {
     return true;
   },
 
+  /**
+   * Handles shutdown of the tool thread and delays the character before quitting.
+   * @returns {void}
+   */
   onToolThreadQuit: function () {
     // No more leader
     Role.isLeader = false;

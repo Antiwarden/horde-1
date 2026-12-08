@@ -10,8 +10,6 @@ var Quest = {
 
   // Accepts classid only or a classid/chestid combination
   getQuestItem: function (classid, chestid) {
-    let item;
-
     // Don't open "chest" or try picking up item if we already have it
     if (me.findItem(classid)) {
       return true;
@@ -22,12 +20,14 @@ var Quest = {
     }
 
     if (arguments.length > 1) {
-      let chest = getUnit(2, chestid);
+      const chest = getUnit(2, chestid);
 
       if (chest) {
         Misc.openChest(chest);
       }
     }
+
+    let item;
 
     // Give the quest item plenty of time (up to two seconds) to drop
     // because if it's not detected the function will end.
@@ -77,8 +77,8 @@ var Quest = {
   cubeStaff: function () {
     print("[ÿc5Quest.jsÿc0] Cubing Horadric Staff");
 
-    let amulet = me.getItem("vip");
-    let staff = me.getItem("msf");
+    const amulet = me.getItem("vip");
+    const staff = me.getItem("msf");
 
     if (!staff || !amulet) {
       return false;
@@ -106,9 +106,9 @@ var Quest = {
 
   placeStaff: function () {
     print("[ÿc5Quest.jsÿc0] Placing Horadric Staff");
+    const tick = getTickCount();
 
-    var tick = getTickCount();
-    var preArea = me.area;
+    const preArea = me.area;
 
     Town.goToTown();
     Town.move("stash");
@@ -122,14 +122,14 @@ var Quest = {
     }
 
     delay(1000);
-    let orifice = getUnit(2, 152);
+    const orifice = getUnit(2, 152);
 
     if (!orifice) {
       return false;
     }
 
     Misc.openChest(orifice);
-    let staff = me.getItem(91);
+    const staff = me.getItem(91);
 
     if (!staff) {
       if (getTickCount() - tick < 500) {
@@ -159,10 +159,10 @@ var Quest = {
   },
 
   cubeFlail: function () {
-    let eye = me.getItem(553);
-    let heart = me.getItem(554);
-    let brain = me.getItem(555);
-    let flail = me.getItem(173);
+    const eye = me.getItem(553);
+    const heart = me.getItem(554);
+    const brain = me.getItem(555);
+    const flail = me.getItem(173);
 
     print("[ÿc5Quest.jsÿc0] Cubing Khalim's Flail");
 
@@ -201,7 +201,7 @@ var Quest = {
   },
 
   equipQuestItem: function (itemId) {
-    let questItem = me.getItem(itemId);
+    const questItem = me.getItem(itemId);
 
     if (questItem) {
       if (!Item.equip(questItem, 4)) {
@@ -215,7 +215,7 @@ var Quest = {
     // Seems like Item.equip() doesn't want to keep whatever the sorc has for a weapon,
     // so lets put it into inventory without checking it against Pickit.
     if (me.itemoncursor) {
-      let cursorItem = getUnit(100);
+      const cursorItem = getUnit(100);
 
       if (cursorItem) {
         if (Storage.Inventory.CanFit(cursorItem)) {
@@ -239,9 +239,9 @@ var Quest = {
   // SiC-666 TODO: Rename this function to smashOrb,
   // check orb.mode in the loop and stop when it has been smashed.
   smashPresetUnit: function (presetID) {
-    let target = getUnit(2, presetID);
-
     print("[ÿc5Quest.jsÿc0] Smashing quest preset " + presetID);
+    
+    const target = getUnit(2, presetID);
 
     if (!target) {
       throw new Error("HordeSystem.smashPresetUnit: Couldn't find target " + presetID);
