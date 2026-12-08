@@ -81,7 +81,7 @@ var Waypoint = {
           try {
             Pather.moveToPreset(me.area, 2, wpIDs[i], 0, 0, clearPath, false);
           } catch (e) {
-            print(e);
+            print("[ÿc9Errorÿc0] Error while Waypoint.clickWP(): " + e);
           }
 
           Packet.flash(me.gid);

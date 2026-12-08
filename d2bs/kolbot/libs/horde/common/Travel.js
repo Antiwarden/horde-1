@@ -11,31 +11,31 @@ var Travel = {
     Town.repair();
     Town.move("portalspot");
 
-    let j = 0;
+    let waitCount = 0;
 
     while (!Pather.usePortal(targetArea, null)) {
       delay(250);
 
-      if (j % 20 == 0) { // Check for Team Members every 5 seconds.
+      if (waitCount % 20 == 0) { // Check for Team Members every 5 seconds.
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
   },
 
   safeMoveToExit: function (targetArea, use, clearPath) {
-    let moveSucceeded;
+    let success;
 
     while (me.area !== targetArea) {
       try {
-        moveSucceeded = Pather.moveToExit(targetArea, use, clearPath);
+        success = Pather.moveToExit(targetArea, use, clearPath);
       } catch (e) {
-        print(e);
-        moveSucceeded = false;
+        print("[ÿc9Errorÿc0] Error while Travel.safeMoveToExit(): " + e);
+        success = false;
       }
 
-      if (!moveSucceeded) {
+      if (!success) {
         print("move to exit failed. retry");
         const coord = CollMap.getRandCoordinate(me.x, -5, 5, me.y, -5, 5);
         Pather.moveTo(coord.x, coord.y);
@@ -49,7 +49,7 @@ var Travel = {
       try {
         Pather.moveToExit(targetarea, true, cleartype);
       } catch (e) {
-        print(e);
+        print("[ÿc9Errorÿc0] Error while Travel.moveToExit(): " + e);
       }
 
       Packet.flash(me.gid);
@@ -63,7 +63,7 @@ var Travel = {
       try {
         Pather.moveToExit(targetarea, true, cleartype);
       } catch (e) {
-        print(e);
+        print("[ÿc9Errorÿc0] Error while Travel.clearToExit(): " + e);
       }
 
       Packet.flash(me.gid);
@@ -92,7 +92,7 @@ var Travel = {
       try {
         Pather.moveToPreset(74, 2, 357, -3, -3, false, false);
       } catch (e) {
-        print(e);
+        print("[ÿc9Errorÿc0] Error while Travel.toCanyon(): " + e);
       }
     }
 
@@ -272,11 +272,11 @@ var Travel = {
           try {
             Pather.moveToExit(areaIDs[nextAreaIndex], true, clearPath);
           } catch (e) {
-            print(e);
+            print("[ÿc9Errorÿc0] Error while Travel.travel() in Durance of Hate, Level (1/2): " + e);
 
             Town.goToTown();
 
-            HordeDebug.logScriptError("Travel", "Should travel to act4 by mephisto. please report");
+            HordeDebug.logScriptError("Travel", "Should travel to Act 4 by Mephisto. please report");
             //this.mephisto();
 
             return true;
@@ -292,7 +292,7 @@ var Travel = {
           try {
             Pather.moveToExit(areaIDs[nextAreaIndex], true, clearPath);
           } catch (e) {
-            print(e);
+            print("[ÿc9Errorÿc0] Error while Travel.travel(): " + e);
 
             Town.goToTown();
             Town.move("portalspot");
@@ -342,7 +342,7 @@ var Travel = {
             try {
               Pather.moveTo(10073, 8670, 3, false, false);
             } catch (e) {
-              print(e);
+              print("[ÿc9Errorÿc0] Error while traveling to Arcane Sanctuary: " + e);
             }
           }
 
@@ -431,8 +431,6 @@ var Travel = {
       return true;
     }
 
-    let npc;
-
     try {
       switch (act) {
       case 2:
@@ -441,9 +439,9 @@ var Travel = {
         }
 
         Town.move("warriv");
-        npc = getUnit(1, "warriv");
+        const warriv = getUnit(1, "warriv");
 
-        if (!npc || !npc.openMenu()) {
+        if (!warriv || !warriv.openMenu()) {
           return false;
         }
 
@@ -456,9 +454,9 @@ var Travel = {
         }
 
         Town.move("palace");
-        npc = getUnit(1, "jerhyn");
+        const jerhyn = getUnit(1, "jerhyn");
 
-        if (!npc || !npc.openMenu()) {
+        if (!jerhyn || !jerhyn.openMenu()) {
           Pather.moveTo(5166, 5206);
           return false;
         }
@@ -483,9 +481,9 @@ var Travel = {
         }
 
         Town.move("meshif");
-        npc = getUnit(1, "meshif");
+        const meshif = getUnit(1, "meshif");
 
-        if (!npc || !npc.openMenu()) {
+        if (!meshif || !meshif.openMenu()) {
           return false;
         }
 
@@ -507,9 +505,9 @@ var Travel = {
         }
 
         Town.move("tyrael");
-        npc = getUnit(1, "tyrael");
+        const tyrael = getUnit(1, "tyrael");
 
-        if (!npc || !npc.openMenu()) {
+        if (!tyrael || !tyrael.openMenu()) {
           return false;
         }
 
@@ -540,6 +538,7 @@ var Travel = {
       }
 
     } catch (e) {
+      print("Error while Travel.changeAct(): " + e);
       return false;
     }
 
@@ -614,7 +613,7 @@ var Travel = {
       delay(me.ping * 2 + 250);
       
     } catch (e) {
-      print(e);
+      print("[ÿc9Errorÿc0] Error while Travel.walkMeHome(): " + e);
     }
 
     return me.inTown;

@@ -152,7 +152,8 @@ var Container = function (name, width, height, location) {
    * @returns {boolean} Evaluates `true` once sorting is complete.
    */
   this.SortItems = function (itemIdsLeft, itemIdsRight) {
-    print("[ÿc2Start sortItemsÿc0] Sorting " + this.name);
+    print("[ÿc2Start sortItemsÿc0] :: Sorting " + this.name);
+    const start = getTickCount();
 
     Storage.Reload();
 
@@ -234,7 +235,7 @@ var Container = function (name, width, height, location) {
       }
     }
 
-    print("[ÿc1End sortItemsÿc0] Sorting " + this.name + " done");
+    print("[ÿc1End sortItemsÿc0] :: Sorting " + this.name + " done  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
     //me.cancel();
 
     return true;
@@ -312,7 +313,7 @@ var Container = function (name, width, height, location) {
 
           // TODO: Make sure priorityClassIds are only used when sorting in town where it's safe!
           // TODO: Possibly collapse this down to just a MakeSpot(item, location) call, and have MakeSpot do the priority checks right at the top.
-          let bufferItemClass = this.itemList[this.buffer[x][y] - 1].classid;
+          const bufferItemClass = this.itemList[this.buffer[x][y] - 1].classid;
           
           // Item in this spot needs to move!
           if (Config.PrioritySorting
@@ -410,8 +411,8 @@ var Container = function (name, width, height, location) {
       return -1; // Return a non-false answer to Town.FindSpot, so it doesn't keep looking
     }
 
-    let endy = location.y + (item.sizex - 1);
-    let endx = location.x + (item.sizey - 1);
+    const endy = location.y + (item.sizex - 1);
+    const endx = location.x + (item.sizey - 1);
 
     const itemsToMove = [] /*, let itemsMoved = []*/;
 

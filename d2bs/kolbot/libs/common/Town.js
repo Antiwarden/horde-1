@@ -71,7 +71,8 @@ var Town = {
    * @param {boolean} repair
    */
   doChores: function (repair = false) {
-    print("[ÿc2Start doChoresÿc0] Doing Town chores");
+    print("[ÿc2Start doChoresÿc0] ::");
+    const start = getTickCount();
 
     if (!me.inTown) {
       this.goToTown();
@@ -139,7 +140,7 @@ var Town = {
 
     me.cancel();
 
-    print("[ÿc1End doChoresÿc0] Town chores done");
+    print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
     return true;
   },
 
@@ -1048,7 +1049,7 @@ var Town = {
           }
 
         } catch (e) {
-          print(e);
+          print("[ÿc9Errorÿc0] Error while Town.shopItems(): " + e);
         }
       }
 
@@ -1234,8 +1235,7 @@ var Town = {
     try {
       key.buy(true);
     } catch (e) {
-      print(e.message);
-
+      print("[ÿc9Errorÿc0] Error while Town.buyKeys(): " + e);
       return false;
     }
 
@@ -2152,7 +2152,7 @@ var Town = {
             }
 
           } catch (e) {
-            print(e);
+            print("[ÿc9Errorÿc0] Error while Town.clearInventory(): " + e);
           }
 
           break;
@@ -2429,6 +2429,7 @@ var Town = {
     try {
       this.goToTown();
     } catch (e) {
+      print("[ÿc9Errorÿc0] Error while Town.visitTown(): " + e);
       return false;
     }
 

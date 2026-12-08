@@ -758,7 +758,7 @@ var AutoStat = new function () {
     // consolidate stat spending into one string
     for (let i = 0; i < this.statPointsSpent.length; i += 1) {
       if (this.statPointsSpent[i] > 0) {
-        print("[ÿc7AutoStat.jsÿc0] Spent " + this.statPointsSpent[i]
+        print("[ÿc7AutoStat.jsÿc0] Spending " + this.statPointsSpent[i]
           + (this.statPointsSpent[i] === 1 ? " stat point in " : " stat points in ")
           + statIDToString[i]
         );
