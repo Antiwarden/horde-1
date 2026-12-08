@@ -97,8 +97,8 @@ var LeaderElection = {
   onLeaderElected: function (leaderProfile) {
     print("ÿc7[LeaderElection]ÿc0 Elected leader: " + leaderProfile);
 
+    HordeSystem.leaderProfile = leaderProfile;
     Role.isLeader = (leaderProfile === me.profile);
-    let leader = ""; // What's the point of this?
 
     this.electedLeader = leaderProfile;
 
