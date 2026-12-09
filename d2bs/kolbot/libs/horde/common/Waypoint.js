@@ -158,9 +158,11 @@ var Waypoint = {
       }
     }
 
+    let cain;
+
     // Canyon Of The Magi requires completion of The Summoner.
     if (index === 15 && !me.getQuest(13, 0)) {
-      let cain = getUnit(1, "deckard cain");
+      cain = getUnit(1, "deckard cain");
 
       if (!cain || !cain.openMenu()) {
         return false;
@@ -173,8 +175,6 @@ var Waypoint = {
 
     // Durance Of Hate Level 2 requires completion of The Blackened Temple.
     if (index === 23 && !me.getQuest(21, 0)) {
-      let cain;
-
       // Try more than once to interact with Deckard Cain.
       while (!cain || !cain.openMenu()) {
         Packet.flash(me.gid);
@@ -242,7 +242,7 @@ var Waypoint = {
   },
 
   waitWaypointsAnnounced: function () {
-    let j = 0;
+    let waitCount = 0;
 
     // Wait for everyone's Waypoint data to be shared and recorded (excluding my own).
     // This will ensure all verbal communications have been processed before proceeding.
@@ -250,11 +250,11 @@ var Waypoint = {
       delay(250);
 
       // Check for Team Members every 5 seconds.
-      if (j % 20 == 0) {
+      if (waitCount % 20 == 0) {
         Party.wholeTeamInGame();
       }
 
-      j += 1;
+      waitCount += 1;
     }
   },
 

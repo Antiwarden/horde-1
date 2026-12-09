@@ -174,12 +174,12 @@ var Sequencer = {
       try {
         sequenceResult = global[sequence](timeline != this.quest);
       } catch (error) {
+        HordeDebug.logScriptError("Sequencer", "Error while running sequence " + sequence + ": " + error + "\n" + error.toSource());
         sequenceResult = this.error;
         quit();
       }
 
       this.postSequence(sequence, timeline, sequenceResult);
-      print("[ÿc9Sequencerÿc0] :: Post-" + sequence.charAt(0).toUpperCase() + sequence.slice(1).toLowerCase());
     }
 
     return sequenceResult;

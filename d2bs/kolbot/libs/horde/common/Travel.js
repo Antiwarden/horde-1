@@ -474,7 +474,7 @@ var Travel = {
             }
 
           } catch (e) {
-            print(e);
+            print("Error while Travel.changeAct(): " + e);
           } finally {
             !me.inTown && Town.goToTown();
           }
