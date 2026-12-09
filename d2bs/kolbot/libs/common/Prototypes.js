@@ -7,12 +7,13 @@
 // Shuffle Array
 // http://stackoverflow.com/questions/6274339/how-can-i-shuffle-an-array-in-javascript
 Array.prototype.shuffle = function () {
-  var temp, index, counter = this.length;
+  let counter = this.length;
+  let temp;
 
   // While there are elements in the array
   while (counter > 0) {
     // Pick a random index
-    index = Math.floor(Math.random() * counter);
+    const index = Math.floor(Math.random() * counter);
 
     // Decrease counter by 1
     counter -= 1;
@@ -96,16 +97,14 @@ Unit.prototype.openMenu = function (addDelay) {
     return true;
   }
 
-  var i, tick;
-
-  for (i = 0; i < 5; i += 1) {
+  for (let i = 0; i < 5; i += 1) {
     if (getDistance(me, this) > 4) {
       Pather.moveToUnit(this);
     }
 
     Misc.click(0, 0, this);
 
-    tick = getTickCount();
+    const tick = getTickCount();
 
     while (getTickCount() - tick < 5000) {
       if (getUIFlag(0x08)) {
@@ -147,14 +146,17 @@ Unit.prototype.startTrade = function (mode) {
     return true;
   }
 
-  var i, tick;
-  var menuId = mode === "Gamble" ? 0x0D46 : mode === "Repair" ? 0x0D06 : 0x0D44;
+  const menuId = mode === "Gamble"
+    ? 0x0D46
+    : mode === "Repair"
+      ? 0x0D06
+      : 0x0D44;
 
-  for (i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
     if (this.openMenu(i)) { // Incremental delay on retries
       Misc.useMenu(menuId);
 
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 1000) {
         if (getUIFlag(0x0C) && this.itemcount > 0) {
@@ -193,16 +195,15 @@ Unit.prototype.buy = function (shiftBuy, gamble) {
     return false;
   }
 
-  var i, tick;
-  var oldGold = me.getStat(14) + me.getStat(15);
-  var itemCount = me.itemcount;
+  const oldGold = me.getStat(14) + me.getStat(15);
+  const itemCount = me.itemcount;
 
-  for (i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
     //print("BUY " + this.name + " " + i);
 
     this.shop(shiftBuy ? 6 : 2);
 
-    tick = getTickCount();
+    const tick = getTickCount();
 
     while (getTickCount() - tick < Math.max(2000, me.ping * 2 + 500)) {
       if (shiftBuy && me.getStat(14) + me.getStat(15) < oldGold) {
@@ -230,7 +231,7 @@ Unit.prototype.__defineGetter__("parentName", function () {
     throw new Error("Unit.parentName: Must be used with item units.");
   }
 
-  var parent = this.getParent();
+  const parent = this.getParent();
 
   if (parent) {
     return parent.name;
@@ -239,8 +240,11 @@ Unit.prototype.__defineGetter__("parentName", function () {
   return false;
 });
 
-// You MUST use a delay after Unit.sell() if using custom scripts.
-// delay(500) works best, dynamic delay is used when identifying/selling (500 - item id time)
+/**
+ * @note
+ * You MUST use a delay after `Unit.sell()` if using custom scripts.
+ * `delay(500)` works best, dynamic delay is used when identifying/selling (500 - item id time).
+ */
 Unit.prototype.sell = function () {
   if (Config.PacketShopping) {
     return Packet.sellItem(this);
@@ -256,12 +260,12 @@ Unit.prototype.sell = function () {
     throw new Error("Unit.sell: Must be used in shops.");
   }
 
-  var i, tick, itemCount = me.itemcount;
+  const itemCount = me.itemcount;
 
-  for (i = 0; i < 5; i += 1) {
+  for (let i = 0; i < 5; i += 1) {
     this.shop(1);
 
-    tick = getTickCount();
+    const tick = getTickCount();
 
     while (getTickCount() - tick < 2000) {
       if (me.itemcount !== itemCount) {
@@ -286,8 +290,6 @@ Unit.prototype.toCursor = function () {
     return true;
   }
 
-  var i, tick;
-
   if (this.location === 7) {
     Town.openStash();
   }
@@ -296,7 +298,7 @@ Unit.prototype.toCursor = function () {
     Cubing.openCube();
   }
 
-  for (i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
     try {
       if (this.mode === 1) {
         clickItem(0, this.bodylocation); // fix for equipped items (cubing viper staff for example)
@@ -304,10 +306,11 @@ Unit.prototype.toCursor = function () {
         clickItem(0, this);
       }
     } catch (e) {
+      print("Error while Unit.prototype.toCursor(): " + e);
       return false;
     }
 
-    tick = getTickCount();
+    const tick = getTickCount();
 
     while (getTickCount() - tick < 1000) {
       if (me.itemoncursor) {
@@ -328,14 +331,12 @@ Unit.prototype.drop = function () {
     throw new Error("Unit.drop: Must be used with items.");
   }
 
-  var i, tick, timeout;
-
   if (!this.toCursor()) {
     return false;
   }
 
-  tick = getTickCount();
-  timeout = Math.max(1000, me.ping * 6);
+  let tick = getTickCount();
+  const timeout = Math.max(1000, me.ping * 6);
 
   while (getUIFlag(0x1a) || getUIFlag(0x19) || !me.gameReady) {
     if (getTickCount() - tick > timeout) {
@@ -349,7 +350,7 @@ Unit.prototype.drop = function () {
     delay(me.ping * 2 + 100);
   }
 
-  for (i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
     clickMap(0, 0, me.x, me.y);
     delay(40);
 
@@ -388,7 +389,7 @@ me.findItem = function (id, mode, loc, quality) {
     quality = -1;
   }
 
-  var item = me.getItem(id, mode);
+  const item = me.getItem(id, mode);
 
   if (item) {
     do {
@@ -416,8 +417,8 @@ me.findItems = function (id, mode, loc) {
     loc = false;
   }
 
-  var list = [],
-    item = me.getItem(id, mode);
+  const list = [];
+  const item = me.getItem(id, mode);
 
   if (!item) {
     return false;
@@ -437,7 +438,7 @@ me.findItems = function (id, mode, loc) {
 };
 
 Unit.prototype.getPrefix = function (id) {
-  var i;
+  let i;
 
   switch (typeof id) {
   case "number":
@@ -479,7 +480,7 @@ Unit.prototype.getPrefix = function (id) {
 };
 
 Unit.prototype.getSuffix = function (id) {
-  var i;
+  let i;
 
   switch (typeof id) {
   case "number":
@@ -521,12 +522,11 @@ Unit.prototype.getSuffix = function (id) {
 };
 
 Unit.prototype.__defineGetter__("dexreq", function () {
-  var finalReq,
-    ethereal = this.getFlag(0x400000),
-    reqModifier = this.getStat(91),
-    baseReq = getBaseStat("items", this.classid, "reqdex");
+  const ethereal = this.getFlag(0x400000);
+  const reqModifier = this.getStat(91);
+  const baseReq = getBaseStat("items", this.classid, "reqdex");
 
-  finalReq = baseReq + Math.floor(baseReq * reqModifier / 100);
+  let finalReq = baseReq + Math.floor(baseReq * reqModifier / 100);
 
   if (ethereal) {
     finalReq -= 10;
@@ -536,12 +536,11 @@ Unit.prototype.__defineGetter__("dexreq", function () {
 });
 
 Unit.prototype.__defineGetter__("strreq", function () {
-  var finalReq,
-    ethereal = this.getFlag(0x400000),
-    reqModifier = this.getStat(91),
-    baseReq = getBaseStat("items", this.classid, "reqstr");
+  const ethereal = this.getFlag(0x400000);
+  const reqModifier = this.getStat(91);
+  const baseReq = getBaseStat("items", this.classid, "reqstr");
 
-  finalReq = baseReq + Math.floor(baseReq * reqModifier / 100);
+  let finalReq = baseReq + Math.floor(baseReq * reqModifier / 100);
 
   if (ethereal) {
     finalReq -= 10;
@@ -567,7 +566,7 @@ Unit.prototype.__defineGetter__("itemclass", function () {
 });
 
 Unit.prototype.getStatEx = function (id, subid) {
-  var i, temp, rval, regex;
+  let temp;
 
   switch (id) {
   case 20: // toblock
@@ -651,9 +650,9 @@ Unit.prototype.getStatEx = function (id, subid) {
   case 22: // plusmaxdamage
     if (subid === 1) {
       temp = this.getStat(-1);
-      rval = 0;
+      let rval = 0;
 
-      for (i = 0; i < temp.length; i += 1) {
+      for (let i = 0; i < temp.length; i += 1) {
         switch (temp[i][0]) {
         case id: // plus one handed dmg
         case id + 2: // plus two handed dmg
@@ -696,9 +695,9 @@ Unit.prototype.getStatEx = function (id, subid) {
       }
 
       temp = this.desc.split("\n");
-      regex = new RegExp("\\+\\d+ " + getLocaleString(3481).replace(/^\s+|\s+$/g, ""));
+      const regex = new RegExp("\\+\\d+ " + getLocaleString(3481).replace(/^\s+|\s+$/g, ""));
 
-      for (i = 0; i < temp.length; i += 1) {
+      for (let i = 0; i < temp.length; i += 1) {
         if (temp[i].match(regex, "i")) {
           return parseInt(temp[i].replace(/ÿc[0-9!"+<;.*]/, ""), 10);
         }
@@ -716,7 +715,7 @@ Unit.prototype.getStatEx = function (id, subid) {
     break;
   case 83: // itemaddclassskills
     if (subid === undefined) {
-      for (i = 0; i < 7; i += 1) {
+      for (let i = 0; i < 7; i += 1) {
         if (this.getStat(83, i)) {
           return this.getStat(83, i);
         }
@@ -730,7 +729,7 @@ Unit.prototype.getStatEx = function (id, subid) {
     if (subid === undefined) {
       temp = [0, 1, 2, 8, 9, 10, 16, 17, 18, 24, 25, 26, 32, 33, 34, 40, 41, 42, 48, 49, 50];
 
-      for (i = 0; i < temp.length; i += 1) {
+      for (let i = 0; i < temp.length; i += 1) {
         if (this.getStat(188, temp[i])) {
           return this.getStat(188, temp[i]);
         }
@@ -748,7 +747,7 @@ Unit.prototype.getStatEx = function (id, subid) {
 
       if (temp.hasOwnProperty(id)) {
         if (temp[id] instanceof Array) {
-          for (i = 0; i < temp[id].length; i += 1) {
+          for (let i = 0; i < temp[id].length; i += 1) {
             if (temp[id][i] !== undefined) {
               return temp[id][i].skill;
             }
@@ -777,7 +776,7 @@ Unit.prototype.getStatEx = function (id, subid) {
 
       temp = this.desc.split("\n");
 
-      for (i = 0; i < temp.length; i += 1) {
+      for (let i = 0; i < temp.length; i += 1) {
         if (temp[i].match(getLocaleString(3520).replace(/^\s+|\s+$/g, ""), "i")) {
           return parseInt(temp[i].replace(/ÿc[0-9!"+<;.*]/, ""), 10);
         }
@@ -795,7 +794,7 @@ Unit.prototype.getStatEx = function (id, subid) {
 
       temp = this.desc.split("\n");
 
-      for (i = 0; i < temp.length; i += 1) {
+      for (let i = 0; i < temp.length; i += 1) {
         if (temp[i].match(getLocaleString(10038).replace(/^\s+|\s+$/g, ""), "i")) {
           return parseInt(temp[i].replace(/ÿc[0-9!"+<;.*]/, ""), 10);
         }
@@ -832,9 +831,18 @@ Unit.prototype.getStatEx = function (id, subid) {
 */
 
 Unit.prototype.getColor = function () {
-  var i;
-  var colors;
-  var Color = {
+  // check type
+  // eslint-disable-next-line @stylistic/max-len
+  if ([2, 3, 15, 16, 19, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 42, 43, 44, 67, 68, 71, 72, 85, 86, 87, 88].indexOf(this.itemType) === -1) {
+    return -1;
+  }
+
+  // check quality
+  if ([4, 5, 6, 7].indexOf(this.quality) === -1) {
+    return -1;
+  }
+
+  const Color = {
     black: 3,
     lightblue: 4,
     darkblue: 5,
@@ -853,16 +861,7 @@ Unit.prototype.getColor = function () {
     white: 20
   };
 
-  // check type
-  // eslint-disable-next-line @stylistic/max-len
-  if ([2, 3, 15, 16, 19, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 42, 43, 44, 67, 68, 71, 72, 85, 86, 87, 88].indexOf(this.itemType) === -1) {
-    return -1;
-  }
-
-  // check quality
-  if ([4, 5, 6, 7].indexOf(this.quality) === -1) {
-    return -1;
-  }
+  let colors;
 
   if (this.quality === 4 || this.quality === 6) {
     colors = {
@@ -1026,18 +1025,23 @@ Unit.prototype.getColor = function () {
 
       break;
     }
+
   } else if (this.quality === 5) { // Set
     if (this.getFlag(0x10)) {
-      for (i = 0; i < 127; i += 1) {
+
+      for (let i = 0; i < 127; i += 1) {
         if (this.fname.split("\n").reverse()[0].indexOf(getLocaleString(getBaseStat(16, i, 3))) > -1) {
           return getBaseStat(16, i, 12) > 20 ? -1 : getBaseStat(16, i, 12);
         }
       }
+
     } else {
       return Color.lightyellow; // Unidentified set item
     }
+
   } else if (this.quality === 7) { // Unique
-    for (i = 0; i < 401; i += 1) {
+
+    for (let i = 0; i < 401; i += 1) {
       if (this.code === getBaseStat(17, i, 4).replace(/^\s+|\s+$/g, "")
         && this.fname.split("\n").reverse()[0].indexOf(getLocaleString(getBaseStat(17, i, 2))) > -1
       ) {
@@ -1046,13 +1050,13 @@ Unit.prototype.getColor = function () {
     }
   }
 
-  for (i = 0; i < this.suffixes.length; i += 1) {
+  for (let i = 0; i < this.suffixes.length; i += 1) {
     if (colors.hasOwnProperty(this.suffixes[i])) {
       return colors[this.suffixes[i]];
     }
   }
 
-  for (i = 0; i < this.prefixes.length; i += 1) {
+  for (let i = 0; i < this.prefixes.length; i += 1) {
     if (colors.hasOwnProperty(this.prefixes[i])) {
       return colors[this.prefixes[i]];
     }
@@ -1069,13 +1073,14 @@ if (typeof Object.assign !== "function") {
         throw new TypeError("Cannot convert undefined or null to object");
       }
 
-      var to = Object(target);
+      const to = Object(target);
 
-      for (var index = 1; index < arguments.length; index++) {
-        var nextSource = arguments[index];
+      for (let index = 1; index < arguments.length; index++) {
+        const nextSource = arguments[index];
 
         if (nextSource !== null) {
-          for (var nextKey in nextSource) {
+          // eslint-disable-next-line prefer-const
+          for (let nextKey in nextSource) {
             if (Object.prototype.hasOwnProperty.call(nextSource, nextKey)) {
               to[nextKey] = nextSource[nextKey];
             }
@@ -1098,20 +1103,19 @@ if (!Array.prototype.find) {
         throw new TypeError('"this" is null or not defined');
       }
 
-      var o = Object(this);
-
-      var len = o.length >>> 0;
+      const o = Object(this);
+      const len = o.length >>> 0;
 
       if (typeof predicate !== "function") {
         throw new TypeError("predicate must be a function");
       }
 
-      var thisArg = arguments[1];
+      const thisArg = arguments[1];
 
-      var k = 0;
+      let k = 0;
 
       while (k < len) {
-        var kValue = o[k];
+        const kValue = o[k];
 
         if (predicate.call(thisArg, kValue, k, o)) {
           return kValue;
@@ -1127,23 +1131,24 @@ if (!Array.prototype.find) {
   });
 }
 
-/**
- * @description Return the first element or undefined
- * @return undefined|*
- */
 if (!Array.prototype.first) {
+  /**
+   * Return the first element in an array, or undefined.
+   * @returns {*}
+   */
   Array.prototype.first = function () {
     return this.length > 0 ? this[0] : undefined;
   };
 }
 
 /**
- * @description Return the items of a player, or an empty array
- * @param args
- * @returns Unit[]
+ * Returns the items of a player, or an empty array.
+ * @param {*} args
+ * @returns {ItemUnit[]}
  */
 Unit.prototype.getItems = function (...args) {
-  let item = this.getItem.apply(this, args), items = [];
+  const item = this.getItem.apply(this, args);
+  const items = [];
 
   if (item) {
     do {
@@ -1155,19 +1160,23 @@ Unit.prototype.getItems = function (...args) {
 };
 
 /**
- * @description Used upon item units like ArachnidMesh.castChargedSkill([skillId]) or directly on the "me" unit me.castChargedSkill(278);
- * @param {int} skillId = undefined
- * @param {int} x = undefined
- * @param {int} y = undefined
- * @return boolean
- * @throws Error
+ * Used upon item units like ArachnidMesh.castChargedSkill([skillId]),
+ * or directly on the "me" unit me.castChargedSkill(278);
+ * @param {int} [skillId=undefined]
+ * @param {int} [x=undefined]
+ * @param {int} [y=undefined]
+ * @returns {boolean}
+ * @throws {Error}
  */
 Unit.prototype.castChargedSkill = function (...args) {
-  let skillId, x, y, unit, chargedItem, charge,
-    chargedItems = [],
-    validCharge = function (itemCharge) {
-      return itemCharge.skill === skillId && itemCharge.charges;
-    };
+  let skillId;
+
+  const validCharge = function (itemCharge) {
+    return itemCharge.skill === skillId && itemCharge.charges;
+  };
+
+  let x, y;
+  let unit;
 
   switch (args.length) {
   case 0: // item.castChargedSkill()
@@ -1210,16 +1219,19 @@ Unit.prototype.castChargedSkill = function (...args) {
     throw Error("invalid arguments, expected 'me' object or 'item' unit");
   }
 
+  let charge;
+
   if (this === me) { // Called the function the unit, me.
     if (!skillId) {
       throw Error("Must supply skillId on me.castChargedSkill");
     }
 
-    chargedItems = [];
+    const chargedItems = [];
 
     this.getItems(-1) // Item must be in inventory, or a charm in inventory
-      .filter(item => item && (item.location === 1 || (item.location === 3 && item.itemType === 82)))
-      .forEach(function (item) {
+      .filter(function (item) {
+        return item && (item.location === 1 || (item.location === 3 && item.itemType === 82));
+      }).forEach(function (item) {
         let stats = item.getStat(-2);
 
         if (!stats.hasOwnProperty(204)) {
@@ -1235,7 +1247,9 @@ Unit.prototype.castChargedSkill = function (...args) {
       throw Error("Don't have the charged skill (" + skillId + "), or not enough charges");
     }
 
-    chargedItem = chargedItems.sort((a, b) => a.charge.level - b.charge.level).first().item;
+    const chargedItem = chargedItems.sort(function (a, b) {
+      return a.charge.level - b.charge.level;
+    }).first().item;
 
     return chargedItem.castChargedSkill.apply(chargedItem, args);
   } else if (this.type === 4) {
@@ -1246,7 +1260,10 @@ Unit.prototype.castChargedSkill = function (...args) {
     }
 
     if (skillId) {
-      charge = charge.filter(item => (skillId && item.skill === skillId) && !!item.charges); // Filter out all other charged skills
+      charge = charge.filter(function (item) {
+        return (skillId && item.skill === skillId) && !!item.charges; // Filter out all other charged skills
+      });
+
     } else if (charge.length > 1) {
       throw new Error("multiple charges on this item without a given skillId");
     }

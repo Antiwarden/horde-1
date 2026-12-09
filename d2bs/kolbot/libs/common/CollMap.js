@@ -8,22 +8,26 @@ var CollMap = new function () {
   this.rooms = [];
   this.maps = [];
 
+  /**
+   * Loads and caches the rooms near the specified map coordinates.
+   * @param {number} x - Map x-coordinate.
+   * @param {number} y - Map y-coordinate.
+   * @returns {boolean} Whether room data was available and processing completed.
+   */
   this.getNearbyRooms = function (x, y) {
-    var i, room, rooms;
-
-    room = getRoom(x, y);
+    const room = getRoom(x, y);
 
     if (!room) {
       return false;
     }
 
-    rooms = room.getNearby();
+    const rooms = room.getNearby();
 
     if (!rooms) {
       return false;
     }
 
-    for (i = 0; i < rooms.length; i += 1) {
+    for (let i = 0; i < rooms.length; i += 1) {
       if (this.getRoomIndex(
         rooms[i].x * 5 + rooms[i].xsize / 2,
         rooms[i].y * 5 + rooms[i].ysize / 2,
@@ -36,15 +40,21 @@ var CollMap = new function () {
     return true;
   };
 
+  /**
+   * Loads and caches the collision map for a room or map coordinate.
+   * @param {Room | number} x - Room object or map x-coordinate.
+   * @param {number} [y] - Map y-coordinate when x is a coordinate.
+   * @returns {boolean} Whether the room collision map was cached.
+   */
   this.addRoom = function (x, y) {
-    var room, coll;
-
-    room = x instanceof Room ? x : getRoom(x, y);
+    const room = x instanceof Room ? x : getRoom(x, y);
 
     // Coords are not in the returned room.
     if (arguments.length === 2 && !this.coordsInRoom(x, y, room)) {
       return false;
     }
+
+    let coll;
 
     if (room) {
       coll = room.getCollision();
@@ -60,16 +70,22 @@ var CollMap = new function () {
     return false;
   };
 
+  /**
+   * Gets the collision flags at a map coordinate.
+   * @param {number} x - Map x-coordinate.
+   * @param {number} y - Map y-coordinate.
+   * @param {boolean} [cacheOnly] - Whether to avoid loading uncached rooms.
+   * @returns {number} Collision flags, or 5 when the collision data is unavailable.
+   */
   this.getColl = function (x, y, cacheOnly) {
-    var i, j,
-      index = this.getRoomIndex(x, y, cacheOnly);
+    const index = this.getRoomIndex(x, y, cacheOnly);
 
     if (index === undefined) {
       return 5;
     }
 
-    j = x - this.rooms[index].x * 5;
-    i = y - this.rooms[index].y * 5;
+    const j = x - this.rooms[index].x * 5;
+    const i = y - this.rooms[index].y * 5;
 
     if (this.maps[index] !== undefined
       && this.maps[index][i] !== undefined
@@ -81,12 +97,19 @@ var CollMap = new function () {
     return 5;
   };
 
+  /**
+   * Finds the cached room containing a coordinate, optionally loading its room data.
+   * @param {number} x - Map x-coordinate.
+   * @param {number} y - Map y-coordinate.
+   * @param {boolean} [cacheOnly] - Whether to search the cache without loading new rooms.
+   * @returns {number | undefined} Room index, or undefined when no matching room is available.
+   */
   this.getRoomIndex = function (x, y, cacheOnly) {
     if (this.rooms.length > 25) {
       this.reset();
     }
 
-    var i;
+    let i;
 
     for (i = 0; i < this.rooms.length; i += 1) {
       if (this.coordsInRoom(x, y, this.rooms[i])) {
@@ -101,6 +124,13 @@ var CollMap = new function () {
     return undefined;
   };
 
+  /**
+   * Checks whether a map coordinate falls inside a room's bounds.
+   * @param {number} x - Map x-coordinate.
+   * @param {number} y - Map y-coordinate.
+   * @param {Room} room - Room whose bounds to check.
+   * @returns {boolean} Whether the coordinate is inside the room.
+   */
   this.coordsInRoom = function (x, y, room) {
     if (room
       && x >= room.x * 5
@@ -114,30 +144,38 @@ var CollMap = new function () {
     return false;
   };
 
+  /**
+   * Clears all cached room and collision data.
+   * @returns {void}
+   */
   this.reset = function () {
     this.rooms = [];
     this.maps = [];
   };
 
-  // Check collision between unitA and unitB. true = collision present, false = collision not present
-  // If checking for blocking collisions (0x1, 0x4), true means blocked, false means not blocked
+  /**
+   * Checks whether a collision bit is present along the line between unitA and unitB.
+   * @param {Unit} unitA - First endpoint.
+   * @param {Unit} unitB - Second endpoint.
+   * @param {number} coll - Collision flag to test (0x1, 0x4).
+   * @param {number} [thickness=1] - Width of the line to test around each point.
+   * @returns {boolean} Whether the specified collision is present along the path.
+   */
   this.checkColl = function (unitA, unitB, coll, thickness) {
     if (thickness === undefined) {
       thickness = 1;
     }
 
-    var i, k, l, cx, cy, angle, distance;
+    const angle = Math.atan2(unitA.y - unitB.y, unitA.x - unitB.x);
+    const distance = Math.round(getDistance(unitA, unitB));
 
-    angle = Math.atan2(unitA.y - unitB.y, unitA.x - unitB.x);
-    distance = Math.round(getDistance(unitA, unitB));
+    for (let i = 1; i < distance; i += 1) {
+      const cx = Math.round((Math.cos(angle)) * i + unitB.x);
+      const cy = Math.round((Math.sin(angle)) * i + unitB.y);
 
-    for (i = 1; i < distance; i += 1) {
-      cx = Math.round((Math.cos(angle)) * i + unitB.x);
-      cy = Math.round((Math.sin(angle)) * i + unitB.y);
-
-      for (k = cx - thickness; k <= cx + thickness; k += 1) { // check thicker line
-        for (l = cy - thickness; l <= cy + thickness; l += 1) {
-          if (this.getColl(k, l, false) & coll) {
+      for (let j = cx - thickness; j <= cx + thickness; j += 1) { // check thicker line
+        for (let k = cy - thickness; k <= cy + thickness; k += 1) {
+          if (this.getColl(j, k, false) & coll) {
             return true;
           }
         }
@@ -147,26 +185,34 @@ var CollMap = new function () {
     return false;
   };
 
+  /**
+   * Finds a valid teleport destination near the center of a room.
+   * Returns `{ x, y, distance }` of a valid point with the lowest distance from the room center.
+   * `distance` is from room center, handy for keeping bot from trying to teleport on walls.
+   * @param {Room} room - Room to find a destination in.
+   * @returns {{x: number, y: number, distance: number} | null} Nearest valid point, or null if none exists.
+   * @throws {Error} If no room is provided.
+   */
   this.getTelePoint = function (room) {
-    // returns {x, y, distance} of a valid point with lowest distance from room center
-    // distance is from room center, handy for keeping bot from trying to teleport on walls
-
     if (!room) {
       throw new Error("Invalid room passed to getTelePoint");
     }
 
-    let roomx = room.x * 5, roomy = room.y * 5;
+    const roomX = room.x * 5;
+    const roomY = room.y * 5;
 
-    if (getCollision(room.area, roomx, roomy) & 1) {
-      let collision = room.getCollision(), validTiles = [];
-      let aMid = Math.round(collision.length / 2), bMid = Math.round(collision[0].length / 2);
+    if (getCollision(room.area, roomX, roomY) & 1) {
+      const collision = room.getCollision();
+      const aMid = Math.round(collision.length / 2);
+      const bMid = Math.round(collision[0].length / 2);
+      const validTiles = [];
 
-      for (let a = 0; a < collision.length; a++) {
-        for (let b = 0; b < collision[a].length; b++) {
+      for (let a = 0; a < collision.length; a += 1) {
+        for (let b = 0; b < collision[a].length; b += 1) {
           if (!(collision[a][b] & 1)) {
             validTiles.push({
-              x: roomx + b - bMid,
-              y: roomy + a - aMid,
+              x: roomX + b - bMid,
+              y: roomY + a - aMid,
               distance: getDistance(0, 0, a - aMid, b - bMid)
             });
           }
@@ -174,7 +220,7 @@ var CollMap = new function () {
       }
 
       if (validTiles.length) {
-        validTiles.sort((a, b) => {
+        validTiles.sort(function (a, b) {
           return a.distance - b.distance;
         });
 
@@ -184,17 +230,32 @@ var CollMap = new function () {
       return null;
     }
 
-    return { x: roomx, y: roomy, distance: 0 };
+    return {
+      x: roomX,
+      y: roomY,
+      distance: 0
+    };
   };
 
+  /**
+   * Finds a randomized coordinate within the supplied offsets that is not blocked.
+   * @param {number} cX - Center x-coordinate.
+   * @param {number} xmin - Minimum random x-offset.
+   * @param {number} xmax - Maximum random x-offset.
+   * @param {number} cY - Center y-coordinate.
+   * @param {number} ymin - Minimum random y-offset.
+   * @param {number} ymax - Maximum random y-offset.
+   * @param {number} [factor=1] - Multiplier applied to the random offsets.
+   * @returns {{x: number, y: number}} Selected coordinate, falling back to the center after repeated blocked results.
+   */
   this.getRandCoordinate = function (cX, xmin, xmax, cY, ymin, ymax, factor = 1) {
     // returns randomized {x, y} object with valid coordinates
-    var coordX, coordY,
-      retry = 0;
+    let coordX, coordY;
+    let retry = 0;
 
     do {
       if (retry > 30) {
-        print("failed to get valid coordinate");
+        print("CollMap.getRandCoordinate: Failed to get valid coordinate; restoring coordX, coordY.");
         coordX = cX;
         coordY = cY;
 

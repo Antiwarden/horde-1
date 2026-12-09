@@ -9,19 +9,19 @@ var Scripts = {};
 
 var Config = {
   init: function (notify, oog) {
-    var i, n;
-    var configFilename = "";
-    var classes = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"];
+    const classes = ["Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"];
+    let configFilename = "";
 
     if (!oog) {
-      for (i = 0; i < 5; i += 1) {
+      for (let i = 0; i < 5; i += 1) {
         switch (i) {
         case 0: // Custom config
           if (!isIncluded("config/_customconfig.js")) {
             include("config/_customconfig.js");
           }
 
-          for (n in CustomConfig) {
+          // eslint-disable-next-line prefer-const
+          for (let n in CustomConfig) {
             if (CustomConfig.hasOwnProperty(n)) {
               if (CustomConfig[n].indexOf(me.profile) > -1) {
                 if (notify) {
@@ -71,6 +71,7 @@ var Config = {
       } catch (e1) {
         throw new Error("Failed to load character config.");
       }
+
     } else {
       if (notify) {
         print("ÿc1" + classes[me.classid] + "." + me.charname + ".js not found!"); // Use the primary format

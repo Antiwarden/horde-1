@@ -7,9 +7,17 @@
 
 include("common/BigInt.js");
 
+/**
+ * Shifts a BigInt digit array left by a number of bits.
+ * @param {number[]} val - BigInt digit array to mutate.
+ * @param {number} shift - Number of bits to shift.
+ * @returns {number[]} The shifted digit array.
+ */
 function leftShift (val, shift) {
+  let l;
+  
   while (shift >= bpe) {
-    var l = Math.ceil((bitSize(val) + bpe - 1) / bpe) + 1;
+    l = Math.ceil((bitSize(val) + bpe - 1) / bpe) + 1;
 
     if (val.length < l) {
       val = expand(val, l);
@@ -20,7 +28,7 @@ function leftShift (val, shift) {
   }
 
   if (shift > 0) {
-    var l = Math.ceil((bitSize(val) + bpe - 1) / bpe) + 1;
+    l = Math.ceil((bitSize(val) + bpe - 1) / bpe) + 1;
 
     if (val.length < l) {
       val = expand(val, l);
@@ -32,6 +40,12 @@ function leftShift (val, shift) {
   return val;
 }
 
+/**
+ * Shifts a BigInt array right by a number of bits.
+ * @param {number[]} val - BigInt digit array to mutate.
+ * @param {number} shift - Number of bits to shift.
+ * @returns {void}
+ */
 function rightShift (val, shift) {
   while (shift >= bpe) {
     rightShift_(val, bpe - 1);
@@ -43,53 +57,73 @@ function rightShift (val, shift) {
   }
 }
 
+/**
+ * Creates a deterministic pseudo-random number generator from a mercenary seed.
+ * @constructor
+ * @param {number} seed - Mercenary seed.
+ */
 function Rnd (seed) {
-  var tmp = int2bigInt(666, 16, 0);
+  let tmp = int2bigInt(666, 16, 0);
   //print("constructor:");
-  //print(bigInt2str(tmp,16));
+  //print(bigInt2str(tmp, 16));
 
   tmp = leftShift(tmp, 32);
-  //print(bigInt2str(tmp,16));
+  //print(bigInt2str(tmp, 16));
 
   this.val = add(tmp, str2bigInt(seed.toString(16), 16, 33, 0));
-  var str = seed.toString(16);
+  let str = seed.toString(16); // eslint-disable-line prefer-const
   
   /*
   while(str.length < 8) {
-    str = "0"+str;
+    str = "0" + str;
   }
-  print("29A"+str);
+
+  print("29A" + str);
   print(bigInt2str(this.val, 16)); */
 }
 
+/**
+ * Advances the generator state once.
+ * @returns {void}
+ */
 Rnd.prototype.roll = function () {
-  //var str = "roll:" + bigInt2str(this.val, 16);
-  var tmp = modInt(this.val, 0x100000000);
+  //let str = "roll:" + bigInt2str(this.val, 16);
+  let tmp = modInt(this.val, 0x100000000);
 
   //str += " tmp:" + tmp.toString(16);
-  var tmp2 = mult(str2bigInt(tmp.toString(16), 16, 33, 0), int2bigInt(1791398085, 33, 0));
+  const tmp2 = mult(str2bigInt(tmp.toString(16), 16, 33, 0), int2bigInt(1791398085, 33, 0));
   
-  //str += " tmp2:"  + bigInt2str(tmp2, 16);
+  //str += " tmp2:" + bigInt2str(tmp2, 16);
   rightShift(this.val, 32);
   
-  //str += " val>>32:"  + bigInt2str(this.val, 16);
-  var res = add(tmp2, this.val);
-  var rescopy = dup(res);
+  //str += " val>>32:" + bigInt2str(this.val, 16);
+  let res = add(tmp2, this.val);
+  const resCopy = dup(res);
   
-  rightShift(rescopy, 64);
+  rightShift(resCopy, 64);
   
-  tmp = leftShift(rescopy, 64);
-  res = sub(res, rescopy);
+  tmp = leftShift(resCopy, 64);
+  res = sub(res, resCopy);
   this.val = res;
   
   //str += " res:" + bigInt2str(res, 16);
   //print(str);
 };
 
+/**
+ * Gets the current 32-bit generator value.
+ * @returns {number} Current pseudo-random value.
+ */
 Rnd.prototype.get = function () {
   return modInt(this.val, 0x100000000);
 };
 
+/**
+ * Builds a mercenary's attributes from its name and seed.
+ * @constructor
+ * @param {number} name - Mercenary locale-string ID.
+ * @param {number} seed - Mercenary seed.
+ */
 function Merc (name, seed) {
   this.id = name;
 
@@ -97,12 +131,17 @@ function Merc (name, seed) {
 
   this.name = getLocaleString(name);
 
-  var getTable = function () {
-    var list = [];
-    var level = 0;
-    var act = checkActByName(name);
+  /**
+   * Selects mercenary table rows matching the name, act, difficulty, and game type.
+   * @returns {Array} Matching mercenary table rows.
+   */
+  const getTable = function () {
+    const act = checkActByName(name);
 
-    for (var i = 0; i < MercTable.length; i++) {
+    const list = [];
+    let level = 0;
+
+    for (let i = 0; i < MercTable.length; i += 1) {
       if (MercTable[i][5] == act && MercTable[i][6] == me.diff + 1 && MercTable[i][2] == me.gametype * 100) {
         if (level == 0 || MercTable[i][7] == level) {
           list.push(MercTable[i]);
@@ -114,39 +153,50 @@ function Merc (name, seed) {
     return list;
   };
 
-  var getMercInfo = function (index, infoindex) {
-    if (validMercTable[index].hasOwnProperty(infoindex)) {
-      return validMercTable[index][infoindex];
+  /**
+   * Gets one field from the selected mercenary table row.
+   * @param {number} index - Row index in the filtered table.
+   * @param {number} infoIndex - Field index in the mercenary table.
+   * @returns {*} Field value, or false if the field is absent.
+   */
+  const getMercInfo = function (index, infoIndex) {
+    if (validMercTable[index].hasOwnProperty(infoIndex)) {
+      return validMercTable[index][infoIndex];
     }
 
     return false;
   };
 
-  var checkActByName = function (name) {
-    if (name >= 3411 && name <= 3451) {
+  /**
+   * Determines the act associated with a mercenary locale-string ID.
+   * @param {number} localeString - Mercenary locale-string ID.
+   * @returns {number|false} Act number, or false if the ID is not recognized.
+   */
+  const checkActByName = function (localeString) {
+    if (localeString >= 3411 && localeString <= 3451) {
       return 1;
-    } else if (name >= 1019 && name <= 1039) {
+    } else if (localeString >= 1019 && localeString <= 1039) {
       return 2;
-    } else if (name >= 1040 && name <= 1059) {
+    } else if (localeString >= 1040 && localeString <= 1059) {
       return 3;
-    } else if (name >= 10835 && name <= 10901) {
+    } else if (localeString >= 10835 && localeString <= 10901) {
       return 5;
     } else {
       return false;
     }
   };
 
-  var validMercTable = getTable();
+  const validMercTable = getTable();
 
-  var newseed = new Rnd(seed);
+  const newseed = new Rnd(seed);
   newseed.roll();
-  var index = (newseed.get()) % validMercTable.length;
+  const index = (newseed.get()) % validMercTable.length;
 
   newseed.roll();
   this.level = (newseed.get()) % 5 + me.charlvl - 5;
-  var lvl = this.level;
+  const lvl = this.level;
 
-  var difference = this.level - getMercInfo(index, 7);
+  const difference = this.level - getMercInfo(index, 7);
 
   this.hireling = getMercInfo(index, 0);
   this.typeid = getMercInfo(index, 3);
@@ -228,8 +278,13 @@ function Merc (name, seed) {
   }
 }
 
+/**
+ * Hires this mercenary from the currently interacted NPC.
+ * @returns {boolean} True when the hire packet is sent.
+ * @throws {Error} If no NPC is interacted with or the mercenary is unaffordable.
+ */
 Merc.prototype.hire = function () {
-  var npc = getInteractedNPC();
+  const npc = getInteractedNPC();
 
   if (!npc) {
     throw new Error("To buy merc you need to interact with npc first");
@@ -244,8 +299,13 @@ Merc.prototype.hire = function () {
   return true;
 };
 
-var Mercs = [];
+let Mercs = [];
 
+/**
+ * Updates the cached mercenary candidates from a game packet.
+ * @param {number[]} pByte - Received packet bytes.
+ * @returns {void}
+ */
 function mercPacket (pByte) {
   switch (pByte[0]) {
   case 0x4f:
@@ -254,8 +314,8 @@ function mercPacket (pByte) {
 
     break;
   case 0x4e:
-    var name = ((pByte[1]) | (pByte[2] << 8));
-    var seed = ((pByte[3]) | (pByte[4] << 8) | (pByte[5] << 16) | (pByte[6] << 24)) >>> 0;
+    const name = ((pByte[1]) | (pByte[2] << 8));
+    const seed = ((pByte[3]) | (pByte[4] << 8) | (pByte[5] << 16) | (pByte[6] << 24)) >>> 0;
 
     Mercs.push(new Merc(name, seed));
 
@@ -264,6 +324,11 @@ function mercPacket (pByte) {
 }
 
 var MercTools = {
+  /**
+   * Checks whether the active mercenary has the requested skill type, reviving them if needed.
+   * @param {string} type - Mercenary skill name.
+   * @returns {number | false | null} Skill level when present, or a falsy value when unavailable.
+   */
   checkMercType: function (type) {
     const mercSkills = {
       "Cold Arrow": 11,
@@ -282,11 +347,19 @@ var MercTools = {
       Town.reviveMerc();
     }
 
-    let merc = me.getMerc();
+    const merc = me.getMerc();
 
     return merc && merc.getSkill(mercSkills[type], 0);
   },
 
+  /**
+   * Hires a mercenary matching the requested act, skill, and minimum level.
+   * @param {number} act - Act whose mercenary vendor to visit.
+   * @param {string} type - Desired mercenary skill name, or an empty string to skip hiring.
+   * @param {boolean} [force=false] - Whether to replace an existing mercenary of this type.
+   * @param {number} [minLevel=2] - Minimum mercenary level to consider.
+   * @returns {boolean} Whether the mercenary-management process completed.
+   */
   hireMerc: function (act, type, force, minLevel) {
     if (arguments.length < 3) {
       force = false;
@@ -316,17 +389,17 @@ var MercTools = {
 
     addEventListener("gamepacket", mercPacket);
 
-    var npcName = Town.tasks[me.act - 1]["Merc"];
+    const npcName = Town.tasks[me.act - 1]["Merc"];
     Town.move(npcName);
     Item.removeItemsMerc();
 
     print("init npc");
-    var npc = Town.initNPC("Merc", "newMerc");
+    const npc = Town.initNPC("Merc", "newMerc");
 
-    var foundMerc = false;
+    let foundMerc = false;
 
-    for (let merc of Mercs) {
-      for (let skill of merc.skills) {
+    for (let merc of Mercs) { // eslint-disable-line prefer-const
+      for (let skill of merc.skills) { // eslint-disable-line prefer-const
         if (skill.name == type && merc.level >= minLevel && merc.cost <= me.gold) {
           D2Bot.printToConsole("Hire merc " + type + " | level : " + merc.level, 5);
           merc.hire();
@@ -346,8 +419,8 @@ var MercTools = {
     Item.autoEquip();
     Item.autoEquipMerc();
 
-    let list = [];
-    let groundItem = getUnit(4);
+    const list = [];
+    const groundItem = getUnit(4);
 
     if (groundItem) {
       do {
@@ -358,31 +431,34 @@ var MercTools = {
     let itemLoc;
     let cursorItem;
 
-    list.filter(item => item.mode == (3 || 5))
-      .forEach(function (i) {
-        for (let j = 0; j < 5; j += 1) {
-          if (getDistance(me, i) > 3) {
-            Pather.moveToUnit(i);
-          }
-
-          sendPacket(1, 0x16, 4, i.type, 4, i.gid, 4, 0x01);
-          delay(me.ping * 2 + 500);
-
-          cursorItem = getUnit(100);
-
-          if (cursorItem) {
-            itemLoc = Item.getBodyLoc(cursorItem)[0];
-
-            if (Item.canEquipMerc(cursorItem, itemLoc)) {
-              Item.equipMerc(cursorItem, itemLoc);
-            } else {
-              Packet.dropItem(cursorItem);
-            }
-
-            break;
-          }
+    // check whether the item is on the ground
+    list.filter(function (item) {
+      return item.mode == (3 || 5);
+      // retrieve it and equip it on the mercenary
+    }).forEach(function (i) {
+      for (let j = 0; j < 5; j += 1) {
+        if (getDistance(me, i) > 3) {
+          Pather.moveToUnit(i);
         }
-      });
+
+        sendPacket(1, 0x16, 4, i.type, 4, i.gid, 4, 0x01);
+        delay(me.ping * 2 + 500);
+
+        cursorItem = getUnit(100);
+
+        if (cursorItem) {
+          itemLoc = Item.getBodyLoc(cursorItem)[0];
+
+          if (Item.canEquipMerc(cursorItem, itemLoc)) {
+            Item.equipMerc(cursorItem, itemLoc);
+          } else {
+            Packet.dropItem(cursorItem);
+          }
+          
+          break;
+        }
+      }
+    });
 
     if (me.act != pAct) {
       Town.goToTown(pAct);

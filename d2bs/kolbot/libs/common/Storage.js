@@ -370,11 +370,11 @@ var Container = function (name, width, height, location) {
    * Makes a spot available in the container buffer for placing an item.
    * Attempts to move obstructing items to new locations if necessary.
    * @param {object} item - The item to be placed in the container.
-   * @param {{x: number, y: number}} location - Target location (top-left corner) for the item in the container.
+   * @param {{x: number, y: number}} targetSpot - Target coordinates (top-left corner) for the item in the container.
    * @param {boolean} force - Whether to ignore priority rules and attempt placement regardless.
    * @returns {boolean | { x: number, y: number }} Target location if successful, `false` if placement fails, `-1` if container lacks sufficient open positions.
    */
-  this.MakeSpot = function (item, location, force) {
+  this.MakeSpot = function (item, targetSpot, force) {
     /**
      * @todo Test the scenario where all possible items have been moved, but this item still can't be placed;
      * e.g. if there are many LCs in an inventory and the spot for a GC can't be freed up without
@@ -394,11 +394,11 @@ var Container = function (name, width, height, location) {
     }
 
     // Make sure the item could even fit at the desired location
-    if (!location //|| !(location.x >= 0) || !(location.y >= 0)
-      || ((location.y + (item.sizex - 1)) > (this.width - 1))
-      || ((location.x + (item.sizey - 1)) > (this.height - 1))
+    if (!targetSpot //|| !(targetSpot.x >= 0) || !(targetSpot.y >= 0)
+      || ((targetSpot.y + (item.sizex - 1)) > (this.width - 1))
+      || ((targetSpot.x + (item.sizey - 1)) > (this.height - 1))
     ) {
-      //print(item.name + " could never fit at " + location.y + "," + location.x, 6); // 6 = sdk.colors.xxx
+      //print(item.name + " could never fit at " + targetSpot.y + "," + targetSpot.x, 6); // 6 = sdk.colors.xxx
       return false; // Location invalid or item could not ever fit in the location
     }
 
@@ -411,14 +411,14 @@ var Container = function (name, width, height, location) {
       return -1; // Return a non-false answer to Town.FindSpot, so it doesn't keep looking
     }
 
-    const endy = location.y + (item.sizex - 1);
-    const endx = location.x + (item.sizey - 1);
+    const endY = targetSpot.y + (item.sizex - 1);
+    const endX = targetSpot.x + (item.sizey - 1);
 
     const itemsToMove = [] /*, let itemsMoved = []*/;
 
     // Collect a list of all the items in the way of using this position
-    for (let x = location.x; x <= endx; x += 1) { // Item height
-      for (let y = location.y; y <= endy; y += 1) { // Item width
+    for (let x = targetSpot.x; x <= endX; x += 1) { // Item height
+      for (let y = targetSpot.y; y <= endY; y += 1) { // Item width
         if (this.buffer[x][y] === 0) {
           continue; // Nothing to move from this spot
         } else if (item.gid === this.itemList[this.buffer[x][y] - 1].gid) {
@@ -458,8 +458,8 @@ var Container = function (name, width, height, location) {
     // Check all the positions one more time to make absolutely sure we freed up space
     delay(me.ping); // Give reload a moment of time after the moves
     
-    for (let x = location.x; x <= endx; x += 1) { // item height
-      for (let y = location.y; y <= endy; y += 1) { // item width
+    for (let x = targetSpot.x; x <= endX; x += 1) { // item height
+      for (let y = targetSpot.y; y <= endY; y += 1) { // item width
         if (this.buffer[x][y] === 0) {
           continue; // nothing to move from this spot
         } else {
@@ -469,8 +469,8 @@ var Container = function (name, width, height, location) {
       }
     } */
 
-    // D2Bot.printToConsole("MakeSpot success! " + item.name + " can now be placed at " + location.y + "," + location.x, 6);
-    return ({ x: location.x, y: location.y }); // return the location object used by FindSpot when trying to place an item
+    // D2Bot.printToConsole("MakeSpot success! " + item.name + " can now be placed at " + targetSpot.y + "," + targetSpot.x, 6);
+    return ({ x: targetSpot.x, y: targetSpot.y }); // return the location object used by FindSpot when trying to place an item
   };
 
   /**

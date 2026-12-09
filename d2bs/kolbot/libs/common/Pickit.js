@@ -10,6 +10,11 @@ var Pickit = {
   beltSize: 1,
   ignoreLog: [4, 5, 6, 22, 41, 76, 77, 78, 79, 80, 81], // Ignored item types for item logging
 
+  /**
+   * Loads configured pickit files and caches the belt size.
+   * @param {boolean} [notify] - Whether to notify when loading pickit files.
+   * @returns {void}
+   */
   init: function (notify) {
     for (let i = 0; i < Config.PickitFiles.length; i++) {
       const filename = "pickit/" + Config.PickitFiles[i];
@@ -19,13 +24,12 @@ var Pickit = {
     this.beltSize = Storage.BeltSize();
   },
 
-  // Returns:
-  // -1 - Needs iding
-  //  0 - Unwanted
-  //  1 - NTIP wants
-  //  2 - Cubing wants
-  //  3 - Runeword wants
-  //  4 - Pickup to sell (triggered when low on gold)
+  /**
+   * Determines why an item should be kept, identified, sold, or ignored.
+   * @param {ItemUnit} unit - Item to evaluate.
+   * @returns {{result: number, line: string | null, tier?: number, merctier?: number}}
+   *   Pickit result and optional tier metadata.
+   */
   checkItem: function (unit) {
     let rval = NTIP.CheckItem(unit, false, true);
 
@@ -111,6 +115,10 @@ var Pickit = {
     return rval;
   },
 
+  /**
+   * Picks up nearby items that pass Pickit and have a valid inventory outcome.
+   * @returns {boolean} Whether the pickup pass completed.
+   */
   pickItems: function () {
     Town.clearBelt();
 
@@ -213,7 +221,10 @@ var Pickit = {
     return true;
   },
 
-  // Check if we can even free up the inventory
+  /**
+   * Checks whether inventory space can be freed by selling, identifying, or stashing items.
+   * @returns {boolean} Whether room can be made.
+   */
   canMakeRoom: function () {
     if (!Config.MakeRoom) {
       return false;
@@ -246,7 +257,20 @@ var Pickit = {
     return false;
   },
 
+  /**
+   * Attempts to pick up an item and records its resulting handling action.
+   * @param {ItemUnit} unit - Ground item to pick up.
+   * @param {number} status - Pickit result code.
+   * @param {string} [keptLine] - Matching pickit rule or explanatory label.
+   * @returns {boolean} Whether the pickup was processed.
+   */
   pickItem: function (unit, status, keptLine) {
+    /**
+     * Captures item fields that may no longer be available after pickup.
+     * @constructor
+     * @param {ItemUnit} itemUnit - Item to snapshot.
+     * @returns {void}
+     */
     function ItemStats (itemUnit) {
       this.ilvl = itemUnit.ilvl;
       this.type = itemUnit.itemType;
@@ -407,17 +431,21 @@ var Pickit = {
     return true;
   },
 
+  /**
+   * Converts an item quality code to its text name.
+   * @param {number} quality - Item quality code.
+   * @returns {string | undefined} Quality name, an empty string when omitted, or undefined for an unknown code.
+   */
   itemQualityToName: function (quality) {
     const qualNames = ["", "lowquality", "normal", "superior", "magic", "set", "rare", "unique", "crafted"];
     return quality !== undefined ? qualNames[quality] : "";
   },
 
   /**
-   * Define the color of an item.
-   * 
-   * @param {ItemUnit} unit - Item unit
-   * @param {ItemType} type - Item type
-   * @returns {String} Color: ÿc0, ÿc1, ÿc2.... , ÿc1;
+   * Gets the color code used to display an item.
+   * @param {ItemUnit} unit - Item whose color to determine.
+   * @param {boolean} [type=true] - Whether to use special colors for item types.
+   * @returns {string} Color code such as `ÿc0` or `ÿc4`.
    * @todo Rewrite this so that colors are correctly displayed without errors.
    */
   itemColor: function (unit, type) {
@@ -460,6 +488,11 @@ var Pickit = {
     return "ÿc0"; // Normal Items
   },
 
+  /**
+   * Checks whether a ground item is eligible for pickup under item-specific rules.
+   * @param {ItemUnit} unit - Ground item to check.
+   * @returns {boolean} Whether the item can be picked up.
+   */
   canPick: function (unit) {
     switch (unit.classid) {
     case 92: // Staff of Kings
@@ -628,6 +661,10 @@ var Pickit = {
     return true;
   },
 
+  /**
+   * Checks whether the first belt column is full.
+   * @returns {boolean} Whether four potion slots are occupied in the first column.
+   */
   checkBelt: function () {
     const item = me.getItem(-1, 2);
     let check = 0;
@@ -643,12 +680,22 @@ var Pickit = {
     return check === 4;
   },
 
-  // Just sort by distance for general item pickup
+  /**
+   * Compares items by distance from the player for general pickup.
+   * @param {ItemUnit} unitA - First item.
+   * @param {ItemUnit} unitB - Second item.
+   * @returns {number} Distance comparison for sorting.
+   */
   sortItems: function (unitA, unitB) {
     return getDistance(me, unitA) - getDistance(me, unitB);
   },
 
-  // Prioritize runes and unique items for fast pick
+  /**
+   * Prioritizes runes and unique items, then compares remaining items by distance.
+   * @param {ItemUnit} unitA - First item.
+   * @param {ItemUnit} unitB - Second item.
+   * @returns {number} Priority or distance comparison for sorting.
+   */
   sortFastPickItems: function (unitA, unitB) {
     if (unitA.itemType === 74 || unitA.quality === 7) {
       return -1;
@@ -661,6 +708,10 @@ var Pickit = {
     return getDistance(me, unitA) - getDistance(me, unitB);
   },
 
+  /**
+   * Quickly picks up queued item GIDs, prioritizing runes and unique items.
+   * @returns {boolean} Whether the queued pickup pass completed.
+   */
   fastPick: function () {
     const itemList = [];
     let item;

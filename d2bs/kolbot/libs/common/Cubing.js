@@ -100,6 +100,10 @@ var Cubing = {
   recipes: [],
   gemList: [],
 
+  /**
+   * Initializes cubing recipes and their required ingredient lists when cubing is enabled.
+   * @returns {void}
+   */
   init: function () {
     if (!Config.Cubing) {
       return;
@@ -107,9 +111,7 @@ var Cubing = {
 
     //print("We have " + Config.Recipes.length + " cubing recipe(s).");
 
-    var i;
-
-    for (i = 0; i < Config.Recipes.length; i += 1) {
+    for (let i = 0; i < Config.Recipes.length; i += 1) {
       if (Config.Recipes[i].length > 1 && isNaN(Config.Recipes[i][1])) {
         if (NTIPAliasClassID.hasOwnProperty(Config.Recipes[i][1].replace(/\s+/g, "").toLowerCase())) {
           Config.Recipes[i][1] = NTIPAliasClassID[Config.Recipes[i][1].replace(/\s+/g, "").toLowerCase()];
@@ -127,13 +129,16 @@ var Cubing = {
     this.buildLists();
   },
 
+  /**
+   * Builds the list of gem types that are still needed by configured recipes.
+   * @returns {boolean} True after the gem list is rebuilt.
+   */
   buildGemList: function () {
-    var i, j,
-      gemList = [561, 566, 571, 576, 581, 586, 601];
+    const gemList = [561, 566, 571, 576, 581, 586, 601];
 
-    for (i = 0; i < this.recipes.length; i += 1) {
+    for (let i = 0; i < this.recipes.length; i += 1) {
       if ([0, 49].indexOf(this.recipes[i].Index) === -1) { // Skip gems and other magic rerolling recipes
-        for (j = 0; j < this.recipes[i].Ingredients.length; j += 1) {
+        for (let j = 0; j < this.recipes[i].Ingredients.length; j += 1) {
           if (gemList.indexOf(this.recipes[i].Ingredients[j]) > -1) {
             gemList.splice(gemList.indexOf(this.recipes[i].Ingredients[j]), 1);
           }
@@ -146,24 +151,28 @@ var Cubing = {
     return true;
   },
 
+  /**
+   * Retrieves the Horadric Cube from its location and stores it in the stash.
+   * @returns {boolean} Whether the cube was successfully obtained and stored.
+   */
   getCube: function () {
     // Don't activate from townchicken
     if (getScript(true).name === "tools\\townchicken.js") {
       return false;
     }
 
-    var i, cube, chest;
-
     Pather.useWaypoint(57, true);
     Precast.doPrecast(true);
 
+    let cube;
+
     if (Pather.moveToExit(60, true) && Pather.moveToPreset(me.area, 2, 354)) {
-      chest = getUnit(2, 354);
+      const chest = getUnit(2, 354);
 
       if (chest) {
         Misc.openChest(chest);
 
-        for (i = 0; i < 5; i += 1) {
+        for (let i = 0; i < 5; i += 1) {
           cube = getUnit(4, 549);
 
           if (cube) {
@@ -188,12 +197,15 @@ var Cubing = {
     return false;
   },
 
+  /**
+   * Converts configured cubing settings into recipe definitions.
+   * @returns {void}
+   * @throws {Error} If a configured recipe has an invalid format.
+   */
   buildRecipes: function () {
-    var i;
-
     this.recipes = [];
 
-    for (i = 0; i < Config.Recipes.length; i += 1) {
+    for (let i = 0; i < Config.Recipes.length; i += 1) {
       if (typeof Config.Recipes[i] !== "object" || (Config.Recipes[i].length > 2 && typeof Config.Recipes[i][2] !== "number") || Config.Recipes[i].length < 1) {
         throw new Error("Cubing.buildRecipes: Invalid recipe format.");
       }
@@ -578,22 +590,25 @@ var Cubing = {
   neededIngredients: [], // What we need
   subRecipes: [],
 
+  /**
+   * Matches owned items to recipe ingredients and adds required gem subrecipes.
+   * @returns {void}
+   */
   buildLists: function () {
-    var i, j, k, items;
-
     CraftingSystem.checkSubrecipes();
 
     this.validIngredients = [];
     this.neededIngredients = [];
-    items = me.findItems(-1, 0);
 
-    for (i = 0; i < this.recipes.length; i += 1) {
+    const items = me.findItems(-1, 0);
+
+    for (let i = 0; i < this.recipes.length; i += 1) {
       // Set default Enabled property - true if recipe is always enabled, false otherwise
       this.recipes[i].Enabled = this.recipes[i].hasOwnProperty("AlwaysEnabled");
 
       IngredientLoop:
-      for (j = 0; j < this.recipes[i].Ingredients.length; j += 1) {
-        for (k = 0; k < items.length; k += 1) {
+      for (let j = 0; j < this.recipes[i].Ingredients.length; j += 1) {
+        for (let k = 0; k < items.length; k += 1) {
           if (((this.recipes[i].Ingredients[j] === "pgem" && this.gemList.indexOf(items[k].classid) > -1)
             || (this.recipes[i].Ingredients[j] === "cgem" && [557, 562, 567, 572, 577, 582, 597].indexOf(items[k].classid) > -1)
             || items[k].classid === this.recipes[i].Ingredients[j]) && this.validItem(items[k], this.recipes[i])
@@ -670,13 +685,14 @@ var Cubing = {
     }
   },
 
-  // Remove unneeded flawless gem recipes
+  /**
+   * Removes generated gem subrecipes that are no longer needed.
+   * @returns {void}
+   */
   clearSubRecipes: function () {
-    var i;
-
     this.subRecipes = [];
 
-    for (i = 0; i < this.recipes.length; i += 1) {
+    for (let i = 0; i < this.recipes.length; i += 1) {
       if (this.recipes[i].hasOwnProperty("MainRecipe")) {
         this.recipes.splice(i, 1);
 
@@ -685,24 +701,32 @@ var Cubing = {
     }
   },
 
+  /**
+   * Rebuilds the available and needed ingredient lists.
+   * @returns {void}
+   */
   update: function () {
     this.clearSubRecipes();
     this.buildLists();
   },
 
+  /**
+   * Finds owned items that satisfy every ingredient in a recipe.
+   * @param {Object} recipe - Recipe definition to check.
+   * @returns {ItemUnit[] | false} Matching items, or false when ingredients are missing.
+   */
   checkRecipe: function (recipe) {
-    var i, j, item,
-      usedGids = [],
-      matchList = [];
+    const usedGids = [];
+    const matchList = [];
 
-    for (i = 0; i < recipe.Ingredients.length; i += 1) {
-      for (j = 0; j < this.validIngredients.length; j += 1) {
+    for (let i = 0; i < recipe.Ingredients.length; i += 1) {
+      for (let j = 0; j < this.validIngredients.length; j += 1) {
         if (usedGids.indexOf(this.validIngredients[j].gid) === -1 && (
           this.validIngredients[j].classid === recipe.Ingredients[i]
           || (recipe.Ingredients[i] === "pgem" && this.gemList.indexOf(this.validIngredients[j].classid) > -1)
           || (recipe.Ingredients[i] === "cgem" && [557, 562, 567, 572, 577, 582, 597].indexOf(this.validIngredients[j].classid) > -1)
         )) {
-          item = me.getItem(this.validIngredients[j].classid, -1, this.validIngredients[j].gid);
+          const item = me.getItem(this.validIngredients[j].classid, -1, this.validIngredients[j].gid);
 
           // 26.11.2012. check if the item actually belongs to the given recipe
           if (item && this.validItem(item, recipe)) {
@@ -726,11 +750,15 @@ var Cubing = {
     return matchList;
   },
 
-  // debug function - get what each recipe needs
+  /**
+   * Formats the outstanding ingredient class IDs for a recipe.
+   * @param {number} index - Recipe index.
+   * @returns {string} Formatted list of needed ingredient IDs.
+   */
   getRecipeNeeds: function (index) {
-    var i, rval = " [";
+    let rval = " [";
 
-    for (i = 0; i < this.neededIngredients.length; i += 1) {
+    for (let i = 0; i < this.neededIngredients.length; i += 1) {
       if (this.neededIngredients[i].recipe.Index === index) {
         rval += this.neededIngredients[i].classid + (i === this.neededIngredients.length - 1 ? "" : " ");
       }
@@ -741,7 +769,12 @@ var Cubing = {
     return rval;
   },
 
-  checkItem: function (unit) { // Check an item on ground for pickup
+  /**
+   * Checks whether a ground item is needed by any enabled cubing recipe.
+   * @param {ItemUnit} unit - Ground item to check.
+   * @returns {boolean} Whether the item should be picked up for cubing.
+   */
+  checkItem: function (unit) {
     if (!Config.Cubing) {
       return false;
     }
@@ -750,9 +783,7 @@ var Cubing = {
       return true;
     }
 
-    var i;
-
-    for (i = 0; i < this.neededIngredients.length; i += 1) {
+    for (let i = 0; i < this.neededIngredients.length; i += 1) {
       if (unit.classid === this.neededIngredients[i].classid
         && this.validItem(unit, this.neededIngredients[i].recipe)
       ) {
@@ -765,14 +796,18 @@ var Cubing = {
     return false;
   },
 
-  keepItem: function (unit) { // Don't drop an item from inventory if it's a part of cubing recipe
+  /**
+   * Checks whether an inventory item is being reserved as a cubing ingredient.
+   * @param {ItemUnit} unit - Inventory item to check.
+   * @returns {boolean} Whether the item must be kept for cubing.
+   */
+  keepItem: function (unit) {
     if (!Config.Cubing) {
       return false;
     }
 
-    var i;
-
-    for (i = 0; i < this.validIngredients.length; i += 1) {
+    // Don't drop an item from inventory if it's a part of cubing recipe
+    for (let i = 0; i < this.validIngredients.length; i += 1) {
       if (unit.mode === 0 && unit.gid === this.validIngredients[i].gid) {
         return true;
       }
@@ -781,6 +816,12 @@ var Cubing = {
     return false;
   },
 
+  /**
+   * Determines whether an item can be used as an ingredient in a recipe.
+   * @param {ItemUnit} unit - Candidate ingredient.
+   * @param {Object} recipe - Recipe definition to validate against.
+   * @returns {boolean} Whether the item is eligible for the recipe.
+   */
   validItem: function (unit, recipe) {
     // Don't use items in locked inventory space
     if (unit.mode === 0 && unit.location === 3 && Storage.Inventory.IsLocked(unit, Config.Inventory)) {
@@ -934,6 +975,10 @@ var Cubing = {
     return false;
   },
 
+  /**
+   * Executes available cubing recipes and handles the resulting items.
+   * @returns {boolean} Whether cubing completed successfully.
+   */
   doCubing: function () {
     if (!Config.Cubing) {
       return false;
@@ -943,15 +988,14 @@ var Cubing = {
       return false;
     }
 
-    var i, j, items, string, result, tempArray;
-
     this.update();
-    // Randomize the recipe array to prevent recipe blocking (multiple caster items etc.)
-    tempArray = this.recipes.slice().shuffle();
 
-    for (i = 0; i < tempArray.length; i += 1) {
-      string = "Transmuting: ";
-      items = this.checkRecipe(tempArray[i]);
+    // Randomize the recipe array to prevent recipe blocking (multiple caster items etc.)
+    const tempArray = this.recipes.slice().shuffle();
+
+    for (let i = 0; i < tempArray.length; i += 1) {
+      let string = "Transmuting: ";
+      let items = this.checkRecipe(tempArray[i]);
 
       if (items) {
         // If cube isn't open, attempt to open stash (the function returns true if stash is already open)
@@ -986,8 +1030,8 @@ var Cubing = {
         items = me.findItems(-1, -1, 6);
 
         if (items) {
-          for (j = 0; j < items.length; j += 1) {
-            result = Pickit.checkItem(items[j]);
+          for (let j = 0; j < items.length; j += 1) {
+            const result = Pickit.checkItem(items[j]);
 
             switch (result.result) {
             case 0:
@@ -1026,8 +1070,12 @@ var Cubing = {
     return true;
   },
 
+  /**
+   * Opens the Horadric Cube interface, retrying if necessary.
+   * @returns {boolean} Whether the cube interface is open.
+   */
   openCube: function () {
-    var i, tick, cube = me.getItem(549);
+    const cube = me.getItem(549);
 
     if (!cube) {
       return false;
@@ -1041,14 +1089,13 @@ var Cubing = {
       return false;
     }
 
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       cube.interact();
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 5000) {
         if (getUIFlag(0x1a)) {
           delay(100 + me.ping * 2); // allow UI to initialize
-
           return true;
         }
 
@@ -1059,16 +1106,18 @@ var Cubing = {
     return false;
   },
 
+  /**
+   * Closes the Horadric Cube interface, retrying if necessary.
+   * @returns {boolean} Whether the cube interface is closed.
+   */
   closeCube: function () {
-    var i, tick;
-
     if (!getUIFlag(0x1a)) {
       return true;
     }
 
-    for (i = 0; i < 5; i++) {
+    for (let i = 0; i < 5; i++) {
       me.cancel();
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 3000) {
         if (!getUIFlag(0x1a)) {
@@ -1083,9 +1132,13 @@ var Cubing = {
     return false;
   },
 
+  /**
+   * Moves all items out of the cube into the stash or inventory.
+   * @returns {boolean} Whether the cube was emptied successfully.
+   */
   emptyCube: function () {
-    var cube = me.getItem(549),
-      items = me.findItems(-1, -1, 6);
+    const cube = me.getItem(549);
+    const items = me.findItems(-1, -1, 6);
 
     if (!cube) {
       return false;

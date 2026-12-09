@@ -101,23 +101,25 @@ var Runewords = {
   pickitEntries: [],
   validGids: [],
 
+  /**
+   * Initializes runeword pickit entries, resolves configured base names, and builds tracking lists.
+   * @returns {void}
+   */
   init: function () {
     if (!Config.MakeRunewords) {
       return;
     }
 
-    var i, info, parsedLine;
-
     this.pickitEntries = [];
 
     // initiate pickit entries
-    for (i = 0; i < Config.KeepRunewords.length; i += 1) {
-      info = {
+    for (let i = 0; i < Config.KeepRunewords.length; i += 1) {
+      const info = {
         file: "Character Config",
         line: Config.KeepRunewords[i]
       };
 
-      parsedLine = NTIP.ParseLineInt(Config.KeepRunewords[i], info);
+      const parsedLine = NTIP.ParseLineInt(Config.KeepRunewords[i], info);
 
       if (parsedLine) {
         this.pickitEntries.push(NTIP.ParseLineInt(Config.KeepRunewords[i], info));
@@ -125,7 +127,7 @@ var Runewords = {
     }
 
     // change text to classid
-    for (i = 0; i < Config.Runewords.length; i += 1) {
+    for (let i = 0; i < Config.Runewords.length; i += 1) {
       if (Config.Runewords[i][0] !== false) {
         if (isNaN(Config.Runewords[i][1])) {
           if (NTIPAliasClassID.hasOwnProperty(Config.Runewords[i][1].replace(/\s+/g, "").toLowerCase())) {
@@ -143,6 +145,11 @@ var Runewords = {
     this.buildLists();
   },
 
+  /**
+   * Checks whether the crafting system has not reserved an item.
+   * @param {ItemUnit} item - Item to check.
+   * @returns {boolean} Whether the item's GID is absent from the crafting reservations.
+   */
   validItem: function (item) {
     if (CraftingSystem.validGids.indexOf(item.gid) > -1) {
       return false;
@@ -151,15 +158,20 @@ var Runewords = {
     return true;
   },
 
-  // build a list of needed runes. won't count runes until the base item is found for a given runeword
+  /**
+   * Rebuilds rune demand and reserved item GIDs from the configured recipes.
+   * Runes are only tracked for a recipe when its base item is available; a Hel rune is also tracked for rerolls.
+   * @returns {void}
+   */
   buildLists: function () {
-    var i, j, k, items, hel, baseCheck;
-
     this.validGids = [];
     this.needList = [];
-    items = me.findItems(-1, 0);
 
-    for (i = 0; i < Config.Runewords.length; i += 1) {
+    let baseCheck;
+
+    const items = me.findItems(-1, 0);
+
+    for (let i = 0; i < Config.Runewords.length; i += 1) {
       if (!baseCheck) {
         baseCheck = this.getBase(Config.Runewords[i][0], Config.Runewords[i][1], (Config.Runewords[i][2] || 0))
           || this.getBase(Config.Runewords[i][0], Config.Runewords[i][1], (Config.Runewords[i][2] || 0), true);
@@ -167,8 +179,8 @@ var Runewords = {
 
       if (this.getBase(Config.Runewords[i][0], Config.Runewords[i][1], (Config.Runewords[i][2] || 0))) {
         RuneLoop:
-        for (j = 0; j < Config.Runewords[i][0].length; j += 1) {
-          for (k = 0; k < items.length; k += 1) {
+        for (let j = 0; j < Config.Runewords[i][0].length; j += 1) {
+          for (let k = 0; k < items.length; k += 1) {
             if (items[k].classid === Config.Runewords[i][0][j] && this.validItem(items[k])) {
               this.validGids.push(items[k].gid);
               items.splice(k, 1);
@@ -184,28 +196,32 @@ var Runewords = {
       }
     }
 
-    // hel rune for rerolling purposes
+    // Hel rune for rerolling purposes
     if (baseCheck) {
-      hel = me.getItem(624, 0);
+      const helRune = me.getItem(624, 0);
 
-      if (hel) {
+      if (helRune) {
         do {
-          if (this.validGids.indexOf(hel.gid) === -1 && this.validItem(hel)) {
-            this.validGids.push(hel.gid);
+          if (this.validGids.indexOf(helRune.gid) === -1 && this.validItem(helRune)) {
+            this.validGids.push(helRune.gid);
 
             return;
           }
-        } while (hel.getNext());
+        } while (helRune.getNext());
       }
 
       this.needList.push(624);
     }
   },
 
+  /**
+   * Removes a collected rune from the need list and reserves its item GID.
+   * @param {number} classid - Collected rune class ID.
+   * @param {number} gid - Collected rune GID.
+   * @returns {void}
+   */
   update: function (classid, gid) {
-    var i;
-
-    for (i = 0; i < this.needList.length; i += 1) {
+    for (let i = 0; i < this.needList.length; i += 1) {
       if (this.needList[i] === classid) {
         this.needList.splice(i, 1);
 
@@ -218,23 +234,23 @@ var Runewords = {
     this.validGids.push(gid);
   },
 
-  // returns an array of items that make a runeword if found, false if we don't have enough items for any
+  /**
+   * Finds the first configured runeword for which the base and all runes are available.
+   * @returns {ItemUnit[] | false} Base followed by its runes, or false if none can be made.
+   */
   checkRunewords: function () {
-    var i, j, k, items, base, itemList;
+    const items = me.findItems(-1, 0); // get items in inventory/stash
 
-    // get items in inventory/stash
-    items = me.findItems(-1, 0);
-
-    for (i = 0; i < Config.Runewords.length; i += 1) {
-      itemList = []; // reset item list
-      base = this.getBase(Config.Runewords[i][0], Config.Runewords[i][1], (Config.Runewords[i][2] || 0)); // check base
+    for (let i = 0; i < Config.Runewords.length; i += 1) {
+      const itemList = []; // reset item list
+      const base = this.getBase(Config.Runewords[i][0], Config.Runewords[i][1], (Config.Runewords[i][2] || 0)); // check base
 
       if (base) {
         itemList.push(base); // push the base
 
         RuneLoop:
-        for (j = 0; j < Config.Runewords[i][0].length; j += 1) {
-          for (k = 0; k < items.length; k += 1) {
+        for (let j = 0; j < Config.Runewords[i][0].length; j += 1) {
+          for (let k = 0; k < items.length; k += 1) {
             if (items[k].classid === Config.Runewords[i][0][j]) { // rune matched
               itemList.push(items[k]); // push into the item list
               items.splice(k, 1); // remove from item list as to not count it twice
@@ -261,7 +277,11 @@ var Runewords = {
     return false;
   },
 
-  // for pickit
+  /**
+   * Checks whether Pickit should keep a rune required by a configured runeword.
+   * @param {ItemUnit} unit - Item to check.
+   * @returns {boolean} Whether the rune is currently needed.
+   */
   checkItem: function (unit) {
     if (!Config.MakeRunewords) {
       return false;
@@ -275,18 +295,25 @@ var Runewords = {
     return false;
   },
 
-  // for clearInventory - don't drop runes that are a part of runeword recipe
+  /**
+   * Checks whether an item is reserved for a runeword recipe.
+   * @param {ItemUnit} unit - Item to check.
+   * @returns {boolean} Whether the item GID is reserved.
+   */
   keepItem: function (unit) {
     return this.validGids.indexOf(unit.gid) > -1;
   },
 
-  /*
-    get the base item based on classid and runeword recipe
-    optional reroll argument = gets a runeword that needs rerolling
-    rigged to accept item or classid as 2nd arg
-  */
+  /**
+   * Finds a suitable base item for a runeword recipe.
+   * @param {number[]} runeword - Rune class IDs in recipe order.
+   * @param {number | ItemUnit} base - Base item class ID or a specific item.
+   * @param {number} [ethFlag] - Base requirement: 1 for ethereal, 2 for non-ethereal; otherwise either is accepted.
+   * @param {boolean} [reroll=false] - Whether to find an existing runeword eligible for rerolling.
+   * @returns {ItemUnit | false} A copy of a matching base item, or false if none is found.
+   */
   getBase: function (runeword, base, ethFlag, reroll) {
-    var item;
+    let item;
 
     if (typeof base === "object") {
       item = base;
@@ -316,17 +343,21 @@ var Runewords = {
     return false;
   },
 
+  /**
+   * Inserts a rune into a socketed base item using the cursor.
+   * @param {ItemUnit} base - Base item to socket.
+   * @param {ItemUnit} rune - Rune to insert.
+   * @returns {boolean} Whether the rune was inserted.
+   */
   socketItem: function (base, rune) { // args named this way to prevent confusion
-    var i, tick;
-
     if (!rune.toCursor()) {
       return false;
     }
 
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       clickItem(0, base.x, base.y, base.location);
 
-      tick = getTickCount();
+      const tick = getTickCount();
 
       while (getTickCount() - tick < 2000) {
         if (!me.itemoncursor) {
@@ -342,16 +373,18 @@ var Runewords = {
     return false;
   },
 
+  /**
+   * Gets a Town Portal scroll, buying one from an NPC when needed.
+   * @returns {ItemUnit | false} A Town Portal scroll, or false if unavailable.
+   */
   getScroll: function () {
-    var i, scroll, npc;
-
-    scroll = me.getItem(529, 0); // check if we already have the scroll
+    let scroll = me.getItem(529, 0); // check if we already have the scroll
 
     if (scroll) {
       return scroll;
     }
 
-    npc = Town.initNPC("Shop");
+    const npc = Town.initNPC("Shop");
 
     if (!npc) {
       return false;
@@ -360,7 +393,7 @@ var Runewords = {
     scroll = npc.getItem(529);
 
     if (scroll) {
-      for (i = 0; i < 3; i += 1) {
+      for (let i = 0; i < 3; i += 1) {
         scroll.buy(true);
 
         if (me.getItem(529)) {
@@ -374,18 +407,20 @@ var Runewords = {
     return me.getItem(529, 0);
   },
 
+  /**
+   * Creates all currently craftable configured runewords, then attempts rerolls.
+   * @returns {boolean} False when disabled or the stash cannot be opened; true after the crafting pass.
+   */
   makeRunewords: function () {
     if (!Config.MakeRunewords) {
       return false;
     }
 
-    var i, items;
-
     while (true) {
       this.buildLists();
 
       // get a runeword. format = [base, runes...]
-      items = this.checkRunewords();
+      const items = this.checkRunewords();
 
       // can't make runewords - exit loop
       if (!items) {
@@ -396,7 +431,7 @@ var Runewords = {
         return false;
       }
 
-      for (i = 1; i < items.length; i += 1) {
+      for (let i = 1; i < items.length; i += 1) {
         this.socketItem(items[0], items[i]);
       }
 
@@ -416,21 +451,23 @@ var Runewords = {
     return true;
   },
 
+  /**
+   * Rerolls eligible existing runewords using a Hel rune, a Town Portal scroll, and the cube.
+   * @returns {boolean} Whether reroll processing completed successfully.
+   */
   rerollRunewords: function () {
-    var i, base, scroll, hel;
+    for (let i = 0; i < Config.Runewords.length; i += 1) {
+      const helRune = me.getItem(624, 0);
 
-    for (i = 0; i < Config.Runewords.length; i += 1) {
-      hel = me.getItem(624, 0);
-
-      if (!hel) {
+      if (!helRune) {
         return false;
       }
 
       // get a bad runeword
-      base = this.getBase(Config.Runewords[i][0], Config.Runewords[i][1], (Config.Runewords[i][2] || 0), true);
+      const base = this.getBase(Config.Runewords[i][0], Config.Runewords[i][1], (Config.Runewords[i][2] || 0), true);
 
       if (base) {
-        scroll = this.getScroll();
+        const scroll = this.getScroll();
 
         // failed to get scroll or open stash most likely means we're stuck somewhere in town, so it's better to return false
         if (!scroll || !Town.openStash() || !Cubing.emptyCube()) {
@@ -438,7 +475,7 @@ var Runewords = {
         }
 
         // not a fatal error, if the cube can't be emptied, the func will return false on next cycle
-        if (!Storage.Cube.MoveTo(base) || !Storage.Cube.MoveTo(hel) || !Storage.Cube.MoveTo(scroll)) {
+        if (!Storage.Cube.MoveTo(base) || !Storage.Cube.MoveTo(helRune) || !Storage.Cube.MoveTo(scroll)) {
           continue;
         }
 

@@ -68,7 +68,9 @@ var Town = {
   ],
 
   /**
-   * @param {boolean} repair
+   * Performs the configured town chores, including healing, shopping, repairs, and storage.
+   * @param {boolean} [repair=false] - Whether to force a repair check.
+   * @returns {boolean} Whether the chores sequence completed.
    */
   doChores: function (repair = false) {
     print("[ÿc2Start doChoresÿc0] ::");
@@ -144,6 +146,10 @@ var Town = {
     return true;
   },
 
+  /**
+   * Handles quest-item interactions that must be completed in town.
+   * @returns {void}
+   */
   checkQuestItems: function () {
     // Golden Bird stuff
     if (me.getItem(546)) {
@@ -184,10 +190,10 @@ var Town = {
   },
 
   /**
-   * Check whether an item is a quest/cannot-be-sold item.
-   * Selling an unsellable item causes game timeouts.
-   * @param {object} item
-   * @returns {boolean}
+   * Checks whether an item is a quest item or otherwise must not be sold.
+   * Selling certain unsellable items can cause game timeouts.
+   * @param {ItemUnit} item - Item to check.
+   * @returns {boolean} Whether the item must be kept.
    */
   isQuestItem: function (item) {
     if (!item) return false;
@@ -227,10 +233,10 @@ var Town = {
   },
 
   /**
-   * Start a task and return the NPC Unit
-   * @param {string} task 
-   * @param {string} reason 
-   * @returns {boolean | Unit}
+   * Opens the NPC and service required for a town task.
+   * @param {string} task - Task key from the current act's NPC mapping.
+   * @param {string} reason - Reason label used for diagnostics.
+   * @returns {Unit | false} The interacted NPC, or false if it could not be opened.
    */
   initNPC: function (task, reason) {
     print("[ÿc2initNPCÿc0] " + reason);
@@ -292,7 +298,8 @@ var Town = {
   },
 
   /**
-   * @desc Go to a town healer if we are below certain hp/mp percent or have a status effect
+   * Visits the current act's healer when healing is needed.
+   * @returns {boolean} Whether healing was unnecessary or the healer was reached.
    */
   heal: function () {
     if (!this.needHealing()) {
@@ -306,7 +313,10 @@ var Town = {
     return true;
   },
 
-  // Check if healing is needed, based on character config
+  /**
+   * Checks the configured health, mana, and status-effect thresholds.
+   * @returns {boolean} Whether the player needs healing.
+   */
   needHealing: function () {
     if (me.hp * 100 / me.hpmax <= Config.HealHP || me.mp * 100 / me.mpmax <= Config.HealMP) {
       return true;
@@ -320,6 +330,10 @@ var Town = {
     return false;
   },
 
+  /**
+   * Buys belt potions and configured health or mana buffers.
+   * @returns {boolean} Whether the potion-buying routine completed.
+   */
   buyPotions: function () {
     // Ain't got money fo' dat shyt
     if (me.gold < 1000) return false;
@@ -442,9 +456,10 @@ var Town = {
   },
 
   /**
-   * Checks when to shift-buy potions.
-   * @param {number} col 
-   * @param {0 | 1 | 2 | 3 | 4} beltSize 
+   * Checks whether shift-buying can fill the configured potion columns safely.
+   * @param {number[]} col - Current number of empty slots in each belt column.
+   * @param {0 | 1 | 2 | 3 | 4} beltSize - Number of rows in the belt.
+   * @returns {boolean} Whether a shift-buy will not fill a column with the wrong potion type.
    */
   shiftCheck: function (col, beltSize) {
     for (let i = 0; i < col.length; i += 1) {
@@ -485,9 +500,9 @@ var Town = {
   },
 
   /**
-   * Returns column status (needed potions in each column).
-   * @param {0 | 1 | 2 | 3 | 4} beltSize 
-   * @returns {[number, number, number, number]}
+   * Counts empty slots in each belt column.
+   * @param {0 | 1 | 2 | 3 | 4} beltSize - Number of rows in the belt.
+   * @returns {[number, number, number, number]} Empty slots for the four columns.
    */
   checkColumns: function (beltSize) {
     const col = [beltSize, beltSize, beltSize, beltSize];
@@ -506,11 +521,11 @@ var Town = {
   },
 
   /**
-   * Get the highest potion from current npc.
-   * @param {object} npc 
-   * @param {"hp" | "mp"} type 
-   * @param {1 | 2 | 3 | 4 | 5} highestPot 
-   * @returns {object | false}
+   * Gets the highest available health or mana potion from an NPC.
+   * @param {Unit} npc - NPC whose inventory to search.
+   * @param {"hp" | "mp"} type - Potion category.
+   * @param {1 | 2 | 3 | 4 | 5} [highestPot=5] - Highest potion tier to check.
+   * @returns {ItemUnit | false} Matching potion, or false if unavailable.
    */
   getPotion: function (npc, type, highestPot = 5) {
     if (!type) {
@@ -533,8 +548,9 @@ var Town = {
   },
 
   /**
-   * @param {number} code 
-   * @returns {boolean}
+   * Buys scrolls to fill the specified tome, purchasing a Town Portal Tome if needed.
+   * @param {number} code - Tome class ID: 518 for Town Portal or 519 for Identify.
+   * @returns {boolean} Whether the tome is full or the scroll purchase succeeded.
    */
   fillTome: function (code) {
     if (me.gold < 200) {
@@ -587,6 +603,11 @@ var Town = {
     return true;
   },
 
+  /**
+   * Gets the remaining scroll charges in a tome, with special handling for missing tomes.
+   * @param {number | string} id - Tome class ID or item code.
+   * @returns {number} Remaining charges, or a sentinel count for a missing tome.
+   */
   checkScrolls: function (id) {
     const tome = me.findItem(id, 0, 3);
 
@@ -604,6 +625,11 @@ var Town = {
     return tome.getStat(70);
   },
 
+  /**
+   * Identifies and processes inventory items, optionally preserving items otherwise discarded.
+   * @param {boolean} [keepItems=false] - Whether to keep items that would otherwise be sold or discarded.
+   * @returns {boolean} Whether inventory identification completed.
+   */
   identify: function (keepItems) {
     if (keepItems === undefined) {
       keepItems = false;
@@ -768,6 +794,11 @@ var Town = {
     return true;
   },
 
+  /**
+   * Uses Cain to identify items when enabled and when its eligibility thresholds are met.
+   * @param {boolean} [keepItems=false] - Whether to preserve items that Pickit rejects.
+   * @returns {boolean} Whether Cain identification was performed or was not needed.
+   */
   cainID: function (keepItems) {
     if (!Config.CainID.Enable) {
       return false;
@@ -847,6 +878,10 @@ var Town = {
     return true;
   },
 
+  /**
+   * Identifies eligible items in the field using an Identify Tome.
+   * @returns {boolean} Whether the field-identification pass completed.
+   */
   fieldID: function () { // not exactly a town function but whateva
     const list = this.getUnids();
 
@@ -916,6 +951,10 @@ var Town = {
     return true;
   },
 
+  /**
+   * Gets unidentified items from the player's inventory.
+   * @returns {ItemUnit[] | false} Copies of unidentified inventory items, or false if none exist.
+   */
   getUnids: function () {
     const item = me.getItem(-1, 0);
 
@@ -939,9 +978,10 @@ var Town = {
   },
 
   /**
-   * @param {ItemUnit} unit 
-   * @param {ItemUnit} tome 
-   * @returns {boolean}
+   * Identifies an item using an Identify Tome or scroll.
+   * @param {ItemUnit} unit - Item to identify.
+   * @param {ItemUnit} tome - Identify Tome or scroll to use.
+   * @returns {boolean} Whether the item was identified.
    */
   identifyItem: function (unit, tome) {
     if (Config.PacketShopping) {
@@ -1000,6 +1040,10 @@ var Town = {
     return false;
   },
 
+  /**
+   * Buys shop items that match Pickit rules when mini-shop mode is enabled.
+   * @returns {boolean} Whether the shop scan completed.
+   */
   shopItems: function () {
     if (!Config.MiniShopBot) {
       return true;
@@ -1065,6 +1109,10 @@ var Town = {
 
   gambleIds: [],
 
+  /**
+   * Gambles for configured item types and processes the resulting items.
+   * @returns {boolean} Whether gambling completed.
+   */
   gamble: function () {
     if (!this.needGamble() || Config.GambleItems.length === 0) {
       return true;
@@ -1182,12 +1230,18 @@ var Town = {
     return true;
   },
 
+  /**
+   * Checks whether gambling is enabled and the starting gold threshold is met.
+   * @returns {boolean} Whether gambling should run.
+   */
   needGamble: function () {
     return Config.Gamble && me.gold >= Config.GambleGoldStart;
   },
 
   /**
-   * @param {ItemUnit[]} list 
+   * Gets the first newly gambled item found in the player's inventory.
+   * @param {number[]} [list=[]] - GIDs of items already processed.
+   * @returns {ItemUnit | false} Newly found item, or false if none is present.
    */
   getGambledItem: function (list = []) {
     const items = me.findItems(-1, 0, 3);
@@ -1210,6 +1264,10 @@ var Town = {
     return false;
   },
 
+  /**
+   * Buys keys from the appropriate act vendor when keys are wanted.
+   * @returns {boolean} Whether the key-buying routine completed.
+   */
   buyKeys: function () {
     if (!this.wantKeys()) {
       return true;
@@ -1242,6 +1300,10 @@ var Town = {
     return true;
   },
 
+  /**
+   * Counts available key charges, or returns the full threshold when keys are unnecessary.
+   * @returns {number} Key count or 12 when chest opening does not require more keys.
+   */
   checkKeys: function () {
     if (!Config.OpenChests
       || me.classid === 6 // Assassin
@@ -1263,14 +1325,27 @@ var Town = {
     return count;
   },
 
+  /**
+   * Checks whether the key count is at or below zero.
+   * @returns {boolean} Whether keys are needed.
+   */
   needKeys: function () {
     return this.checkKeys() <= 0;
   },
 
+  /**
+   * Checks whether the key count is at or below the refill threshold.
+   * @returns {boolean} Whether the player should buy keys.
+   */
   wantKeys: function () {
     return this.checkKeys() <= 6;
   },
 
+  /**
+   * Checks whether a rune is needed as an ingredient for configured cube repairs.
+   * @param {ItemUnit} item - Rune to check.
+   * @returns {boolean} Whether more of this rune is required.
+   */
   repairIngredientCheck: function (item) {
     if (!Config.CubeRepair) {
       return false;
@@ -1323,6 +1398,10 @@ var Town = {
     return false;
   },
 
+  /**
+   * Repairs eligible equipped items with cube recipes.
+   * @returns {boolean} Whether cube repair was attempted successfully.
+   */
   cubeRepair: function () {
     if (!Config.CubeRepair || !me.getItem(549)) {
       return false;
@@ -1330,9 +1409,17 @@ var Town = {
 
     const items = this.getItemsForRepair(Config.RepairPercent, false);
 
-    items.sort(function (a, b) {
-      return a.getStat(72) * 100 / a.getStat(73) - b.getStat(72) * 100 / b.getStat(73);
-    });
+    items.sort(
+      /**
+       * Sorts items by their current durability percentage.
+       * @param {ItemUnit} a - First item.
+       * @param {ItemUnit} b - Second item.
+       * @returns {number} Durability-percentage comparison for sorting.
+       */
+      function (a, b) {
+        return a.getStat(72) * 100 / a.getStat(73) - b.getStat(72) * 100 / b.getStat(73);
+      }
+    );
 
     while (items.length > 0) {
       this.cubeRepairItem(items.shift());
@@ -1341,6 +1428,11 @@ var Town = {
     return true;
   },
 
+  /**
+   * Repairs one equipped item with the matching cube recipe and re-equips it.
+   * @param {ItemUnit} item - Equipped item to repair.
+   * @returns {boolean} Whether the item was repaired and re-equipped.
+   */
   cubeRepairItem: function (item) {
     const bodyLoc = item.bodylocation;
 
@@ -1412,7 +1504,9 @@ var Town = {
   },
 
   /**
-   * @param {boolean} [force=false] 
+   * Repairs equipment and replaces depleted quivers when needed.
+   * @param {boolean} [force=false] - Whether to repair even when no repair is otherwise needed.
+   * @returns {boolean} Whether the repair routine completed.
    */
   repair: function (force = false) {
     if (this.cubeRepair()) {
@@ -1472,6 +1566,10 @@ var Town = {
     return true;
   },
 
+  /**
+   * Determines which repair actions are needed for equipment and quivers.
+   * @returns {string[]} Required actions: "repair" and/or "buyQuiver".
+   */
   needRepair: function () {
     const repairAction = [];
 
@@ -1519,6 +1617,12 @@ var Town = {
     return repairAction;
   },
 
+  /**
+   * Gets equipped items that need durability, quantity, or charge restoration.
+   * @param {number} repairPercent - Threshold percentage at or below which repair is needed.
+   * @param {boolean} chargedItems - Whether to include charged-skill items.
+   * @returns {ItemUnit[]} Copies of items that need repair.
+   */
   getItemsForRepair: function (repairPercent, chargedItems) {
     const itemList = [];
     const item = me.getItem(-1, 1);
@@ -1582,6 +1686,10 @@ var Town = {
     return itemList;
   },
 
+  /**
+   * Revives the mercenary when configured and eligible.
+   * @returns {boolean} Whether the mercenary was revived or did not need revival.
+   */
   reviveMerc: function () {
     if (!this.needMerc()) {
       return true;
@@ -1645,6 +1753,10 @@ var Town = {
     return false;
   },
 
+  /**
+   * Checks whether the configured mercenary is dead and can be revived.
+   * @returns {boolean} Whether revival is needed.
+   */
   needMerc: function () {
     if (me.gametype === 0 || !Config.UseMerc || me.gold < me.mercrevivecost) { // gametype 0 = classic
       return false;
@@ -1671,6 +1783,11 @@ var Town = {
     return true;
   },
 
+  /**
+   * Checks whether an item is eligible to be stashed.
+   * @param {ItemUnit} item - Item to check.
+   * @returns {boolean} Whether the item can fit and is not excluded.
+   */
   canStash: function (item) {
     const ignoredClassids = [91, 174]; // Some quest items that have to be in inventory or equipped
 
@@ -1684,6 +1801,11 @@ var Town = {
     return true;
   },
 
+  /**
+   * Moves eligible inventory items and optionally gold into the stash.
+   * @param {boolean} [stashGold=true] - Whether to deposit gold when the configured threshold is met.
+   * @returns {boolean} Whether the stash routine completed.
+   */
   stash: function (stashGold) {
     if (stashGold === undefined) {
       stashGold = true;
@@ -1742,6 +1864,10 @@ var Town = {
     return true;
   },
 
+  /**
+   * Checks whether inventory items or gold should be moved to the stash.
+   * @returns {boolean} Whether stashing is needed.
+   */
   needStash: function () {
     if (Config.StashGold && me.getStat(14) >= Config.StashGold && me.getStat(15) < 25e5) {
       return true;
@@ -1758,6 +1884,10 @@ var Town = {
     return false;
   },
 
+  /**
+   * Opens the stash interface in the current act.
+   * @returns {boolean} Whether the stash interface opened.
+   */
   openStash: function () {
     if (getUIFlag(0x1a) && !Cubing.closeCube()) {
       return false;
@@ -1797,6 +1927,10 @@ var Town = {
     return false;
   },
 
+  /**
+   * Finds and retrieves the player's corpse, if one is present.
+   * @returns {boolean} Whether corpse recovery completed or no corpse was present.
+   */
   getCorpse: function () {
     const tick = getTickCount();
 
@@ -1859,8 +1993,8 @@ var Town = {
   },
 
   /**
-   * @todo Whats the point of this?
-   * @returns {boolean}
+   * Ensures the classic character's Stone of Jordan shard remains equipped appropriately.
+   * @returns {boolean} Whether the check completed.
    */
   checkShard: function () {
     const check = { left: false, right: false };
@@ -1903,6 +2037,7 @@ var Town = {
         clickItem(0, 4);
         delay(500);
       }
+
     } else if (!check.left) {
       shard.toCursor();
 
@@ -1915,6 +2050,10 @@ var Town = {
     return true;
   },
 
+  /**
+   * Removes belt potions that do not match their configured column types.
+   * @returns {boolean} Whether belt cleanup completed.
+   */
   clearBelt: function () {
     while (!me.gameReady) {
       delay(100);
@@ -1957,6 +2096,10 @@ var Town = {
     return true;
   },
 
+  /**
+   * Sells or drops loose scrolls from the inventory.
+   * @returns {boolean} Whether scroll cleanup completed.
+   */
   clearScrolls: function () {
     const items = me.getItems();
 
@@ -1981,6 +2124,11 @@ var Town = {
     return true;
   },
 
+  /**
+   * Returns eligible potions to the belt and sells or drops unwanted inventory items.
+   * @param {boolean} [forceSell=false] - Whether to open a shop to sell eligible junk.
+   * @returns {boolean} Whether inventory cleanup completed.
+   */
   clearInventory: function (forceSell) {
     if (forceSell === undefined) {
       forceSell = false;
@@ -2003,9 +2151,17 @@ var Town = {
       let col = this.checkColumns(beltSize);
 
       // Sort from HP to RV
-      items.sort(function (a, b) {
-        return a.itemType - b.itemType;
-      });
+      items.sort(
+        /**
+         * Sorts potions by item type for consistent belt placement.
+         * @param {ItemUnit} a - First potion.
+         * @param {ItemUnit} b - Second potion.
+         * @returns {number} Item-type comparison for sorting.
+         */
+        function (a, b) {
+          return a.itemType - b.itemType;
+        }
+      );
 
       while (items.length) {
         item = items.shift();
@@ -2163,11 +2319,19 @@ var Town = {
     return true;
   },
 
+  /**
+   * Sorts items in the inventory using the configured ordering rules.
+   * @returns {boolean} Whether inventory sorting completed.
+   */
   sortInventory: function () {
     Storage.Inventory.SortItems(Config.ItemsSortedFromLeft, Config.ItemsSortedFromRight);
     return true;
   },
 
+  /**
+   * Sorts items in the stash.
+   * @returns {boolean} Whether stash sorting completed.
+   */
   sortStash: function () {
     Storage.Stash.SortItems();
     return true;
@@ -2175,6 +2339,10 @@ var Town = {
 
   act: [{}, {}, {}, {}, {}],
 
+  /**
+   * Initializes coordinates for services and interaction spots in the current act.
+   * @returns {boolean} Whether initialization completed.
+   */
   initialize: function () {
     //print("Initialize town " + me.act);
 
@@ -2267,6 +2435,11 @@ var Town = {
     return true;
   },
 
+  /**
+   * Moves to a named town service or location, retrying the movement when needed.
+   * @param {string} spot - NPC name or configured town spot key.
+   * @returns {boolean} Whether the destination was reached.
+   */
   move: function (spot) {
     if (!me.inTown) {
       this.goToTown();
@@ -2298,6 +2471,11 @@ var Town = {
     return false;
   },
 
+  /**
+   * Moves to and verifies a configured town location.
+   * @param {string} spot - NPC name or configured town spot key.
+   * @returns {boolean} Whether the destination was reached.
+   */
   moveToSpot: function (spot) {
     if (!this.act[me.act - 1].hasOwnProperty("spot") || !this.act[me.act - 1].spot.hasOwnProperty(spot)) {
       return false;
@@ -2366,6 +2544,13 @@ var Town = {
     return false;
   },
 
+  /**
+   * Enters town and optionally travels to another act by waypoint.
+   * @param {number} [act] - Destination act, from 1 through 5.
+   * @param {boolean} [wpmenu] - Waypoint-menu option passed to the waypoint helper.
+   * @returns {boolean} Whether the requested town was reached.
+   * @throws {Error} If portal travel, act selection, or waypoint travel fails.
+   */
   goToTown: function (act, wpmenu) {
     if (!me.inTown) {
       if (!Pather.makePortal()) {
@@ -2411,8 +2596,9 @@ var Town = {
   },
 
   /**
-   * @param {boolean} [repair] 
-   * @returns {boolean}
+   * Initiates town chores and returns to the original area and act.
+   * @param {boolean} [repair=false] - Whether to force repairs during the visit.
+   * @returns {boolean} Whether the town visit and return trip completed.
    */
   visitTown: function (repair = false) {
     if (me.inTown) {

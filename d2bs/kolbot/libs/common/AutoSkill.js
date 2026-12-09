@@ -29,7 +29,7 @@ var AutoSkill = new function () {
    */
 
   this.needPreReq = function (skillid) { // A function to return false if have all prereqs or a skill if not
-    for (let t = 183; t >= 181; t--) { // A loop to go through each reqskill
+    for (let t = 183; t >= 181; t -= 1) { // A loop to go through each reqskill
       const preReq = (getBaseStat("skills", skillid, t)); // Check ReqSkills
 
       if (preReq > 0 && preReq < 356 && !me.getSkill(preReq, 0)) {

@@ -4,12 +4,20 @@
  * @desc      Handle player prebuff sequence
  */
 
+/**
+ * Manages player prebuffs, summons, and enchantment.
+ */
 var Precast = new function () {
   this.haveCTA = -1;
   this.BODuration = 0;
   this.BOTick = 0;
   this.bestSlot = {};
 
+  /**
+   * Casts Battle Command and Battle Orders from Call to Arms when available.
+   * @param {boolean} [force=false] - Whether to cast even if Battle Orders is active.
+   * @returns {boolean} Whether CTA buffs are active or were cast.
+   */
   this.precastCTA = function (force) {
     if (!force && me.getState(32)) {
       return true;
@@ -20,7 +28,7 @@ var Precast = new function () {
     }
 
     if (this.checkCTA()) {
-      var slot = me.weaponswitch;
+      const slot = me.weaponswitch;
 
       Attack.weaponSwitch(this.haveCTA);
       Skill.cast(155, 0); // Battle Command
@@ -37,14 +45,19 @@ var Precast = new function () {
     return false;
   };
 
+  /**
+   * Selects the weapon slot that provides the highest level for a skill.
+   * The result is cached for each skill ID.
+   * @param {number} skillId - Skill ID.
+   * @returns {number} Weapon slot to use.
+   */
   this.getBetterSlot = function (skillId) {
     if (this.bestSlot[skillId] !== undefined) {
       return this.bestSlot[skillId];
     }
 
-    var item, classid, skillTab,
-      sumCurr = 0,
-      sumSwap = 0;
+    let classid;
+    let skillTab;
 
     switch (skillId) {
     case 40: // Frozen Armor
@@ -102,7 +115,10 @@ var Precast = new function () {
       return me.weaponswitch;
     }
 
-    item = me.getItem();
+    let sumCurr = 0;
+    let sumSwap = 0;
+
+    const item = me.getItem();
 
     if (item) {
       do {
@@ -133,8 +149,13 @@ var Precast = new function () {
     return this.bestSlot[skillId];
   };
 
+  /**
+   * Switches to the best weapon slot (which grants more +skills) and casts a skill.
+   * @param {number} skillId - Skill ID to cast.
+   * @returns {boolean} Whether the cast attempt completed.
+   */
   this.precastSkill = function (skillId) {
-    var swap = me.weaponswitch;
+    const swap = me.weaponswitch;
 
     Attack.weaponSwitch(this.getBetterSlot(skillId));
     Skill.cast(skillId, 0);
@@ -143,8 +164,13 @@ var Precast = new function () {
     return true;
   };
 
+  /**
+   * Casts the configured prebuffs and summons for the player's class.
+   * @param {boolean} [force=false] - Whether to recast buffs that are already active.
+   * @returns {void}
+   */
   this.doPrecast = function (force) {
-    var buffSummons = false;
+    let buffSummons = false;
 
     // Force BO 30 seconds before it expires
     this.precastCTA(!me.getState(32) || force || (getTickCount() - this.BOTick >= this.BODuration - 30000));
@@ -216,7 +242,7 @@ var Precast = new function () {
       break;
     case 4: // Barbarian - TODO: BO duration
       if (!me.getState(32) || !me.getState(51) || !me.getState(26) || force) {
-        var swap = me.weaponswitch;
+        const swap = me.weaponswitch;
 
         Attack.weaponSwitch(this.getBetterSlot(149));
 
@@ -358,14 +384,16 @@ var Precast = new function () {
     Attack.weaponSwitch(Attack.getPrimarySlot());
   };
 
+  /**
+   * Finds and caches the weapon slot containing Call to Arms.
+   * @returns {boolean} Whether Call to Arms was found or was already cached.
+   */
   this.checkCTA = function () {
-    var item;
-
     if (this.haveCTA > -1) {
       return true;
     }
 
-    item = me.getItem(-1, 1);
+    const item = me.getItem(-1, 1);
 
     if (item) {
       do {
@@ -389,12 +417,18 @@ var Precast = new function () {
     return false;
   };
 
+  /**
+   * Summons minions of the requested skill until the configured count is reached.
+   * @param {number} skillId - Summoning skill ID.
+   * @returns {boolean} Whether at least one minion was summoned.
+   */
   this.summon = function (skillId) {
     if (!me.getSkill(skillId, 1)) {
       return false;
     }
 
-    var minion, rv, count = 1;
+    let minion;
+    let count = 1;
 
     switch (skillId) {
     case 32: // Valkyrie
@@ -445,6 +479,8 @@ var Precast = new function () {
       break;
     }
 
+    let rv;
+
     while (me.getMinionCount(minion) < count) {
       rv = true;
 
@@ -455,13 +491,18 @@ var Precast = new function () {
     return !!rv;
   };
 
+  /**
+   * Casts Enchant on nearby party members and their minions.
+   * @returns {boolean} Whether the enchant pass completed.
+   */
   this.enchant = function () {
-    var unit, slot = me.weaponswitch, chanted = [];
+    const chanted = [];
+    const slot = me.weaponswitch;
 
     Attack.weaponSwitch(this.getBetterSlot(52));
 
     // Player
-    unit = getUnit(0);
+    let unit = getUnit(0);
 
     if (unit) {
       do {
