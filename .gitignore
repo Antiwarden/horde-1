@@ -11,15 +11,14 @@
 node_modules/
 
 # Do not track user generated data
+d2bs/kolbot/libs/horde/settings/BlizzardError/**/**
 d2bs/kolbot/libs/horde/settings/*.dat
 d2bs/kolbot/libs/horde/tools/*.dat
 d2bs/kolbot/data/secure/*.txt
 d2bs/kolbot/data/*.json
-d2bs/kolbot/logs/*.json
-d2bs/kolbot/logs/*.txt
 d2bs/kolbot/logs/**/**
 d2bs/kolbot/mules/**/*.txt
-d2bs/logs/*.log
+d2bs/logs/**
 d2bs/kolbot/libs/manualplay/config/*.*.js
 d2bs/kolbot/libs/config/*.*.js
 data/
