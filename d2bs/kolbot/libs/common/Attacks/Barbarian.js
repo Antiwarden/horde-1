@@ -6,7 +6,7 @@
 
 var ClassAttack = {
   doAttack: function (unit, preattack) {
-    var needRepair = Town.needRepair();
+    const needRepair = Town.needRepair();
 
     if ((Config.MercWatch && Town.needMerc()) || needRepair.length > 0) {
       Town.visitTown(!!needRepair.length);
@@ -28,15 +28,9 @@ var ClassAttack = {
       return 1;
     }
 
-    var index, attackSkill = -1;
+    const index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
 
-    index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
-
-    if (Attack.getCustomAttack(unit)) {
-      attackSkill = Attack.getCustomAttack(unit)[0];
-    } else {
-      attackSkill = Config.AttackSkill[index];
-    }
+    let attackSkill = Attack.getCustomAttack(unit) ? Attack.getCustomAttack(unit)[0] : Config.AttackSkill[index];
 
     if (!Attack.checkResist(unit, attackSkill)) {
       attackSkill = -1;
@@ -59,12 +53,10 @@ var ClassAttack = {
   },
 
   afterAttack: function (pickit) {
-    var needRepair;
-
     Misc.unShift();
     Precast.doPrecast(false);
 
-    needRepair = Town.needRepair();
+    const needRepair = Town.needRepair();
 
     // Repair check
     if (needRepair && needRepair.length > 0) {
@@ -77,8 +69,6 @@ var ClassAttack = {
   },
 
   doCast: function (unit, attackSkill) {
-    var walk;
-
     if (attackSkill < 0) {
       return 2;
     }
@@ -102,7 +92,7 @@ var ClassAttack = {
       }
 
       if (Math.round(getDistance(me, unit)) > Skill.getRange(attackSkill) || checkCollision(me, unit, 0x4)) {
-        walk = Skill.getRange(attackSkill) < 4 && getDistance(me, unit) < 10 && !checkCollision(me, unit, 0x1);
+        const walk = Skill.getRange(attackSkill) < 4 && getDistance(me, unit) < 10 && !checkCollision(me, unit, 0x1);
 
         if (!Attack.getIntoPosition(unit, Skill.getRange(attackSkill), 0x4, walk)) {
           return 0;
@@ -122,18 +112,17 @@ var ClassAttack = {
       return true;
     }
 
-    var i, coords;
-    var angle, angles = [180, 175, -175, 170, -170, 165, -165, 150, -150, 135, -135, 45, -45, 90, -90];
+    const angles = [180, 175, -175, 170, -170, 165, -165, 150, -150, 135, -135, 45, -45, 90, -90];
 
     if (unit.spectype & 0x7) {
       angles.unshift(120);
     }
 
     //me.runwalk = 0;
-    angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI);
+    const angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI);
 
-    for (i = 0; i < angles.length; i += 1) { // get a better spot
-      coords = [
+    for (let i = 0; i < angles.length; i += 1) { // get a better spot
+      const coords = [
         Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * 4 + unit.x),
         Math.round((Math.sin((angle + angles[i]) * Math.PI / 180)) * 4 + unit.y)
       ];
@@ -151,9 +140,7 @@ var ClassAttack = {
   },
 
   checkCloseMonsters: function (range) {
-    var monster;
-
-    monster = getUnit(1);
+    const monster = getUnit(1);
 
     if (monster) {
       do {
@@ -179,14 +166,15 @@ var ClassAttack = {
       return false;
     }
 
-    var i, j, tick, corpse, orgX, orgY, retry,
-      corpseList = [];
+    const orgX = me.x;
+    const orgY = me.y;
 
-    orgX = me.x;
-    orgY = me.y;
+    const corpseList = [];
+    let corpse;
+    let retry;
 
     MainLoop:
-    for (i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       corpse = getUnit(1);
 
       if (corpse) {
@@ -227,10 +215,10 @@ var ClassAttack = {
           }
 
           CorpseLoop:
-          for (j = 0; j < 3; j += 1) {
+          for (let j = 0; j < 3; j += 1) {
             Skill.cast(142, 0, corpse);
 
-            tick = getTickCount();
+            const tick = getTickCount();
 
             while (getTickCount() - tick < 1000) {
               if (corpse.getState(118)) {

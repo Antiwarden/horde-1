@@ -10,9 +10,7 @@ var ClassAttack = {
   curseState: [],
 
   initCurses: function () {
-    var i;
-
-    for (i = 0; i < Config.Curse.length; i += 1) {
+    for (let i = 0; i < Config.Curse.length; i += 1) {
       switch (Config.Curse[i]) {
       case 0: // Nothing
         this.curseState[i] = 0;
@@ -70,13 +68,8 @@ var ClassAttack = {
   },
 
   doAttack: function (unit, preattack) {
-    if (!this.cursesSet) {
-      this.initCurses();
-    }
-
-    if (Config.MercWatch && Town.needMerc()) {
-      Town.visitTown();
-    }
+    !this.cursesSet && this.initCurses();
+    Config.MercWatch && Town.needMerc() && Town.visitTown();
 
     if (preattack
       && Config.AttackSkill[0] > 0
@@ -96,12 +89,7 @@ var ClassAttack = {
       return 1;
     }
 
-    var index, checkSkill, result,
-      mercRevive = 0,
-      timedSkill = -1,
-      untimedSkill = -1;
-
-    index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
+    const index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
 
     if (Config.Curse[0] > 0
       && this.isCursable(unit)
@@ -135,12 +123,11 @@ var ClassAttack = {
       return 1;
     }
 
+    let timedSkill = -1;
+    let untimedSkill = -1;
+
     // Get timed skill
-    if (Attack.getCustomAttack(unit)) {
-      checkSkill = Attack.getCustomAttack(unit)[0];
-    } else {
-      checkSkill = Config.AttackSkill[index];
-    }
+    let checkSkill = Attack.getCustomAttack(unit) ? Attack.getCustomAttack(unit)[0] : Config.AttackSkill[index];
 
     if (Attack.checkResist(unit, checkSkill)) {
       timedSkill = checkSkill;
@@ -152,11 +139,7 @@ var ClassAttack = {
     }
 
     // Get untimed skill
-    if (Attack.getCustomAttack(unit)) {
-      checkSkill = Attack.getCustomAttack(unit)[1];
-    } else {
-      checkSkill = Config.AttackSkill[index + 1];
-    }
+    checkSkill = Attack.getCustomAttack(unit) ? Attack.getCustomAttack(unit)[1] : Config.AttackSkill[index + 1];
 
     if (Attack.checkResist(unit, checkSkill)) {
       untimedSkill = checkSkill;
@@ -183,7 +166,9 @@ var ClassAttack = {
       untimedSkill = Config.LowManaSkill[1];
     }
 
-    result = this.doCast(unit, timedSkill, untimedSkill);
+    const result = this.doCast(unit, timedSkill, untimedSkill);
+
+    let mercRevive = 0;
 
     if (result === 1) {
       if (Config.ActiveSummon) {
@@ -234,8 +219,6 @@ var ClassAttack = {
 
   // Returns: 0 - fail, 1 - success, 2 - no valid attack skills
   doCast: function (unit, timedSkill, untimedSkill) {
-    var i, walk;
-
     // No valid skills can be found
     if (timedSkill < 0 && untimedSkill < 0) {
       return 2;
@@ -247,6 +230,8 @@ var ClassAttack = {
         this.explodeCorpses(unit);
       }
     }
+
+    let walk;
 
     if (timedSkill > -1 && (!me.getState(121) || !Skill.isTimed(timedSkill))) {
       switch (timedSkill) {
@@ -317,7 +302,7 @@ var ClassAttack = {
       return 1;
     }
 
-    for (i = 0; i < 25; i += 1) {
+    for (let i = 0; i < 25; i += 1) {
       if (!me.getState(121)) {
         break;
       }
@@ -355,11 +340,13 @@ var ClassAttack = {
   },
 
   raiseArmy: function (range) {
-    var i, tick, count, corpse, corpseList, skill, maxSkeletons, maxMages, maxRevives;
-
+    let skill;
+    
     if (!range) {
       range = 25;
     }
+
+    let maxSkeletons;
 
     if (Config.Skeletons === "max") {
       skill = me.getSkill(70, 1);
@@ -368,12 +355,16 @@ var ClassAttack = {
       maxSkeletons = Config.Skeletons;
     }
 
+    let maxMages;
+
     if (Config.SkeletonMages === "max") {
       skill = me.getSkill(80, 1);
       maxMages = skill < 4 ? skill : (Math.floor(skill / 3) + 2);
     } else {
       maxMages = Config.SkeletonMages;
     }
+
+    let maxRevives;
 
     if (Config.Revives === "max") {
       skill = me.getSkill(95, 1);
@@ -382,9 +373,9 @@ var ClassAttack = {
       maxRevives = Config.Revives;
     }
 
-    for (i = 0; i < 3; i += 1) {
-      corpse = getUnit(1, -1, 12);
-      corpseList = [];
+    for (let i = 0; i < 3; i += 1) {
+      const corpseList = [];
+      let corpse = getUnit(1, -1, 12);
 
       if (corpse) {
         do {
@@ -403,31 +394,33 @@ var ClassAttack = {
             return false;
           }
 
-          count = me.getMinionCount(4);
-          tick = getTickCount();
+          const skellyCount = me.getMinionCount(4);
+          const skellyTick = getTickCount();
 
-          while (getTickCount() - tick < 200) {
-            if (me.getMinionCount(4) > count) {
+          while (getTickCount() - skellyTick < 200) {
+            if (me.getMinionCount(4) > skellyCount) {
               break;
             }
 
             delay(10);
           }
+
         } else if (me.getMinionCount(5) < maxMages) {
           if (!Skill.cast(80, 0, corpse)) {
             return false;
           }
 
-          count = me.getMinionCount(5);
-          tick = getTickCount();
+          const magesCount = me.getMinionCount(5);
+          const magesTick = getTickCount();
 
-          while (getTickCount() - tick < 200) {
-            if (me.getMinionCount(5) > count) {
+          while (getTickCount() - mageTick < 200) {
+            if (me.getMinionCount(5) > magesCount) {
               break;
             }
 
             delay(10);
           }
+
         } else if (me.getMinionCount(6) < maxRevives) {
           if (this.checkCorpse(corpse, true)) {
             print("Reviving " + corpse.name);
@@ -436,17 +429,18 @@ var ClassAttack = {
               return false;
             }
 
-            count = me.getMinionCount(6);
-            tick = getTickCount();
+            const revivesCount = me.getMinionCount(6);
+            const revivesTick = getTickCount();
 
             while (getTickCount() - tick < 200) {
-              if (me.getMinionCount(6) > count) {
+              if (me.getMinionCount(6) > revivesCount) {
                 break;
               }
 
               delay(10);
             }
           }
+
         } else {
           return true;
         }
@@ -461,10 +455,10 @@ var ClassAttack = {
       return false;
     }
 
-    var i,
-      corpseList = [],
-      range = Math.floor((me.getSkill(Config.ExplodeCorpses, 1) + 7) / 3),
-      corpse = getUnit(1, -1, 12);
+    const range = Math.floor((me.getSkill(Config.ExplodeCorpses, 1) + 7) / 3);
+
+    let corpseList = [];
+    let corpse = getUnit(1, -1, 12);
 
     if (corpse) {
       do {
@@ -500,7 +494,7 @@ var ClassAttack = {
       } else {
         // We are a Summoner Necro, we should conserve corpses
         // only blow 2 at a time so we can check for needed re-summons
-        for (i = 0; i <= 1; i += 1) {
+        for (let i = 0; i <= 1; i += 1) {
           if (corpseList.length > 0) {
             corpse = corpseList.shift();
 
@@ -522,7 +516,7 @@ var ClassAttack = {
   },
 
   checkCorpseNearMonster: function (monster, range) {
-    var corpse = getUnit(1, -1, 12);
+    const corpse = getUnit(1, -1, 12);
 
     // Assume CorpseExplosion if no range specified
     if (range === undefined) {
@@ -549,8 +543,8 @@ var ClassAttack = {
       revive = false;
     }
 
-    var baseId = getBaseStat("monstats", unit.classid, "baseid"),
-      badList = [312, 571];
+    const baseId = getBaseStat("monstats", unit.classid, "baseid");
+    const badList = [312, 571];
 
     if (revive && (
       (unit.spectype & 0x7)

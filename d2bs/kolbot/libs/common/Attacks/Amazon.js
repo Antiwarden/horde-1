@@ -9,7 +9,7 @@ var ClassAttack = {
   lightFuryTick: 0,
 
   doAttack: function (unit, preattack) {
-    var needRepair = Town.needRepair();
+    const needRepair = Town.needRepair();
 
     if ((Config.MercWatch && Town.needMerc()) || needRepair.length > 0) {
       Town.visitTown(!!needRepair.length);
@@ -31,19 +31,13 @@ var ClassAttack = {
       return 1;
     }
 
-    var index, checkSkill, result,
-      mercRevive = 0,
-      timedSkill = -1,
-      untimedSkill = -1;
+    const index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
+    
+    let timedSkill = -1;
+    let untimedSkill = -1;
 
-    index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
-
-    // Get timed skill
-    if (Attack.getCustomAttack(unit)) {
-      checkSkill = Attack.getCustomAttack(unit)[0];
-    } else {
-      checkSkill = Config.AttackSkill[index];
-    }
+    // get timed skill
+    let checkSkill = Attack.getCustomAttack(unit) ? Attack.getCustomAttack(unit)[0] : Config.AttackSkill[index];
 
     if (Attack.checkResist(unit, checkSkill)) {
       timedSkill = checkSkill;
@@ -54,12 +48,8 @@ var ClassAttack = {
       timedSkill = Config.AttackSkill[5];
     }
 
-    // Get untimed skill
-    if (Attack.getCustomAttack(unit)) {
-      checkSkill = Attack.getCustomAttack(unit)[1];
-    } else {
-      checkSkill = Config.AttackSkill[index + 1];
-    }
+    // get untimed skill
+    checkSkill = Attack.getCustomAttack(unit) ? Attack.getCustomAttack(unit)[1] : Config.AttackSkill[index + 1];
 
     if (Attack.checkResist(unit, checkSkill)) {
       untimedSkill = checkSkill;
@@ -86,7 +76,9 @@ var ClassAttack = {
       untimedSkill = Config.LowManaSkill[1];
     }
 
-    result = this.doCast(unit, timedSkill, untimedSkill);
+    const result = this.doCast(unit, timedSkill, untimedSkill);
+
+    let mercRevive = 0;
 
     if (result === 2
       && Config.TeleStomp
@@ -116,12 +108,10 @@ var ClassAttack = {
   },
 
   afterAttack: function () {
-    var needRepair;
-
     Misc.unShift();
     Precast.doPrecast(false);
 
-    needRepair = Town.needRepair();
+    const needRepair = Town.needRepair();
 
     // Repair check, mainly to restock arrows
     if (needRepair && needRepair.length > 0) {
@@ -133,8 +123,6 @@ var ClassAttack = {
 
   // Returns: 0 - fail, 1 - success, 2 - no valid attack skills
   doCast: function (unit, timedSkill, untimedSkill) {
-    var i, walk;
-
     // No valid skills can be found
     if (timedSkill < 0 && untimedSkill < 0) {
       return 2;
@@ -157,6 +145,8 @@ var ClassAttack = {
         break;
       }
     }
+
+    let walk;
 
     if (timedSkill > -1 && (!me.getState(121) || !Skill.isTimed(timedSkill))) {
       switch (timedSkill) {
@@ -219,7 +209,7 @@ var ClassAttack = {
       return 1;
     }
 
-    for (i = 0; i < 25; i += 1) {
+    for (let i = 0; i < 25; i += 1) {
       if (!me.getState(121)) {
         break;
       }

@@ -29,12 +29,7 @@ var ClassAttack = {
       return 1;
     }
 
-    var index, checkTraps, checkSkill, result,
-      mercRevive = 0,
-      timedSkill = -1,
-      untimedSkill = -1;
-
-    index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
+    const index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
 
     // Cloak of Shadows (Aggressive)
     // can't be cast again until previous one runs out
@@ -52,7 +47,7 @@ var ClassAttack = {
       }
     }
 
-    checkTraps = this.checkTraps(unit);
+    const checkTraps = this.checkTraps(unit);
 
     if (checkTraps) {
       if (Math.round(getDistance(me, unit)) > this.trapRange || checkCollision(me, unit, 0x4)) {
@@ -79,12 +74,11 @@ var ClassAttack = {
       Skill.cast(264, 0);
     }
 
-    // Get timed skill
-    if (Attack.getCustomAttack(unit)) {
-      checkSkill = Attack.getCustomAttack(unit)[0];
-    } else {
-      checkSkill = Config.AttackSkill[index];
-    }
+    let timedSkill = -1;
+    let untimedSkill = -1;
+
+    // get timed skill
+    let checkSkill = Attack.getCustomAttack(unit) ? Attack.getCustomAttack(unit)[0] : Config.AttackSkill[index];
 
     if (Attack.checkResist(unit, checkSkill)) {
       timedSkill = checkSkill;
@@ -96,11 +90,7 @@ var ClassAttack = {
     }
 
     // Get untimed skill
-    if (Attack.getCustomAttack(unit)) {
-      checkSkill = Attack.getCustomAttack(unit)[1];
-    } else {
-      checkSkill = Config.AttackSkill[index + 1];
-    }
+    checkSkill = Attack.getCustomAttack(unit) ? Attack.getCustomAttack(unit)[1] : Config.AttackSkill[index + 1];
 
     if (Attack.checkResist(unit, checkSkill)) {
       untimedSkill = checkSkill;
@@ -127,7 +117,9 @@ var ClassAttack = {
       untimedSkill = Config.LowManaSkill[1];
     }
 
-    result = this.doCast(unit, timedSkill, untimedSkill);
+    const result = this.doCast(unit, timedSkill, untimedSkill);
+
+    let mercRevive = 0;
 
     if (result === 2
       && Config.TeleStomp
@@ -163,12 +155,12 @@ var ClassAttack = {
 
   // Returns: 0 - fail, 1 - success, 2 - no valid attack skills
   doCast: function (unit, timedSkill, untimedSkill) {
-    var i, walk;
-
     // No valid skills can be found
     if (timedSkill < 0 && untimedSkill < 0) {
       return 2;
     }
+
+    let walk;
 
     if (timedSkill > -1 && (!me.getState(121) || !Skill.isTimed(timedSkill))) {
       switch (timedSkill) {
@@ -227,7 +219,7 @@ var ClassAttack = {
       return 1;
     }
 
-    for (i = 0; i < 25; i += 1) {
+    for (let i = 0; i < 25; i += 1) {
       if (!me.getState(121)) {
         break;
       }
@@ -256,13 +248,11 @@ var ClassAttack = {
   },
 
   placeTraps: function (unit, amount) {
-    var i, j,
-      traps = 0;
-
     this.lastTrapPos = { x: unit.x, y: unit.y };
+    let traps = 0;
 
-    for (i = -1; i <= 1; i += 1) {
-      for (j = -1; j <= 1; j += 1) {
+    for (let i = -1; i <= 1; i += 1) {
+      for (let j = -1; j <= 1; j += 1) {
         if (Math.abs(i) === Math.abs(j)) { // used for X formation
           // unit can be an object with x, y props too, that's why having "mode" prop is checked
           if (traps >= amount
@@ -301,19 +291,18 @@ var ClassAttack = {
       return true;
     }
 
-    var i, coords;
-    var angle, angles = [180, 175, -175, 170, -170, 165, -165, 150, -150, 135, -135, 45, -45, 90, -90];
+    const angles = [180, 175, -175, 170, -170, 165, -165, 150, -150, 135, -135, 45, -45, 90, -90];
 
     if (unit.spectype & 0x7) {
       angles.unshift(120);
     }
 
     me.runwalk = me.gametype;
-    angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI);
+    const angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI);
 
     // get a better spot
-    for (i = 0; i < angles.length; i += 1) {
-      coords = [
+    for (let i = 0; i < angles.length; i += 1) {
+      const coords = [
         Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * 4 + unit.x),
         Math.round((Math.sin((angle + angles[i]) * Math.PI / 180)) * 4 + unit.y)
       ];

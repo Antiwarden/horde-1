@@ -27,12 +27,10 @@ var ClassAttack = {
       return 1;
     }
 
-    var index, result,
-      mercRevive = 0,
-      attackSkill = -1,
-      aura = -1;
+    let attackSkill = -1;
+    let aura = -1;
 
-    index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
+    const index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
 
     if (Attack.getCustomAttack(unit)) {
       attackSkill = Attack.getCustomAttack(unit)[0];
@@ -64,7 +62,9 @@ var ClassAttack = {
       aura = Config.LowManaSkill[1];
     }
 
-    result = this.doCast(unit, attackSkill, aura);
+    const result = this.doCast(unit, attackSkill, aura);
+
+    let mercRevive = 0;
 
     if (result === 2
       && Config.TeleStomp
@@ -106,8 +106,6 @@ var ClassAttack = {
   },
 
   doCast: function (unit, attackSkill, aura) {
-    var i, walk;
-
     if (attackSkill < 0) {
       return 2;
     }
@@ -150,7 +148,7 @@ var ClassAttack = {
         Skill.setSkill(aura, 0);
       }
 
-      for (i = 0; i < 3; i += 1) {
+      for (let i = 0; i < 3; i += 1) {
         Skill.cast(attackSkill, Skill.getHand(attackSkill), unit);
 
         if (!Attack.checkMonster(unit) || getDistance(me, unit) > 9 || unit.type === 0) {
@@ -209,7 +207,7 @@ var ClassAttack = {
       }
 
       if (Math.floor(getDistance(me, unit)) > Skill.getRange(attackSkill) || checkCollision(me, unit, 0x4)) {
-        walk = attackSkill !== 97
+        const walk = attackSkill !== 97
           && Skill.getRange(attackSkill) < 4
           && getDistance(me, unit) < 10
           && !checkCollision(me, unit, 0x1);
@@ -231,7 +229,7 @@ var ClassAttack = {
       return 1;
     }
 
-    for (i = 0; i < 25; i += 1) {
+    for (let i = 0; i < 25; i += 1) {
       if (!me.getState(121)) {
         break;
       }
@@ -243,12 +241,11 @@ var ClassAttack = {
   },
 
   dollAvoid: function (unit) {
-    var i, cx, cy,
-      distance = 14;
+    const distance = 14;
 
-    for (i = 0; i < 2 * Math.PI; i += Math.PI / 6) {
-      cx = Math.round(Math.cos(i) * distance);
-      cy = Math.round(Math.sin(i) * distance);
+    for (let i = 0; i < 2 * Math.PI; i += Math.PI / 6) {
+      const cx = Math.round(Math.cos(i) * distance);
+      const cy = Math.round(Math.sin(i) * distance);
 
       if (Attack.validSpot(unit.x + cx, unit.y + cy)) {
         return Pather.moveTo(unit.x + cx, unit.y + cy);
@@ -259,14 +256,16 @@ var ClassAttack = {
   },
 
   getHammerPosition: function (unit) {
-    var i, x, y, positions, check,
-      baseId = getBaseStat("monstats", unit.classid, "baseid"),
-      size = getBaseStat("monstats2", baseId, "sizex");
+    const baseId = getBaseStat("monstats", unit.classid, "baseid");
+    let size = getBaseStat("monstats2", baseId, "sizex");
 
     // in case base stat returns something outrageous
     if (typeof size !== "number" || size < 1 || size > 3) {
       size = 3;
     }
+
+    let x, y;
+    let positions;
 
     switch (unit.type) {
     case 0: // Player
@@ -299,14 +298,14 @@ var ClassAttack = {
       break;
     }
 
-    for (i = 0; i < positions.length; i += 1) {
+    for (let i = 0; i < positions.length; i += 1) {
       if (getDistance(me, positions[i][0], positions[i][1]) < 1) {
         return true;
       }
     }
 
-    for (i = 0; i < positions.length; i += 1) {
-      check = {
+    for (let i = 0; i < positions.length; i += 1) {
+      const check = {
         x: positions[i][0],
         y: positions[i][1]
       };
@@ -322,16 +321,9 @@ var ClassAttack = {
   },
 
   reposition: function (x, y) {
-    var i;
-
     if (Math.round(getDistance(me, x, y) > 0)) {
       if (Pather.teleport && !me.inTown && me.getStat(97, 54)) {
-        if (getDistance(me, x, y) > 40) {
-          Pather.moveTo(x, y);
-        } else {
-          Pather.teleportTo(x, y, 3);
-        }
-        
+        getDistance(me, x, y) > 40 ? Pather.moveTo(x, y) : Pather.teleport(x, y, 3);
       } else {
         Misc.click(0, 0, x, y);
         delay(200);

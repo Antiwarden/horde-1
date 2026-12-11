@@ -31,11 +31,6 @@ var ClassAttack = {
       return 1;
     }
 
-    var index, staticRange, checkSkill, result,
-      mercRevive = 0,
-      timedSkill = -1,
-      untimedSkill = -1;
-
     // Static Field
     if (Config.CastStatic < 100
       && me.getSkill(42, 1)
@@ -62,7 +57,7 @@ var ClassAttack = {
 
         return 0;
       }) && Math.round(unit.hp * 100 / unit.hpmax) > Config.CastStatic) {
-      staticRange = Math.floor((me.getSkill(42, 1) + 4) * 2 / 3);
+      const staticRange = Math.floor((me.getSkill(42, 1) + 4) * 2 / 3);
 
       while (!me.dead
         && Math.round(unit.hp * 100 / unit.hpmax) > Config.CastStatic
@@ -80,14 +75,13 @@ var ClassAttack = {
       }
     }
 
-    index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
+    let timedSkill = -1;
+    let untimedSkill = -1;
+
+    const index = ((unit.spectype & 0x7) || unit.type === 0) ? 1 : 3;
 
     // Get timed skill
-    if (Attack.getCustomAttack(unit)) {
-      checkSkill = Attack.getCustomAttack(unit)[0];
-    } else {
-      checkSkill = Config.AttackSkill[index];
-    }
+    let checkSkill = Attack.getCustomAttack(unit) ? Attack.getCustomAttack(unit)[0] : Config.AttackSkill[index];
 
     if (Attack.checkResist(unit, checkSkill)
       && ([56, 59].indexOf(checkSkill) === -1 || Attack.validSpot(unit.x, unit.y))
@@ -101,11 +95,7 @@ var ClassAttack = {
     }
 
     // Get untimed skill
-    if (Attack.getCustomAttack(unit)) {
-      checkSkill = Attack.getCustomAttack(unit)[1];
-    } else {
-      checkSkill = Config.AttackSkill[index + 1];
-    }
+    checkSkill = Attack.getCustomAttack(unit) ? Attack.getCustomAttack(unit)[1] : Config.AttackSkill[index + 1];
 
     if (Attack.checkResist(unit, checkSkill)
       && ([56, 59].indexOf(checkSkill) === -1 || Attack.validSpot(unit.x, unit.y))
@@ -134,7 +124,9 @@ var ClassAttack = {
       untimedSkill = Config.LowManaSkill[1];
     }
 
-    result = this.doCast(unit, timedSkill, untimedSkill);
+    const result = this.doCast(unit, timedSkill, untimedSkill);
+
+    let mercRevive = 0;
 
     if (result === 2
       && Config.TeleStomp
@@ -170,12 +162,12 @@ var ClassAttack = {
 
   // Returns: 0 - fail, 1 - success, 2 - no valid attack skills
   doCast: function (unit, timedSkill, untimedSkill) {
-    var i, walk;
-
     // No valid skills can be found
     if (timedSkill < 0 && untimedSkill < 0) {
       return 2;
     }
+
+    let walk;
 
     if (timedSkill > -1 && (!me.getState(121) || !Skill.isTimed(timedSkill))) {
       if (Skill.getRange(timedSkill) < 4 && !Attack.validSpot(unit.x, unit.y)) {
@@ -219,7 +211,7 @@ var ClassAttack = {
       return 1;
     }
 
-    for (i = 0; i < 25; i += 1) {
+    for (let i = 0; i < 25; i += 1) {
       if (!me.getState(121)) {
         break;
       }
