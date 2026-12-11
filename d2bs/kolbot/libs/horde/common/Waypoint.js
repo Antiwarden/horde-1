@@ -295,7 +295,8 @@ var Waypoint = {
   },
 
   giveWaypoints: function () {
-    print("[ÿc2Start giveWaypointsÿc0] :: Start sharing Waypoints");
+    print("[ÿc2Start giveWaypointsÿc0] ::");
+    const start = getTickCount();
 
     // eslint-disable-next-line prefer-const
     for (let i in this.waypointsToShare) {
@@ -387,7 +388,7 @@ var Waypoint = {
       }
     }
 
-    print("[ÿc1End giveWaypointsÿc0] :: Done sharing Waypoints");
+    print("[ÿc1End giveWaypointsÿc0] ::  ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 
   /**
@@ -413,7 +414,8 @@ var Waypoint = {
   },
 
   receiveWaypoints: function () {
-    print("[ÿc2Start receiveWaypointsÿc0] :: Start receiving Waypoints");
+    print("[ÿc2Start receiveWaypointsÿc0] ::");
+    const start = getTickCount();
     
     if (this.waypointsToReceive.length > 0) {
       print("[ÿc9Waypoint.jsÿc0] :: Need " + this.waypointsToReceive.length + " Waypoint(s)");
@@ -431,7 +433,7 @@ var Waypoint = {
       delay(5000); // Allow the Waypointer Giver a moment to come back to Town.
     }
 
-    print("[ÿc1End receiveWaypointsÿc0] :: Done receiving Waypoints");
+    print("[ÿc1End receiveWaypointsÿc0] ::  ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 
   shareWaypoints: function () {

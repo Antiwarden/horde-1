@@ -75,11 +75,11 @@ var HordeTown = {
 
     if (!Party.waitSynchro("light_chores_done")) {
       HordeDebug.logCriticalError("Town.js", "light_chores_done synchro failed");
-      print("[ÿc1End doLightChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+      print("[ÿc1End doLightChoresÿc0] ::  ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       quit();
     }
 
-    print("[ÿc1End doLightChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+    print("[ÿc1End doLightChoresÿc0] ::  ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 
   doChores: function (repair = false) {
@@ -160,7 +160,7 @@ var HordeTown = {
 
     if (!Party.waitSynchro("begin_gearing")) {
       HordeDebug.logCriticalError("Town.js", "begin_gearing synchro failed");
-      print("[ÿc1End doSharingChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+      print("[ÿc1End doSharingChoresÿc0] ::  ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       quit();
     }
 
@@ -213,7 +213,7 @@ var HordeTown = {
     Town.stash(true);
     Town.clearScrolls();
 
-    print("[ÿc1End doSharingChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+    print("[ÿc1End doSharingChoresÿc0] ::  ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 
   doNoSharingChores: function (repair = false) {
@@ -274,6 +274,6 @@ var HordeTown = {
     this.goToTownWp();
     Quest.goToHighestTown(); // go back to highest town & shop
 
-    print("[ÿc1End doNoSharingChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+    print("[ÿc1End doNoSharingChoresÿc0] ::  ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
   },
 };

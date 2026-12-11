@@ -785,7 +785,8 @@ var Sharing = {
       quit();
     }
 
-    print("[ÿc2Start shareGearÿc0] :: Start sharing gear");
+    print("[ÿc2Start shareGearÿc0] ::");
+    const start = getTickCount();
 
     this.sharableGear = this.getGearToShare(fieldSharing);
     this.onReceiveProfileGearCount(me.profile, this.sharableGear.length);
@@ -883,7 +884,7 @@ var Sharing = {
       print("[ÿc2shareGearÿc0] All offers processed");
     }
 
-    print("[ÿc1End shareGearÿc0] :: Gear sharing done");
+    print("[ÿc1End shareGearÿc0] ::  ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
     this.clearGearSharingData();
 
     Pickit.pickItems();

@@ -142,7 +142,7 @@ var Town = {
 
     me.cancel();
 
-    print("[ÿc1End doChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+    print("[ÿc1End doChoresÿc0] ::  ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
     return true;
   },
 

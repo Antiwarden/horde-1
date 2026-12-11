@@ -235,7 +235,7 @@ var Container = function (name, width, height, location) {
       }
     }
 
-    print("[ÿc1End sortItemsÿc0] :: Sorting " + this.name + " done  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
+    print("[ÿc1End sortItemsÿc0] :: Sorting " + this.name + " done ÿc0- ÿc7Duration: ÿc0" + ((getTickCount() - start) / 1000).toFixed(2) + "s");
     //me.cancel();
 
     return true;
