@@ -9,15 +9,15 @@
 function radament_requirements (mfRun) {
   if (!me.getQuest(7, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("radament", "andy isn't dead");
+      HordeDebug.logUserError("radament.js", "No access to Act 2: Haven't completed Act 1 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 1
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun) {
-    HordeDebug.logUserError("radament", "not supported as mf run");
-    return Sequencer.skip; // Skip: not supported
+    HordeDebug.logUserError("radament.js", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (!mfRun && me.getQuest(9, 0)) {

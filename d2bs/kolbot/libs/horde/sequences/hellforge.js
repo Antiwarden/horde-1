@@ -8,10 +8,10 @@
 function hellforge_requirements (mfRun) {
   if (!me.getQuest(23, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("hellforge", "mephisto isn't dead");
+      HordeDebug.logUserError("hellforge.js", "No access to Act 3: Haven't completed Act 2 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Mephisto isn't dead
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun) {
@@ -123,7 +123,7 @@ function hellforge (mfRun) {
         me.cancel();
 
         if (!me.getItem(551)) {
-          HordeDebug.logScriptError("hellforge", "leader failed to get mephisto soulstone");
+          HordeDebug.logScriptError("hellforge.js", "Leader failed to get Mephisto's Soulstone");
           return Sequencer.fail;
         }
 

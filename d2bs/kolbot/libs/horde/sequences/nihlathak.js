@@ -7,21 +7,21 @@
 
 function nihlathak_requirements (mfRun) {
   if (me.gametype !== 1) {
-    HordeDebug.logUserError("nihlathak", "not supported as classic run");
-    return Sequencer.stop; // Stop: classic
+    HordeDebug.logUserError("nihlathak.js", "No access to Act 5: Character not in expansion mode");
+    return Sequencer.stop;
   }
 
   if (!me.getQuest(28, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("nihlathak", "diablo is not dead");
-      return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Diablo isn't done
+      HordeDebug.logUserError("nihlathak.js", "No access to Act 5: Haven't completed Act 4 yet");
+      return mfRun ? Sequencer.skip : Sequencer.stop;
     }
   }
 
   if (!me.getQuest(37, 1) && !me.getQuest(37, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("nihlathak", "anya is not done");
-      return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Anya isn't done
+      HordeDebug.logUserError("nihlathak.js", "No access to Nihlathak's Temple: Haven't rescued Anya yet");
+      return mfRun ? Sequencer.skip : Sequencer.stop;
     }
   }
 

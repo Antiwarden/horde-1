@@ -7,13 +7,14 @@
 
 function ancienttunnels_requirements (mfRun) {
   if (!mfRun) {
-    HordeDebug.logUserError("ancientstunnels", "ancientstunnels isn't a questing run");
+    HordeDebug.logUserError("ancienttunnels.js", "Ancient Tunnels isn't a questing run");
 
-    return Sequencer.skip; // Skip: not a questing run
+    return Sequencer.skip;
   }
 
   if (!me.getQuest(7, 0)) {
-    return Sequencer.skip; // Stop: still act 1
+    HordeDebug.logUserError("ancienttunnels.js", "No access to Act 2: Haven't completed Act 1 yet");
+    return Sequencer.skip;
   }
 
   return Sequencer.ok;

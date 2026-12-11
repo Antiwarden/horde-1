@@ -7,12 +7,13 @@
 
 function orgtorch_requirements (mfRun) {
   if (me.gametype !== 1) {
-    HordeDebug.logUserError("orgtorch", "not supported as classic run");
-    return Sequencer.stop; // Stop: classic
+    HordeDebug.logUserError("orgtorch.js", "No access to Ubers: Character not in expansion mode");
+    return Sequencer.stop;
   }
 
   if (!me.getQuest(28, 0)) {
-    return Sequencer.skip; // Stop: Diablo isn't done
+    HordeDebug.logUserError("orgtorch.js", "No access to Act 5: Haven't completed Act 4 yet");
+    return Sequencer.skip;
   }
 
   return Communication.OrgTorch.askReady() ? Sequencer.ok : Sequencer.skip;
@@ -82,14 +83,14 @@ function orgtorch (mfRun) {
           case 0:
             if ([133, 134, 135].indexOf(portal.objtype) > -1 && this.doneAreas.indexOf(portal.objtype) === -1) {
               this.doneAreas.push(portal.objtype);
-              HordeDebug.logScriptInfo("OrgTorch", "Open portal to " + portal.objtype);
+              HordeDebug.logScriptInfo("orgtorch.js", "Open portal to " + portal.objtype);
               return copyUnit(portal);
             }
 
             break;
           case 1:
             if (portal.objtype === 136) {
-              HordeDebug.logScriptInfo("OrgTorch", "Open portal to tristram");
+              HordeDebug.logScriptInfo("orgtorch.js", "Open portal to Uber-Tristram");
               return copyUnit(portal);
             }
 
@@ -575,7 +576,7 @@ function orgtorch (mfRun) {
 
   if (Role.uberChar) {
     if (Role.hasKeySet()) {
-      HordeDebug.logScriptInfo("OrgTorch", "Converting key set");
+      HordeDebug.logScriptInfo("orgtorch", "Converting key set");
 
       for (let i = 0; i < 3; i += 1) {
         // Abort if we have a complete set of organs
@@ -595,7 +596,7 @@ function orgtorch (mfRun) {
     }
 
     if (Role.hasOrgSet() && !Role.hasTorch()) {
-      HordeDebug.logScriptInfo("OrgTorch", "Converting org set");
+      HordeDebug.logScriptInfo("orgtorch.js", "Converting organ set");
       const organPortal = this.openPortal(1);
 
       if (organPortal) {

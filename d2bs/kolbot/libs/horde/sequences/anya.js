@@ -7,22 +7,22 @@
 
 function anya_requirements (mfRun) {
   if (me.gametype !== 1) {
-    HordeDebug.logUserError("anya", "not supported as classic run");
+    HordeDebug.logUserError("anya.js", "No access to Act 5: Character not in expansion mode");
 
-    return Sequencer.stop; // Stop: classic
+    return Sequencer.stop;
   }
 
   if (!me.getQuest(28, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("anya", "diablo is not dead");
+      HordeDebug.logUserError("anya.js", "No access to Act 5: Haven't completed Act 4 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Diablo isn't done
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun) {
-    HordeDebug.logUserError("anya", "not supported as mf run");
-    return Sequencer.skip; // Skip: not supported
+    HordeDebug.logUserError("anya.js", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (!mfRun && me.getQuest(37, 0)) {
@@ -172,7 +172,7 @@ function anya (mfRun) {
       }
 
     } else {
-      HordeDebug.LogScriptError("Anya", "failed to find anya");
+      HordeDebug.LogScriptError("Anya", "Failed to find Anya");
       return Sequencer.fail;
     }
 

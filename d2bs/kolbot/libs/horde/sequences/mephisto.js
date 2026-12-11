@@ -8,10 +8,10 @@
 function mephisto_requirements (mfRun) {
   if (!me.getQuest(15, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("mephisto", "Can't be done before duriel");
+      HordeDebug.logUserError("mephisto.js", "No access to Act 3: Haven't completed Act 2 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun && !me.getQuest(23, 0)) {
@@ -24,8 +24,8 @@ function mephisto_requirements (mfRun) {
     }
 
     if (!me.getQuest(18, 0) || !me.getQuest(21, 0)) {
-      HordeDebug.logScriptError("mephisto", "Can't complete quest");
-      return Sequencer.stop; // Stop: can't complete quest
+      HordeDebug.logScriptError("mephisto.js", "Can't complete quest");
+      return Sequencer.stop;
     }
   }
 

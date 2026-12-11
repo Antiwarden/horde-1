@@ -7,16 +7,16 @@
 
 function pindle_requirements (mfRun) {
   if (me.gametype !== 1) {
-    HordeDebug.logUserError("pindle", "not supported as classic run");
-    return Sequencer.stop; // Stop: classic
+    HordeDebug.logUserError("pindle.js", "No access to Act 5: Character not in expansion mode");
+    return Sequencer.stop;
   }
 
   if (!me.getQuest(28, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("pindle", "diablo is not dead");
+      HordeDebug.logUserError("pindle.js", "No access to Act 5: Haven't completed Act 4 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: diablo isn't done
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (!mfRun) {
@@ -24,11 +24,13 @@ function pindle_requirements (mfRun) {
   }
 
   if (!me.getQuest(37, 1) && !me.getQuest(37, 0)) {
-    return Sequencer.skip; // Skip: Anya quest not completed
+    HordeDebug.logUserError("pindle.js", "No access to Nihlathak's Temple: Haven't rescued Anya yet");
+    return Sequencer.skip;
   }
 
   if (Waypoint.hasWaypoint(123)) {
-    return Sequencer.skip; // Skip: portal is closed
+    HordeDebug.logUserError("pindle.js", "No access to Nihlathak's Temple: Already have the Waypoint in Halls of Pain");
+    return Sequencer.skip;
   }
 
   return Sequencer.ok;

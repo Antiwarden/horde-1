@@ -74,7 +74,7 @@ var HordeTown = {
     this.goToTownWp();
 
     if (!Party.waitSynchro("light_chores_done")) {
-      HordeDebug.logCriticalError("light chores", "light_chores_done synchro failed");
+      HordeDebug.logCriticalError("Town.js", "light_chores_done synchro failed");
       print("[ÿc1End doLightChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       quit();
     }
@@ -126,7 +126,7 @@ var HordeTown = {
     }
 
     if (!Party.waitSynchro("chores_done")) {
-      HordeDebug.logCriticalError("town chores", "chores_done synchro failed");
+      HordeDebug.logCriticalError("Town.js", "chores_done synchro failed");
       quit();
     }
 
@@ -159,7 +159,7 @@ var HordeTown = {
     this.goToTownWp();
 
     if (!Party.waitSynchro("begin_gearing")) {
-      HordeDebug.logCriticalError("town chores", "begin_gearing synchro failed");
+      HordeDebug.logCriticalError("Town.js", "begin_gearing synchro failed");
       print("[ÿc1End doSharingChoresÿc0] ::  - Duration: " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
       quit();
     }

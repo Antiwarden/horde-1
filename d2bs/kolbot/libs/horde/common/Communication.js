@@ -211,7 +211,7 @@ var Communication = {
 
           Sequencer.receiveSequenceRequest(sequence, timeline);
         } else {
-          HordeDebug.logScriptError("Sequencer", "Invalid run command: " + msg);
+          HordeDebug.logScriptError("Communication.js", "Invalid run command: " + msg);
         }
 
       } else if (msg.indexOf("orgtorch ") !== -1) {

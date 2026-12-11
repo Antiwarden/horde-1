@@ -9,10 +9,10 @@
 function travincal_requirements (mfRun) {
   if (!me.getQuest(15, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("travincal", "Can't be done before duriel");
+      HordeDebug.logUserError("travincal.js", "No access to Act 3: Haven't completed Act 2 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (!mfRun) {
@@ -20,9 +20,11 @@ function travincal_requirements (mfRun) {
       return Sequencer.skip; // Skip: quest done
     }
 
-    if (Role.teleportingChar && ((!me.getItem(555) || !me.getItem(553) || !me.getItem(554)) && !me.getItem(174))) {
-      HordeDebug.logUserError("travincal", "can't complete quest, don't have items");
-      return Sequencer.stop; // Stop: can't complete quest, don't have items
+    if (Role.teleportingChar && (
+      (!me.getItem(555) || !me.getItem(553) || !me.getItem(554)) && !me.getItem(174))
+    ) {
+      HordeDebug.logUserError("travincal.js", "Can't complete quest: Don't have all required items");
+      return Sequencer.stop;
     }
 
   } else {

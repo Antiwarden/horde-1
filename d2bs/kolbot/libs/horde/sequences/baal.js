@@ -7,17 +7,17 @@
 
 function baal_requirements (mfRun) {
   if (me.gametype !== 1) {
-    HordeDebug.logUserError("baal", "not supported as classic run");
+    HordeDebug.logUserError("baal", "No access to Act 5: Character not in expansion mode");
 
-    return Sequencer.stop; // Stop: classic
+    return Sequencer.stop;
   }
 
   if (!me.getQuest(28, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("baal", "diablo is not dead");
+      HordeDebug.logUserError("baal", "No access to Act 5: Haven't completed Act 4 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Diablo isn't done
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun && !me.getQuest(40, 0)) {

@@ -7,7 +7,8 @@
 
 function cave_requirements (mfRun) {
   if (!me.getQuest(1, 0)) {
-    return Sequencer.skip; // Skip: Den of Evil not done
+    HordeDebug.logUserError("cave.js", "No access to Cave: Haven't completed Den of Evil yet");
+    return Sequencer.skip;
   }
 
   return Sequencer.ok;

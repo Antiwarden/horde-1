@@ -8,7 +8,7 @@
 function cube_requirements (mfRun) {
   if (!me.getQuest(7, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("cube", "andy isn't dead");
+      HordeDebug.logUserError("cube.js", "No access to Act 2: Haven't completed Act 1 yet");
     }
 
     return mfRun ? Sequencer.skip : Sequencer.stop; // Skip if mf run, stop if still act 1

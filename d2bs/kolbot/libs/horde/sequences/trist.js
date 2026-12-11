@@ -7,12 +7,13 @@
 
 function trist_requirements (mfRun) {
   if (!mfRun) {
-    HordeDebug.logUserError("trist", "trist is a mf run");
-    return Sequencer.skip; // Skip: questing not supported
+    HordeDebug.logUserError("trist.js", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (!me.getQuest(4, 0)) {
-    return Sequencer.skip; // Skip: Cain quest isn't done
+    HordeDebug.logUserError("trist.js", "Skipping sequence: Want to rescue Cain first");
+    return Sequencer.skip; // actually, we don't need to complete the quest to access tristram
   }
 
   return Sequencer.ok;

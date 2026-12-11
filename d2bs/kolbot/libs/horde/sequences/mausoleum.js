@@ -7,13 +7,13 @@
 
 function mausoleum_requirements (mfRun) {
   if (!mfRun) {
-    HordeDebug.logUserError("mausoleum", "mausoleum isn't a questing run");
-    return Sequencer.skip; // Skip: not a questing run
+    HordeDebug.logUserError("mausoleum.js", "Not supported as questing run");
+    return Sequencer.skip;
   }
 
   if (me.diff === 0) {
-    HordeDebug.logUserError("mausoleum", "mausoleum isn't normal difficulty friendly");
-    return Sequencer.skip; // Skip: not a questing run
+    HordeDebug.logUserError("mausoleum.js", "Mausoleum isn't normal difficulty friendly");
+    return Sequencer.skip;
   }
 
   return Sequencer.ok;

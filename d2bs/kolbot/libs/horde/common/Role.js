@@ -33,7 +33,7 @@ var Role = {
       }
 
       if (!this.otherChar) {
-        HordeDebug.logUserError("TeamConfig", "I am not assigned a role in my Config file. Please rectify this omission and restart."); // SiC-666 TODO: Make this red text or throw an error instead.
+        HordeDebug.logUserError("Role.js", "I am not assigned a role in my Config file. Please rectify this omission and restart."); // SiC-666 TODO: Make this red text or throw an error instead.
         while (true) {
           delay(1000);
         }

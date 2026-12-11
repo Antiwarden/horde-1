@@ -72,7 +72,7 @@ var LeaderElection = {
     const profileFile = "data/" + profileName + ".json";
 
     if (!FileTools.exists(profileFile)) {
-      HordeDebug.logScriptError("Profile " + profileName + " data not found");
+      HordeDebug.logScriptError("LeaderElection.js", "Profile " + profileName + " data not found");
     }
 
     const string = Misc.fileAction(profileFile, 0);
@@ -128,7 +128,7 @@ var LeaderElection = {
       print("ÿc7[LeaderElection]ÿc0 Waiting for leader election.");
 
       if (!Party.waitSynchro("leader_election", HordeSettings.leaderElectionTimeoutMinutes * 60000)) {
-        HordeDebug.logScriptError("Leader Election", "Leader election synchro failed. Restarting whole team.");
+        HordeDebug.logScriptError("LeaderElection.js", "Leader election synchro failed. Restarting whole team.");
         Communication.Synchro.cleanup();
         Communication.sendToList(HordeSystem.allTeamProfiles, "reboot");
 
@@ -217,7 +217,7 @@ var LeaderElection = {
                 
                 // Leader elected!
                 if (HordeSettings.Debug.Verbose.leaderElection) {
-                  HordeDebug.logScriptInfo("LeaderElection",
+                  HordeDebug.logScriptInfo("LeaderElection.js",
                     "Leader elected quest: " + quest
                     + " profile count missing: " + teamData.uncompletedQuests[diff][quest].count
                     + " leader will be: " + teamData.uncompletedQuests[diff][quest].firstProfile
@@ -238,11 +238,11 @@ var LeaderElection = {
       }
 
     } catch (error) {
-      HordeDebug.logCriticalError("LeaderElection", "Error while electing leader : " + error);
+      HordeDebug.logCriticalError("LeaderElection.js", "Error while electing leader : " + error);
     }
 
     if (HordeSettings.Debug.Verbose.leaderElection) {
-      HordeDebug.logScriptInfo("LeaderElection", "Default leader elected");
+      HordeDebug.logScriptInfo("LeaderElection.js", "Default leader elected");
     } else {
       print("ÿc7[LeaderElection]ÿc0 Default leader elected.");
     }

@@ -7,16 +7,16 @@
 
 function shenk_requirements (mfRun) {
   if (me.gametype !== 1) {
-    HordeDebug.logUserError("shenk", "not supported as classic run");
-    return Sequencer.stop; // Stop: classic
+    HordeDebug.logUserError("shenk.js", "No access to Act 5: Character not in expansion mode");
+    return Sequencer.stop;
   }
 
   if (!me.getQuest(28, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("shenk", "diablo is not dead");
+      HordeDebug.logUserError("shenk.js", "No access to Act 5: Haven't completed Act 4 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Diablo isn't done
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun && !me.getQuest(35, 0) && !me.getQuest(35, 1)) {

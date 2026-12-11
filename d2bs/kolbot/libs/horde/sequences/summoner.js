@@ -9,10 +9,10 @@
 function summoner_requirements (mfRun) {
   if (!me.getQuest(7, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("summoner", "andy isn't dead");
+      HordeDebug.logUserError("summoner.js", "No access to Act 2: Haven't completed Act 1 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 1
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun && !me.getQuest(13, 0)) {

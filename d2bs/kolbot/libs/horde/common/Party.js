@@ -119,7 +119,7 @@ var Party = {
 
     if (count < HordeSystem.teamSize) {
       if (!stayInGame) {
-        HordeDebug.logScriptError("Party", "Teammates are missing from game (" + count + "/" + HordeSystem.teamSize + ") - leaving game");
+        HordeDebug.logScriptError("Party.js", "Teammates are missing from game (" + count + "/" + HordeSystem.teamSize + ") - leaving game");
         HordeSystem.onToolThreadQuit();
       }
 
@@ -138,7 +138,7 @@ var Party = {
 
       // Leave the game after x minutes of waiting
       if (getTickCount() - tick > HordeSettings.maxWaitTimeMinutes * 6e4) {
-        HordeDebug.logCriticalError("Party", "Team didn't join the game within " + HordeSettings.maxWaitTimeMinutes + " minutes.");
+        HordeDebug.logCriticalError("Party.js", "Team didn't join the game within " + HordeSettings.maxWaitTimeMinutes + " minutes.");
         quit();
       }
     }
@@ -360,7 +360,7 @@ var Party = {
       if (success) {
         print("[ÿc9Party.jsÿc0] Team secured and is ready for " + synchroType);
       } else {
-        HordeDebug.logScriptError("Synchro", "Team synchro " + synchroType + " failed");
+        HordeDebug.logScriptError("Party.js", "Team synchro " + synchroType + " failed");
       }
     }
 
@@ -409,7 +409,7 @@ var Party = {
       if (success) {
         print("[ÿc9Party.jsÿc0] Team is ready for " + synchroType);
       } else {
-        HordeDebug.logScriptError("Synchro", "team synchro " + synchroType + " failed");
+        HordeDebug.logScriptError("Party.js", "Team synchro " + synchroType + " failed");
       }
     }
 
@@ -420,7 +420,7 @@ var Party = {
     const timeout = HordeSettings.maxWaitTimeMinutes * 6e4;
 
     if (!this.waitSynchro("update_lowest_act")) {
-      HordeDebug.logCriticalError("prerun", "Initial synchro failed: Team wasn't ready within " + (timeout / 1000) + " seconds");
+      HordeDebug.logCriticalError("Party.js", "Initial synchro failed: Team wasn't ready within " + (timeout / 1000) + " seconds");
       quit();
     }
 

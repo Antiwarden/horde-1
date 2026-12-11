@@ -7,8 +7,8 @@
 
 function smith_requirements (mfRun) {
   if (mfRun) {
-    HordeDebug.logUserError("smith", "not supported as mf run");
-    return Sequencer.skip; // Skip: not supported
+    HordeDebug.logUserError("smith.js", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (me.getQuest(3, 0) || me.getQuest(3, 1)) {
@@ -46,7 +46,7 @@ function smith (mfRun) {
       if (Pather.moveToPreset(28, 2, 108, 0, 0, clearPath)) {
         break;
       } else if (i === 4) {
-        HordeDebug.logScriptError("smith", "failed to go to smith");
+        HordeDebug.logScriptError("smith.js", "Failed to go to Smith");
         return Sequencer.fail;
       }
     }
@@ -75,7 +75,7 @@ function smith (mfRun) {
       if (Pather.moveToPreset(28, 2, 108, 0, 0, clearPath)) {
         break;
       } else if (i === 4) {
-        HordeDebug.logScriptError("smith", "failed to go to smith");
+        HordeDebug.logScriptError("smith.js", "Failed to go to Smith");
         return Sequencer.fail;
       }
     }

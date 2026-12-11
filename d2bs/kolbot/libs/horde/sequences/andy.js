@@ -173,7 +173,7 @@ function andy (mfRun) {
     Travel.changeAct(2);
 
     if (bugAndy) {
-      HordeDebug.logScriptInfo("Andy", "Bugging Andy");
+      HordeDebug.logScriptInfo("andy.js", "Bugging Andariel");
       quit();
     }
 

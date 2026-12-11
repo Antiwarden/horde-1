@@ -105,7 +105,7 @@ var TeamData = {
       DataFile.updateStats("hordeInfo", JSON.stringify(hordeInfo));
 
     } catch (error) {
-      HordeDebug.logScriptError("TeamData", "Failed to save character quest data : " + error);
+      HordeDebug.logScriptError("TeamData.js", "Failed to save character quest data: " + error);
     }
   },
 

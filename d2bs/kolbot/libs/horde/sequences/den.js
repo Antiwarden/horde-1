@@ -7,8 +7,8 @@
 
 function den_requirements (mfRun) {
   if (mfRun) {
-    HordeDebug.logUserError("den", "not supported as mf run");
-    return Sequencer.skip; // Skip: not supported
+    HordeDebug.logUserError("den", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (me.getQuest(1, 0)) {

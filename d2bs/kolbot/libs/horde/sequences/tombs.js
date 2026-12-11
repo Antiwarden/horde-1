@@ -7,26 +7,34 @@
  */
 
 function tombs_requirements (mfRun) {
-  if (!me.getQuest(7, 0) || !me.getQuest(13, 0)) {
+  if (!me.getQuest(7, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("tombs", "andy isn't dead");
+      HordeDebug.logUserError("tombs.js", "No access to Act 2: Haven't completed Act 1 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 1, or summoner isn't done
+    return mfRun ? Sequencer.skip : Sequencer.stop;
+  }
+
+  if (!me.getQuest(13, 0)) {
+    if (!mfRun) {
+      HordeDebug.logUserError("tombs.js", "No access to Canyon of the Magi: Haven't completed the Summoner yet");
+    }
+
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (!mfRun) {
-    HordeDebug.logUserError("tombs", "tombs is a mf run");
-    return Sequencer.skip; // Skip: questing run
+    HordeDebug.logUserError("tombs.js", "Not supported as questing run");
+    return Sequencer.skip;
   }
 
   if (me.diff !== 0) {
-    HordeDebug.logUserError("tombs", "skipped in nightmare and hell");
-    return Sequencer.skip; // Skip: normal difficulty only
+    HordeDebug.logUserError("tombs.js", "Tombs is not nm/hell difficulty friendly. Skipping...");
+    return Sequencer.skip;
   }
 
   if (!getWaypoint(Pather.wpAreas.indexOf(46))) {
-    return Sequencer.skip; // Skip: no wp
+    return Sequencer.skip; // what a bummer; can't the leader just teleport through palace?
   }
 
   return Sequencer.ok;

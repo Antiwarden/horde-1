@@ -2,21 +2,21 @@
  * @filename  lamesen.js
  * @author    Adpist
  * @desc      Teleporting Sorc walks over to Alkor and completes the quest for everyone via exploit.
- * @credits   Adpist, JeanMax / SiC-666 / Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
+ * @credits   Adpist, JeanMax/SiC-666/Dark-f, Alogwe, Imba, Kolton, Larryw, Noah, QQValpen, Sam, YGM
  * @todo      Do the sync for followers
  */
 
 function lamesen_requirements (mfRun) {
   if (!me.getQuest(15, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("lamesen", "Can't be done before duriel");
+      HordeDebug.logUserError("lamesen.js", "No access to Act 3: Haven't completed Act 2 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun) {
-    HordeDebug.logUserError("lamesen", "not supported as mf run");
+    HordeDebug.logUserError("lamesen.js", "Not supported as mf run");
     return Sequencer.skip; // Skip: not supported
   }
 

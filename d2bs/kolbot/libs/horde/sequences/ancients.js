@@ -8,22 +8,22 @@
 
 function ancients_requirements (mfRun) {
   if (me.gametype !== 1) {
-    HordeDebug.logUserError("ancients", "not supported as classic run");
+    HordeDebug.logUserError("ancients.js", "No access to Act 5: Character not in expansion mode");
 
-    return Sequencer.stop; // Stop: Classic
+    return Sequencer.stop;
   }
 
   if (!me.getQuest(28, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("ancients", "diablo is not dead");
+      HordeDebug.logUserError("ancients.js", "No access to Act 5: Haven't completed Act 4 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Diablo isn't done
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun) {
-    HordeDebug.logUserError("ancients", "not supported as mf run");
-    return Sequencer.skip; // Skip: not supported
+    HordeDebug.logUserError("ancients.js", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (!mfRun && me.getQuest(39, 0)) {

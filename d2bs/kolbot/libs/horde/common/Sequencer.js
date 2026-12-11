@@ -89,12 +89,12 @@ var Sequencer = {
 
       break;
     case Sequencer.fail:
-      HordeDebug.logScriptError("Sequencer", "Sequence " + sequence + " failed");
+      HordeDebug.logScriptError("Sequencer.js", "Sequence " + sequence + " failed");
       
       break;
     case Sequencer.none:
     default:
-      HordeDebug.logScriptError("Sequencer", "Sequence " + sequence + " returned unhandled completion state: " + sequenceResult);
+      HordeDebug.logScriptError("Sequencer.js", "Sequence " + sequence + " returned unhandled completion state: " + sequenceResult);
       
       break;
     }
@@ -144,7 +144,7 @@ var Sequencer = {
 
     if (Role.isLeader) {
       if (global[requirementFunction] === undefined) {
-        HordeDebug.logScriptError("Sequencer", sequenceInclude + " doesn't contain a function " + requirementFunction);
+        HordeDebug.logScriptError("Sequencer.js", sequenceInclude + " doesn't contain a function " + requirementFunction);
         return this.stop;
       }
 
@@ -152,7 +152,7 @@ var Sequencer = {
       try {
         sequenceResult = global[requirementFunction](timeline != this.quest);
       } catch (error) {
-        HordeDebug.logScriptError("Sequencer", "Error while validating " + sequence + "_requirements" + " : " + error);
+        HordeDebug.logScriptError("Sequencer.js", "Error while validating " + sequence + "_requirements" + ": " + error);
         sequenceResult = this.error;
       }
 
@@ -174,7 +174,7 @@ var Sequencer = {
       try {
         sequenceResult = global[sequence](timeline != this.quest);
       } catch (error) {
-        HordeDebug.logScriptError("Sequencer", "Error while running sequence " + sequence + ": " + error + "\n" + error.toSource());
+        HordeDebug.logScriptError("Sequencer.js", "Error while running sequence " + sequence + ": " + error + "\n" + error.toSource());
         sequenceResult = this.error;
         quit();
       }
@@ -241,7 +241,7 @@ var Sequencer = {
         sequenceResult = Sequencer.runSequence(sequence, timeline);
         
         if (sequenceResult === false || sequenceResult === true) {
-          HordeDebug.logScriptError("Sequencer", sequence + ": Use Sequencer.done to complete a sequence or other return values if needed (see Sequencer.js)");
+          HordeDebug.logScriptError("Sequencer.js", sequence + ": Use Sequencer.done to complete a sequence or other return values if needed.");
         }
       }
 
@@ -323,7 +323,7 @@ var Sequencer = {
         return true;
       }
     } else {
-      HordeDebug.logScriptError("Sequence", "undefined sequence in shouldSkipCurrentSequence");
+      HordeDebug.logScriptError("Sequencer.js", "Undefined sequence in shouldSkipCurrentSequence()");
     }
 
     return false;

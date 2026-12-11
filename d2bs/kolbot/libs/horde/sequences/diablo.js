@@ -9,10 +9,10 @@
 function diablo_requirements (mfRun) {
   if (!me.getQuest(23, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("diablo", "mephisto isn't dead");
+      HordeDebug.logUserError("diablo.js", "No access to Act 4: Haven't completed Act 3 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Mephisto isn't dead
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun && !me.getQuest(me.gametype === 0 ? 26 : 28, 0)) {
@@ -203,7 +203,7 @@ function diablo (mfRun) {
 
     //if (Role.teleportingChar) {
     if (!this.openSeal(395) || !this.openSeal(396)) {
-      //HordeDebug.logScriptError("diablo", "Failed to open Vizier seals.");
+      //HordeDebug.logScriptError("diablo.js", "Failed to open Vizier seals");
     }
     //}
 
@@ -215,7 +215,7 @@ function diablo (mfRun) {
 
 
     if (!this.getBoss(getLocaleString(2851))) {
-      //HordeDebug.logScriptError("diablo", "Failed to kill Vizier");
+      //HordeDebug.logScriptError("diablo.js", "Failed to kill Vizier");
     }
 
     return true;
@@ -229,7 +229,7 @@ function diablo (mfRun) {
 
     //if (Role.teleportingChar) {
     if (!this.openSeal(394)) {
-      //HordeDebug.logScriptError("diablo", "Failed to open de Seis seal.");
+      //HordeDebug.logScriptError("diablo.js", "Failed to open de Seis seal");
     }
     //}
 
@@ -265,7 +265,7 @@ function diablo (mfRun) {
     Attack.clear(40);
 
     if (!this.getBoss(getLocaleString(2852))) {
-      HordeDebug.logScriptError("diablo", "Failed to kill de Seis");
+      HordeDebug.logScriptError("diablo.js", "Failed to kill de Seis");
     }
 
     return true;
@@ -279,7 +279,7 @@ function diablo (mfRun) {
 
     //if (Role.teleportingChar) {
     if (!this.openSeal(392)) {
-      //HordeDebug.logScriptError("diablo", "Failed to open Infector seal.");
+      //HordeDebug.logScriptError("diablo.js", "Failed to open Infector seal");
     }
     //}
 
@@ -294,14 +294,14 @@ function diablo (mfRun) {
     }
 
     if (!this.getBoss(getLocaleString(2853))) {
-      HordeDebug.logScriptError("diablo", "Failed to kill Infector");
+      HordeDebug.logScriptError("diablo.js", "Failed to kill Infector");
     }
 
     Party.secureWaitSynchro("last_seal", 60000);
 
     //if (Role.teleportingChar) {
     if (!this.openSeal(393)) {
-      //HordeDebug.logScriptError("diablo", "Failed to open Infector seals");
+      //HordeDebug.logScriptError("diablo.js", "Failed to open Infector seals");
     }
     //}
 

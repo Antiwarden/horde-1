@@ -276,7 +276,7 @@ var Travel = {
 
             Town.goToTown();
 
-            HordeDebug.logScriptError("Travel", "Should travel to Act 4 by Mephisto. please report");
+            HordeDebug.logScriptError("Travel.js", "Should travel to Act 4 by Mephisto. please report");
             //this.mephisto();
 
             return true;
@@ -495,7 +495,7 @@ var Travel = {
           break;
         }
 
-        HordeDebug.logScriptError("Should travel to Act 4 through red portal by Mephisto. Please report.");
+        HordeDebug.logScriptError("Travel.js", "Should travel to Act 4 through red portal by Mephisto. Please report.");
         //this.mephisto();
 
         break;

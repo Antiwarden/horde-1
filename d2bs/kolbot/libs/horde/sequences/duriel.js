@@ -8,22 +8,22 @@
 function duriel_requirements (mfRun) {
   if (!me.getQuest(7, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("duriel", "andy isn't dead");
+      HordeDebug.logUserError("duriel.js", "No access to Act 2: Haven't completed Act 1 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still in act 1
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (!me.getQuest(13, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("duriel", "summoner isn't dead");
+      HordeDebug.logUserError("duriel.js", "No access to Canyon of the Magi: Haven't completed the Summoner yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Summoner not done
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (!mfRun && me.getQuest(14, 0)) {
-    return Sequencer.skip;
+    return Sequencer.skip; // Skip: Questing run, and Summoner already dead
   }
 
   if (mfRun && !me.getQuest(15, 0)) {

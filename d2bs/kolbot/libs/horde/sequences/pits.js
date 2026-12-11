@@ -7,8 +7,8 @@
 
 function pits_requirements (mfRun) {
   if (!mfRun) {
-    HordeDebug.logUserError("pits", "pits isn't a questing run");
-    return Sequencer.skip; // Skip: not a questing run
+    HordeDebug.logUserError("pits.js", "Not supported as questing run");
+    return Sequencer.skip;
   }
 
   return Sequencer.ok;

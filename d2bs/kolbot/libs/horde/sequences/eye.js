@@ -8,15 +8,15 @@
 function eye_requirements (mfRun) {
   if (!me.getQuest(15, 0)) {
     if (mfRun) {
-      HordeDebug.logUserError("eye", "Can't be done before duriel");
+      HordeDebug.logUserError("eye.js", "No access to Act 3: Haven't completed Act 2 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun) {
-    HordeDebug.logUserError("eye", "not supported as mf run");
-    return Sequencer.skip; // Skip: not supported
+    HordeDebug.logUserError("eye.js", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (me.getQuest(18, 0) || me.getItem(553) || me.getItem(174)) {

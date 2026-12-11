@@ -7,17 +7,17 @@
 
 function amulet_requirements (mfRun) {
   if (mfRun) {
-    HordeDebug.logUserError("amulet", "not supported as mf run");
+    HordeDebug.logUserError("amulet.js", "Not supported as mf run");
 
-    return Sequencer.skip; // Skip: mf run not supported
+    return Sequencer.skip;
   }
 
   if (!me.getQuest(7, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("amulet", "andy isn't dead");
+      HordeDebug.logUserError("amulet.js", "No access to Act 2: Haven't completed Act 1 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 1
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (me.getQuest(15, 0) || me.getQuest(10, 0) || (me.getQuest(11, 0)

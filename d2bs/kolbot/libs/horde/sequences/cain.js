@@ -7,8 +7,8 @@
 
 function cain_requirements (mfRun) {
   if (mfRun) {
-    HordeDebug.logUserError("cain", "not supported as mf run");
-    return Sequencer.skip; // Skip: not supported
+    HordeDebug.logUserError("cain.js", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (me.getQuest(4, 0)) {

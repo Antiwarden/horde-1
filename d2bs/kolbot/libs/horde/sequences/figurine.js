@@ -8,10 +8,10 @@
 function figurine_requirements (mfRun) {
   if (!me.getQuest(15, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("figurine", "Can't be done before duriel");
+      HordeDebug.logUserError("figurine.js", "No access to Act 3: Haven't completed Act 2 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still Act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (me.getQuest(20, 0)) {

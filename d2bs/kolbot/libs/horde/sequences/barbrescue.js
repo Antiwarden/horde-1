@@ -7,21 +7,21 @@
 
 function barbrescue_requirements (mfRun) {
   if (me.gametype !== 1) {
-    HordeDebug.logUserError("barbrescue", "not supported as classic run");
-    return Sequencer.stop; // Stop: classic
+    HordeDebug.logUserError("barbrescue.js", "No access to Act 5: Character not in expansion mode");
+    return Sequencer.stop;
   }
 
   if (!me.getQuest(28, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("barbrescue", "diablo is not dead");
+      HordeDebug.logUserError("barbrescue.js", "No access to Act 5: Haven't completed Act 4 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Diablo isn't done
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun) {
-    HordeDebug.logUserError("barbrescue", "not supported as mf run");
-    return Sequencer.skip; // Skip: not supported
+    HordeDebug.logUserError("barbrescue.js", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (!mfRun && me.getQuest(36, 0)) {

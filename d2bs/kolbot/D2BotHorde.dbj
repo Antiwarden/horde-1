@@ -156,7 +156,7 @@ function ScriptMsgEvent (msg) {
       sequence = args[1];
       timeline = undefined;
     } else {
-      HordeDebug.logScriptError("Sequencer", "Invalid run command: " + msg);
+      HordeDebug.logScriptError("D2BotHorde.dbj", "Invalid run command: " + msg);
     }
 
     return;

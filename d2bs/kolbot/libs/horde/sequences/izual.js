@@ -8,10 +8,10 @@
 function izual_requirements (mfRun) {
   if (!me.getQuest(23, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("izual", "mephisto isn't dead");
+      HordeDebug.logUserError("izual.js", "No access to Act 4: Haven't completed Act 3 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: Mephisto isn't dead
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun && !me.getQuest(25, 0)) {

@@ -8,10 +8,10 @@
 function kurastchests_requirements (mfRun) {
   if (!me.getQuest(15, 0)) {
     if (mfRun) {
-      HordeDebug.logUserError("kurastchests", "Can't be done before duriel");
+      HordeDebug.logUserError("kurastchests.js", "No access to Act 3: Haven't completed Act 2 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 2
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (!mfRun) {

@@ -260,7 +260,7 @@ var Sharing = {
     this.goldAnswers = [];
 
     if (!Party.waitSynchro("begin_gold")) {
-      HordeDebug.logCriticalError("gold sharing", "begin_gold synchro failed");
+      HordeDebug.logCriticalError("Sharing.js", "begin_gold synchro failed");
       quit();
     }
 
@@ -290,7 +290,7 @@ var Sharing = {
       && this.getProfilesForGoldCommand("offer").length > 0
     ) {
       if (Role.isLeader && HordeSettings.Debug.Verbose.sharing && !notifiedStartSharing) {
-        HordeDebug.logScriptInfo("GoldSharing", me.profile + " starts shareGold: Need " + this.getProfilesForGoldCommand("need").length + "; offer " + this.getProfilesForGoldCommand("offer").length);
+        HordeDebug.logScriptInfo("Sharing.js", me.profile + " starts shareGold: Need " + this.getProfilesForGoldCommand("need").length + "; offer " + this.getProfilesForGoldCommand("offer").length);
         notifiedStartSharing = true;
       }
 
@@ -685,7 +685,7 @@ var Sharing = {
    */
   giveItem: function (profile, item) {
     if (HordeSettings.Debug.Verbose.sharing) {
-      HordeDebug.logScriptInfo("GearSharing", "dropping " + item.name + " for " + profile);
+      HordeDebug.logScriptInfo("Sharing.js", "Dropping " + item.name + " for " + profile);
     }
 
     this.receivedPickDone = false;
@@ -720,7 +720,7 @@ var Sharing = {
    */
   receiveItem: function (profile) {
     if (HordeSettings.Debug.Verbose.sharing) {
-      HordeDebug.logScriptInfo("GearSharing", "picking item from " + profile);
+      HordeDebug.logScriptInfo("Sharing.js", "Picking item from " + profile);
     }
 
     Town.goToTown(Party.lowestAct);
@@ -781,7 +781,7 @@ var Sharing = {
     Pickit.pickItems();
 
     if (!Party.waitSynchro("begin_gear")) {
-      HordeDebug.logCriticalError("gear sharing", "begin_gear synchro failed");
+      HordeDebug.logCriticalError("Sharing.js", "begin_gear synchro failed");
       quit();
     }
 
@@ -1195,7 +1195,7 @@ var Sharing = {
    */
   requestDropRune: function (profile, runeList) {
     if (HordeSettings.Debug.Verbose.sharing) {
-      HordeDebug.logScriptInfo("RuneSharing", "requesting " + profile + " to drop " + JSON.stringify(runeList));
+      HordeDebug.logScriptInfo("Sharing.js", "Requesting " + profile + " to drop " + JSON.stringify(runeList));
     }
 
     this.runeDropDone = false;
@@ -1254,7 +1254,7 @@ var Sharing = {
 
     for (let i = 0; i < itemsToDrop.length; i++) {
       if (HordeSettings.Debug.Verbose.sharing) {
-        HordeDebug.logScriptInfo("RuneSharing", "dropping " + itemsToDrop[i].name + " for " + profile);
+        HordeDebug.logScriptInfo("Sharing.js", "Dropping " + itemsToDrop[i].name + " for " + profile);
       }
 
       itemsToDrop[i].drop();
@@ -1341,7 +1341,7 @@ var Sharing = {
     this.clearRuneSharingData();
 
     if (!Party.waitSynchro("begin_runes")) {
-      HordeDebug.logCriticalError("rune sharing", "begin_runes synchro failed");
+      HordeDebug.logCriticalError("Sharing.js", "begin_runes synchro failed");
       quit();
     }
 

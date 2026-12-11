@@ -7,8 +7,8 @@
 
 function blood_requirements (mfRun) {
   if (mfRun) {
-    HordeDebug.logUserError("blood", "not supported as mf run");
-    return Sequencer.skip; // Skip: not supported
+    HordeDebug.logUserError("blood.js", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (mfRun || me.getQuest(2, 0)) {

@@ -8,15 +8,15 @@
 function staff_requirements (mfRun) {
   if (!me.getQuest(7, 0)) {
     if (!mfRun) {
-      HordeDebug.logUserError("staff", "andy isn't dead");
+      HordeDebug.logUserError("staff.js", "No access to Act 2: Haven't completed Act 1 yet");
     }
 
-    return mfRun ? Sequencer.skip : Sequencer.stop; // Stop: still act 1
+    return mfRun ? Sequencer.skip : Sequencer.stop;
   }
 
   if (mfRun) {
-    HordeDebug.logUserError("staff", "not supported as mf run");
-    return Sequencer.skip; // Skip: not supported
+    HordeDebug.logUserError("staff.js", "Not supported as mf run");
+    return Sequencer.skip;
   }
 
   if (me.getItem(92) || me.getItem(91) || me.getQuest(10, 0)) {

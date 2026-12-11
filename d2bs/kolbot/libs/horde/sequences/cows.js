@@ -7,13 +7,15 @@
 function cows_requirements (mfRun) {
   switch (me.gametype) {
   case 0: // classic
-    if (!me.getQuest(26, 0)) { // Skip: Diablo not completed
+    if (!me.getQuest(26, 0)) {
+      HordeDebug.logUserError("cows.js", "No access to Cow Level: Haven't completed Act 4 yet");
       return Sequencer.skip;
     }
 
     break;
   case 1: // expansion
-    if (!me.getQuest(40, 0)) { // Skip: Baal not completed
+    if (!me.getQuest(40, 0)) {
+      HordeDebug.logUserError("cows.js", "No access to Cow Level: Haven't completed Act 5 yet");
       return Sequencer.skip;
     }
 

@@ -234,7 +234,7 @@ var HordeSystem = {
               if (runeword.recipeType !== undefined) {
                 Config.Recipes.push([runeword.recipeType, runeword.bases[j], runeword.roll]);
               } else {
-                HordeDebug.logUserError("Runewords", "runeword entry " + runewords[i] + " have cube base but recipeType isn't defined");
+                HordeDebug.logUserError("Horde.js", "Runeword entry " + runewords[i] + ": Have cube base but recipeType isn't defined");
               }
             }
 
@@ -606,7 +606,7 @@ var HordeSystem = {
     }
 
     if (selectedDifficulty === undefined) {
-      HordeDebug.logUserError("[ÿc8Horde.jsÿc0] Wrong difficulty settings in your team. Compare with template file. Picking profile one ...");
+      HordeDebug.logUserError("Horde.js", "Wrong difficulty settings in your team. Compare with template file. Picking profile one ...");
       selectedDifficulty = gameInfo.difficulty; // Failing on profile setting
     }
 
