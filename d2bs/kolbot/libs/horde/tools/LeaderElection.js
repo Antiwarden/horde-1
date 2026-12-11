@@ -202,38 +202,41 @@ var LeaderElection = {
     try {
       const teamData = TeamData.getTeamQuestData();
 
-      print("Team's lowest level: " + teamData.lowestLvl);
-      print("Team's average level: " + teamData.avgLvl);
+      if (HordeSettings.Debug.Verbose.leaderElection) {
+        print("Team's lowest level: " + teamData.lowestLvl);
+        print("Team's average level: " + teamData.avgLvl);
+      }
 
       for (let diff = 0; diff <= 2; diff += 1) {
-        if (!!teamData.uncompletedQuests[diff]) {
-          const evaluatedQuests = this.getElectionEvaluatedQuests(diff);
+        const uncompletedQuests = teamData.uncompletedQuests[diff];
 
+        if (!uncompletedQuests) {
+          continue;
+        }
+
+        const evaluatedQuests = this.getElectionEvaluatedQuests(diff);
+
+        if (HordeSettings.Debug.Verbose.leaderElection) {
           print("Difficulty: " + diff + ", evaluated quests: " + evaluatedQuests);
+        }
 
-          for (let quest = 1; quest <= lastQuest; quest += 1) {
-            if (evaluatedQuests.indexOf(quest) !== -1) {
-              if (teamData.uncompletedQuests[diff].hasOwnProperty(quest)) {
-                
-                // Leader elected!
-                if (HordeSettings.Debug.Verbose.leaderElection) {
-                  HordeDebug.logScriptInfo("LeaderElection.js",
-                    "Leader elected quest: " + quest
-                    + " profile count missing: " + teamData.uncompletedQuests[diff][quest].count
-                    + " leader will be: " + teamData.uncompletedQuests[diff][quest].firstProfile
-                  );
-                } else {
-                  print(
-                    "Leader elected quest: " + quest
-                    + " profile count missing: " + teamData.uncompletedQuests[diff][quest].count
-                    + " leader will be: " + teamData.uncompletedQuests[diff][quest].firstProfile
-                  );
-                }
-
-                return teamData.uncompletedQuests[diff][quest].firstProfile;
-              }
-            }
+        for (let quest = 1; quest <= lastQuest; quest += 1) {
+          if (evaluatedQuests.indexOf(quest) === -1 || !uncompletedQuests.hasOwnProperty(quest)) {
+            continue;
           }
+
+          const questData = uncompletedQuests[quest];
+          const msg = "Leader elected quest: " + quest
+            + " profile count missing: " + questData.count
+            + " leader will be: " + questData.firstProfile;
+
+          if (HordeSettings.Debug.Verbose.leaderElection) {
+            HordeDebug.logScriptInfo("LeaderElection.js", msg);
+          } else {
+            print(msg);
+          }
+
+          return questData.firstProfile;
         }
       }
 
