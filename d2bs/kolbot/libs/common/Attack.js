@@ -11,11 +11,7 @@ var Attack = {
 
   // Initialize attacks
   init: function () {
-    if (Config.Wereform) {
-      include("common/Attacks/wereform.js");
-    } else {
-      include("common/Attacks/" + this.classes[me.classid] + ".js");
-    }
+    include("common/Attacks/" + (Config.Wereform ? "wereform" : this.classes[me.classid]) + ".js");
 
     if (Config.AttackSkill[1] < 0 || Config.AttackSkill[3] < 0) {
       showConsole();
@@ -48,7 +44,6 @@ var Attack = {
       while (getTickCount() - tick < 2000 + me.ping) {
         if (me.weaponswitch === slot) {
           //delay(me.ping + 1);
-
           return true;
         }
 
@@ -80,19 +75,24 @@ var Attack = {
   },
 
   getPrimarySlot: function () {
-    if (Config.PrimarySlot === -1) { // determine primary slot if not set
-      if ((Precast.haveCTA > -1) || Precast.checkCTA()) { // have cta
-        if (this.checkSlot(Precast.haveCTA ^ 1)) { // have item on non-cta slot
-          Config.PrimarySlot = Precast.haveCTA ^ 1; // set non-cta slot as primary
-        } else { // other slot is empty
-          Config.PrimarySlot = Precast.haveCTA; // set cta as primary slot
-        }
-      } else if (!this.checkSlot(0) && this.checkSlot(1)) { // only slot II has items
-        Config.PrimarySlot = 1;
-      } else { // both slots have items, both are empty, or only slot I has items
-        Config.PrimarySlot = 0;
-      }
+    if (Config.PrimarySlot !== -1) {
+      return Config.PrimarySlot;
     }
+
+    // determine primary slot if not set
+    if (Precast.haveCTA > -1 || Precast.checkCTA()) {
+      const otherSlot = Precast.haveCTA ^ 1;
+      Config.PrimarySlot = this.checkSlot(otherSlot) ? otherSlot : Precast.haveCTA;
+
+      return Config.PrimarySlot;
+    }
+
+    if (!this.checkSlot(0) && this.checkSlot(1)) {
+      Config.PrimarySlot = 1;
+      return Config.PrimarySlot;
+    }
+
+    Config.PrimarySlot = 0;
 
     return Config.PrimarySlot;
   },
@@ -121,38 +121,34 @@ var Attack = {
 
     const item = me.getItem(-1, 1);
 
-    if (item) {
-      do {
-        const stats = item.getStat(-2);
-
-        if (stats.hasOwnProperty(204)) {
-          if (stats[204] instanceof Array) {
-            for (let i = 0; i < stats[204].length; i += 1) {
-              if (stats[204][i] !== undefined) {
-                Skill.charges.push({
-                  unit: copyUnit(item),
-                  gid: item.gid,
-                  skill: stats[204][i].skill,
-                  level: stats[204][i].level,
-                  charges: stats[204][i].charges,
-                  maxcharges: stats[204][i].maxcharges
-                });
-              }
-            }
-
-          } else {
-            Skill.charges.push({
-              unit: copyUnit(item),
-              gid: item.gid,
-              skill: stats[204].skill,
-              level: stats[204].level,
-              charges: stats[204].charges,
-              maxcharges: stats[204].maxcharges
-            });
-          }
-        }
-      } while (item.getNext());
+    if (!item) {
+      return true;
     }
+
+    do {
+      const stats = item.getStat(-2);
+
+      if (!stats.hasOwnProperty(204)) {
+        continue;
+      }
+
+      const charges = Array.isArray(stats[204]) ? stats[204] : [stats[204]];
+
+      for (let i = 0; i < charges.length; i += 1) {
+        if (charges[i] === undefined) {
+          continue;
+        }
+
+        Skill.charges.push({
+          unit: copyUnit(item),
+          gid: item.gid,
+          skill: charges[i].skill,
+          level: charges[i].level,
+          charges: charges[i].charges,
+          maxcharges: charges[i].maxcharges
+        });
+      }
+    } while (item.getNext());
 
     return true;
   },
@@ -171,34 +167,32 @@ var Attack = {
       delay(50);
     }
 
-    let item;
-
     // Check merc infinity
     if (merc) {
-      item = merc.getItem();
+      const meItem = merc.getItem();
 
-      if (item) {
+      if (meItem) {
         do {
-          if (item.getPrefix(20566)) {
+          if (meItem.getPrefix(20566)) {
             this.infinity = true;
 
             return true;
           }
-        } while (item.getNext());
+        } while (meItem.getNext());
       }
     }
 
     // Check player infinity
-    item = me.getItem(-1, 1);
+    const mercItem = me.getItem(-1, 1);
 
-    if (item) {
+    if (mercItem) {
       do {
-        if (item.getPrefix(20566)) {
+        if (mercItem.getPrefix(20566)) {
           this.infinity = true;
 
           return true;
         }
-      } while (item.getNext());
+      } while (mercItem.getNext());
     }
 
     return false;
@@ -402,25 +396,11 @@ var Attack = {
       say("clear " + bossId);
     }
 
-    if (range === undefined) {
-      range = 25;
-    }
-
-    if (spectype === undefined) {
-      spectype = 0;
-    }
-
-    if (bossId === undefined) {
-      bossId = false;
-    }
-
-    if (sortfunc === undefined) {
-      sortfunc = false;
-    }
-
-    if (pickit === undefined) {
-      pickit = true;
-    }
+    range === undefined && (range = 25);
+    spectype === undefined && (spectype = 0);
+    bossId === undefined && (bossId = false);
+    sortfunc === undefined && (sortfunc = false);
+    pickit === undefined && (pickit = true);
 
     if (typeof (range) !== "number") {
       throw new Error("Attack.clear: range must be a number.");
@@ -1018,37 +998,22 @@ var Attack = {
         return getDistance(me, unitA) - getDistance(me, unitB);
       }
 
-      if (unitA.spectype & 0x04) {
-        return -1;
-      }
-
-      if (unitB.spectype & 0x04) {
-        return 1;
-      }
+      if (unitA.spectype & 0x04) return -1;
+      if (unitB.spectype & 0x04) return 1;
 
       return getDistance(me, unitA) - getDistance(me, unitB);
     }
 
-    if (ids.indexOf(unitA.classid) > -1) {
-      return -1;
-    }
-
-    if (ids.indexOf(unitB.classid) > -1) {
-      return 1;
-    }
+    if (ids.indexOf(unitA.classid) > -1) return -1;
+    if (ids.indexOf(unitB.classid) > -1) return 1;
 
     if (Config.BossPriority) {
       if ((unitA.spectype & 0x5) && (unitB.spectype & 0x5)) {
         return getDistance(me, unitA) - getDistance(me, unitB);
       }
 
-      if (unitA.spectype & 0x5) {
-        return -1;
-      }
-
-      if (unitB.spectype & 0x5) {
-        return 1;
-      }
+      if (unitA.spectype & 0x5) return -1;
+      if (unitB.spectype & 0x5) return 1;
     }
 
     return getDistance(me, unitA) - getDistance(me, unitB);
@@ -1133,7 +1098,6 @@ var Attack = {
     //const tick = getTickCount();
 
     const monList = this.buildMonsterList();
-
     monList.sort(Sort.units);
 
     if (this.getMonsterCount(me.x, me.y, 15, monList) === 0) {
@@ -1547,9 +1511,7 @@ var Attack = {
 
     const damageType = typeof val === "number" ? this.getSkillElement(val) : val;
 
-    if (maxres === undefined) {
-      maxres = 100;
-    }
+    maxres === undefined && (maxres = 100);
 
     // Static handler
     if (val === 42 && this.getResist(unit, damageType) < 100) {
@@ -1570,25 +1532,24 @@ var Attack = {
 
   // Check if we have valid skills to attack a monster
   canAttack: function (unit) {
-    if (unit.type === 1) {
-      if (unit.spectype & 0x7) { // Unique/Champion
-        if (Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[1]))
-          || Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[2]))
-        ) {
-          return true;
-        }
-        
-      } else {
-        if (Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[3]))
-          || Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[4]))
-        ) {
-          return true;
-        }
-      }
+    if (unit.type !== 1) {
+      return false;
+    }
 
-      if (Config.AttackSkill.length === 7) {
-        return Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[5]))
-          || Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[6]));
+    const isSpecial = unit.spectype & 0x7;
+    const skills = isSpecial ? [1, 2] : [3, 4];
+
+    for (let i = 0; i < skills.length; i += 1) {
+      if (Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[skills[i]]))) {
+        return true;
+      }
+    }
+
+    if (Config.AttackSkill.length === 7) {
+      for (let i = 5; i <= 6; i += 1) {
+        if (Attack.checkResist(unit, this.getSkillElement(Config.AttackSkill[i]))) {
+          return true;
+        }
       }
     }
 
@@ -1622,9 +1583,7 @@ var Attack = {
       return false;
     }
 
-    if (walk === true) {
-      walk = 1;
-    }
+    walk === true && (walk = 1);
 
     if (distance < 4 && (!unit.hasOwnProperty("mode") || (unit.mode !== 0 && unit.mode !== 12))) {
       //me.overhead("Short range");
@@ -1641,9 +1600,7 @@ var Attack = {
     }
 
     const fullDistance = distance;
-
     const name = unit.hasOwnProperty("name") ? unit.name : "";
-
     const angle = Math.round(Math.atan2(me.y - unit.y, me.x - unit.x) * 180 / Math.PI);
     const angles = [0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 135, -135, 180];
 
@@ -1658,8 +1615,8 @@ var Attack = {
       }
 
       for (let i = 0; i < angles.length; i += 1) {
-        cx = Math.round((Math.cos((angle + angles[i]) * Math.PI / 180)) * distance + unit.x);
-        cy = Math.round((Math.sin((angle + angles[i]) * Math.PI / 180)) * distance + unit.y);
+        cx = Math.round(Math.cos((angle + angles[i]) * Math.PI / 180) * distance + unit.x);
+        cy = Math.round(Math.sin((angle + angles[i]) * Math.PI / 180) * distance + unit.y);
 
         if (Pather.checkSpot(cx, cy, 0x1, false)) {
           coords.push({ x: cx, y: cy });
@@ -1668,36 +1625,40 @@ var Attack = {
 
       //print("ÿc9potential spots: ÿc2" + coords.length);
 
-      if (coords.length > 0) {
-        coords.sort(Sort.units);
+      if (coords.length === 0) {
+        continue;
+      }
 
-        for (let i = 0; i < coords.length; i += 1) {
-          // Valid position found
-          if (!CollMap.checkColl({ x: coords[i].x, y: coords[i].y }, unit, coll, 1)) {
-            //print("ÿc9optimal pos build time: ÿc2" + (getTickCount() - t) + " ÿc9distance from target: ÿc2" + getDistance(cx, cy, unit.x, unit.y));
+      coords.sort(Sort.units);
 
-            switch (walk) {
-            case 1:
-              Pather.walkTo(coords[i].x, coords[i].y, 2);
-
-              break;
-            case 2:
-              if (getDistance(me, coords[i]) < 6 && !CollMap.checkColl(me, coords[i], 0x5)) {
-                Pather.walkTo(coords[i].x, coords[i].y, 2);
-              } else {
-                Pather.moveTo(coords[i].x, coords[i].y, 1);
-              }
-
-              break;
-            default:
-              Pather.moveTo(coords[i].x, coords[i].y, 1);
-
-              break;
-            }
-
-            return true;
-          }
+      for (let i = 0; i < coords.length; i += 1) {
+        // Valid position found
+        if (CollMap.checkColl({ x: coords[i].x, y: coords[i].y }, unit, coll, 1)) {
+          continue;
         }
+
+        //print("ÿc9optimal pos build time: ÿc2" + (getTickCount() - t) + " ÿc9distance from target: ÿc2" + getDistance(cx, cy, unit.x, unit.y));
+
+        switch (walk) {
+        case 1:
+          Pather.walkTo(coords[i].x, coords[i].y, 2);
+
+          break;
+        case 2:
+          if (getDistance(me, coords[i]) < 6 && !CollMap.checkColl(me, coords[i], 0x5)) {
+            Pather.walkTo(coords[i].x, coords[i].y, 2);
+          } else {
+            Pather.moveTo(coords[i].x, coords[i].y, 1);
+          }
+
+          break;
+        default:
+          Pather.moveTo(coords[i].x, coords[i].y, 1);
+
+          break;
+        }
+
+        return true;
       }
     }
 
@@ -1706,5 +1667,5 @@ var Attack = {
     }
 
     return false;
-  }
+  },
 };
