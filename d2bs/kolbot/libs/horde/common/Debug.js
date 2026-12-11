@@ -83,7 +83,7 @@ var HordeDebug = {
    * @returns {void}
    */
   logScriptError: function (caller, msg) {
-    this.logInternal("ScriptError", caller, error, 6);
+    this.logInternal("ScriptError", caller, msg, 6);
   },
 
   /**
