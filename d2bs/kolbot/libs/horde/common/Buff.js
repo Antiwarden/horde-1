@@ -55,7 +55,8 @@ var Buff = {
   }, */
 
   giveBo: function () {
-    print("[ÿc2Start doPrecastÿc0] :: Start giving Battle Orders");
+    print("ÿc2Starting script: ÿc9 :: Battle Orders");
+    const start = getTickCount();
 
     const preArea = me.area;
     let usingWaypoint = true;
@@ -125,12 +126,13 @@ var Buff = {
       Pather.useWaypoint(preArea);
     }
 
-    print("[ÿc1End doPrecastÿc0] :: Battle Orders done");
+    print("ÿc7Battle Orders ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
     return true;
   },
 
   beBo: function () {
-    print("[ÿc2Start doPrecastÿc0] :: Start getting Battle Orders");
+    print("ÿc2Starting script: ÿc9 :: Battle Orders");
+    const start = getTickCount();
 
     const preArea = me.area;
     let usingWaypoint = true;
@@ -207,7 +209,7 @@ var Buff = {
       Pather.useWaypoint(preArea);
     }
 
-    print("[ÿc1End doPrecastÿc0] :: Battle Orders done");
+    print("ÿc7Battle Orders ÿc0Complete ÿc0- ÿc7Duration: ÿc0 " + ((getTickCount() - start) / 1000).toFixed(2) + "s");
     return true;
   },
 
