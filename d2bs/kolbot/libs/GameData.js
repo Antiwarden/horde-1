@@ -46,41 +46,41 @@ const MONSTER_KEYS = [
  *  .Minions = array of minions that can spawn with this unit
  */
 
-var MonsterData = Array(MONSTER_INDEX_COUNT);
+const MonsterData = Array(MONSTER_INDEX_COUNT);
 
-for (let i = 0; i < MonsterData.length; i++) {
-  let index = i;
+for (let i = 0; i < MonsterData.length; i += 1) {
+  const idx = i;
 
   MonsterData[i] = Object.freeze(Object.defineProperties({}, {
-    Index: { get: () => index, enumerable: true },
-    Level: { get: () => getBaseStat("monstats", index, "Level"), enumerable: true }, // normal only, nm/hell are determined by area's LevelEx
-    Ranged: { get: () => getBaseStat("monstats", index, "RangedType"), enumerable: true },
-    Rarity: { get: () => getBaseStat("monstats", index, "Rarity"), enumerable: true },
-    Threat: { get: () => getBaseStat("monstats", index, "threat"), enumerable: true },
-    Align: { get: () => getBaseStat("monstats", index, "Align"), enumerable: true },
-    Melee: { get: () => getBaseStat("monstats", index, "isMelee"), enumerable: true },
-    NPC: { get: () => getBaseStat("monstats", index, "npc"), enumerable: true },
-    Demon: { get: () => getBaseStat("monstats", index, "demon"), enumerable: true },
-    Flying: { get: () => getBaseStat("monstats", index, "flying"), enumerable: true },
-    Boss: { get: () => getBaseStat("monstats", index, "boss"), enumerable: true },
-    ActBoss: { get: () => getBaseStat("monstats", index, "primeevil"), enumerable: true },
-    Killable: { get: () => getBaseStat("monstats", index, "killable"), enumerable: true },
-    Convertable: { get: () => getBaseStat("monstats", index, "switchai"), enumerable: true },
-    NeverCount: { get: () => getBaseStat("monstats", index, "neverCount"), enumerable: true },
-    DeathDamage: { get: () => getBaseStat("monstats", index, "deathDmg"), enumerable: true },
-    Regeneration: { get: () => getBaseStat("monstats", index, "DamageRegen"), enumerable: true },
-    LocaleString: { get: () => getBaseStat("monstats", index, "NameStr"), enumerable: true },
-    ExperienceModifier: { get: () => getBaseStat("monstats", index, ["Exp", "Exp(N)", "Exp(H)"][me.diff]), enumerable: true },
-    Undead: { get: () => (getBaseStat("monstats", index, "hUndead") && 2) | (getBaseStat("monstats", index, "lUndead") && 1), enumerable: true },
-    Drain: { get: () => getBaseStat("monstats", index, ["Drain", "Drain(N)", "Drain(H)"][me.diff]), enumerable: true },
-    Block: { get: () => getBaseStat("monstats", index, ["ToBlock", "ToBlock(N)", "ToBlock(H)"][me.diff]), enumerable: true },
-    Physical: { get: () => getBaseStat("monstats", index, ["ResDm", "ResDm(N)", "ResDm(H)"][me.diff]), enumerable: true },
-    Magic: { get: () => getBaseStat("monstats", index, ["ResMa", "ResMa(N)", "ResMa(H)"][me.diff]), enumerable: true },
-    Fire: { get: () => getBaseStat("monstats", index, ["ResFi", "ResFi(N)", "ResFi(H)"][me.diff]), enumerable: true },
-    Lightning: { get: () => getBaseStat("monstats", index, ["ResLi", "ResLi(N)", "ResLi(H)"][me.diff]), enumerable: true },
-    Cold: { get: () => getBaseStat("monstats", index, ["ResCo", "ResCo(N)", "ResCo(H)"][me.diff]), enumerable: true },
-    Poison: { get: () => getBaseStat("monstats", index, ["ResPo", "ResPo(N)", "ResPo(H)"][me.diff]), enumerable: true },
-    Minions: { get: () => [getBaseStat("monstats", index, "minion1"), getBaseStat("monstats", index, "minion2")].filter(mon => mon !== 65535), enumerable: true },
+    Index: { get: function () { return idx; }, enumerable: true },
+    Level: { get: function () { return getBaseStat("monstats", idx, "Level"); }, enumerable: true }, // normal only, nm/hell are determined by area's LevelEx
+    Ranged: { get: function () { return getBaseStat("monstats", idx, "RangedType"); }, enumerable: true },
+    Rarity: { get: function () { return getBaseStat("monstats", idx, "Rarity"); }, enumerable: true },
+    Threat: { get: function () { return getBaseStat("monstats", idx, "threat"); }, enumerable: true },
+    Align: { get: function () { return getBaseStat("monstats", idx, "Align"); }, enumerable: true },
+    Melee: { get: function () { return getBaseStat("monstats", idx, "isMelee"); }, enumerable: true },
+    NPC: { get: function () { return getBaseStat("monstats", idx, "npc"); }, enumerable: true },
+    Demon: { get: function () { return getBaseStat("monstats", idx, "demon"); }, enumerable: true },
+    Flying: { get: function () { return getBaseStat("monstats", idx, "flying"); }, enumerable: true },
+    Boss: { get: function () { return getBaseStat("monstats", idx, "boss"); }, enumerable: true },
+    ActBoss: { get: function () { return getBaseStat("monstats", idx, "primeevil"); }, enumerable: true },
+    Killable: { get: function () { return getBaseStat("monstats", idx, "killable"); }, enumerable: true },
+    Convertable: { get: function () { return getBaseStat("monstats", idx, "switchai"); }, enumerable: true },
+    NeverCount: { get: function () { return getBaseStat("monstats", idx, "neverCount"); }, enumerable: true },
+    DeathDamage: { get: function () { return getBaseStat("monstats", idx, "deathDmg"); }, enumerable: true },
+    Regeneration: { get: function () { return getBaseStat("monstats", idx, "DamageRegen"); }, enumerable: true },
+    LocaleString: { get: function () { return getBaseStat("monstats", idx, "NameStr"); }, enumerable: true },
+    ExperienceModifier: { get: function () { return getBaseStat("monstats", idx, ["Exp", "Exp(N)", "Exp(H)"][me.diff]); }, enumerable: true },
+    Undead: { get: function () { return (getBaseStat("monstats", idx, "hUndead") && 2) | (getBaseStat("monstats", idx, "lUndead") && 1); }, enumerable: true },
+    Drain: { get: function () { return getBaseStat("monstats", idx, ["Drain", "Drain(N)", "Drain(H)"][me.diff]); }, enumerable: true },
+    Block: { get: function () { return getBaseStat("monstats", idx, ["ToBlock", "ToBlock(N)", "ToBlock(H)"][me.diff]); }, enumerable: true },
+    Physical: { get: function () { return getBaseStat("monstats", idx, ["ResDm", "ResDm(N)", "ResDm(H)"][me.diff]); }, enumerable: true },
+    Magic: { get: function () { return getBaseStat("monstats", idx, ["ResMa", "ResMa(N)", "ResMa(H)"][me.diff]); }, enumerable: true },
+    Fire: { get: function () { return getBaseStat("monstats", idx, ["ResFi", "ResFi(N)", "ResFi(H)"][me.diff]); }, enumerable: true },
+    Lightning: { get: function () { return getBaseStat("monstats", idx, ["ResLi", "ResLi(N)", "ResLi(H)"][me.diff]); }, enumerable: true },
+    Cold: { get: function () { return getBaseStat("monstats", idx, ["ResCo", "ResCo(N)", "ResCo(H)"][me.diff]); }, enumerable: true },
+    Poison: { get: function () { return getBaseStat("monstats", idx, ["ResPo", "ResPo(N)", "ResPo(H)"][me.diff]); }, enumerable: true },
+    Minions: { get: function () { return [getBaseStat("monstats", idx, "minion1"), getBaseStat("monstats", idx, "minion2")].filter(function (mon) { return mon !== 65535; }); }, enumerable: true },
   }));
 }
 
@@ -101,35 +101,35 @@ Object.freeze(MonsterData);
  *  .Monsters = array of monsters that can spawn in this area
  *  .LocaleString = locale string index for getLocaleString
  */
-var AreaData = new Array(AREA_INDEX_COUNT);
+const AreaData = new Array(AREA_INDEX_COUNT);
 
-for (let i = 0; i < AreaData.length; i++) {
-  let index = i;
+for (let i = 0; i < AreaData.length; i += 1) {
+  const idx = i;
 
   AreaData[i] = Object.freeze(Object.defineProperties({}, {
-    Super: { get: () => SUPER[index], enumerable: true },
-    Index: { get: () => index, enumerable: true },
-    Act: { get: () => getBaseStat("levels", index, "Act"), enumerable: true },
-    MonsterDensity: { get: () => getBaseStat("levels", index, ["MonDen", "MonDen(N)", "MonDen(H)"][me.diff]), enumerable: true },
-    ChampionPacks: { get: () => ({ Min: getBaseStat("levels", index, ["MonUMin", "MonUMin(N)", "MonUMin(H)"][me.diff]), Max: getBaseStat("levels", index, ["MonUMax", "MonUMax(N)", "MonUMax(H)"][me.diff]) }), enumerable: true },
-    Waypoint: { get: () => getBaseStat("levels", index, "Waypoint"), enumerable: true },
-    Level: { get: () => getBaseStat("levels", index, ["MonLvl1Ex", "MonLvl2Ex", "MonLvl3Ex"][me.diff]), enumerable: true },
-    Size: { get: () => {
-      if (index === 111) { // frigid highlands doesn't specify size, manual measurement
+    Super: { get: function () { return SUPER[idx]; }, enumerable: true },
+    Index: { get: function () { return idx; }, enumerable: true },
+    Act: { get: function () { return getBaseStat("levels", idx, "Act"); }, enumerable: true },
+    MonsterDensity: { get: function () { return getBaseStat("levels", idx, ["MonDen", "MonDen(N)", "MonDen(H)"][me.diff]); }, enumerable: true },
+    ChampionPacks: { get: function () { return ({ Min: getBaseStat("levels", idx, ["MonUMin", "MonUMin(N)", "MonUMin(H)"][me.diff]), Max: getBaseStat("levels", idx, ["MonUMax", "MonUMax(N)", "MonUMax(H)"][me.diff]) }); }, enumerable: true },
+    Waypoint: { get: function () { return getBaseStat("levels", idx, "Waypoint"); }, enumerable: true },
+    Level: { get: function () { return getBaseStat("levels", idx, ["MonLvl1Ex", "MonLvl2Ex", "MonLvl3Ex"][me.diff]); }, enumerable: true },
+    Size: { get: function () {
+      if (idx === 111) { // frigid highlands doesn't specify size, manual measurement
         return { x: 210, y: 710 };
       }
 
-      if (index === 112) { // arreat plateau doesn't specify size, manual measurement
+      if (idx === 112) { // arreat plateau doesn't specify size, manual measurement
         return { x: 690, y: 230 };
       }
 
       return {
-        x: getBaseStat("leveldefs", index, ["SizeX", "SizeX(N)", "SizeX(H)"][me.diff]),
-        y: getBaseStat("leveldefs", index, ["SizeY", "SizeY(N)", "SizeY(H)"][me.diff])
+        x: getBaseStat("leveldefs", idx, ["SizeX", "SizeX(N)", "SizeX(H)"][me.diff]),
+        y: getBaseStat("leveldefs", idx, ["SizeY", "SizeY(N)", "SizeY(H)"][me.diff])
       };
     }, enumerable: true },
-    Monsters: { get: () => MONSTER_KEYS.map(key => getBaseStat("levels", index, key)).filter(key => key !== 65535), enumerable: true },
-    LocaleString: { get: () => AREA_LOCALE_STRING[index], enumerable: true },
+    Monsters: { get: function () { return MONSTER_KEYS.map(function (key) { return getBaseStat("levels", idx, key); }).filter(function (key) { return key !== 65535; }); }, enumerable: true },
+    LocaleString: { get: function () { return AREA_LOCALE_STRING[idx]; }, enumerable: true },
   }));
 }
 
@@ -138,28 +138,51 @@ Object.freeze(AreaData);
 var GameData = {
   townAreas: [0, 1, 40, 75, 103, 109],
 
-  monsterLevel: function (monsterID, areaID) {
-    if (me.diff) { // levels on nm/hell are determined by area, not by monster data
+  /**
+   * Returns the level of a monster in a specified area.
+   * In Nightmare and Hell difficulty, the monster level is determined
+   * by the area's level instead of the monster's base level.
+   * @param {number} monID - The monster ID.
+   * @param {number} areaID - The area ID in which the monster is located.
+   * @returns {number} The monster level.
+   */
+  monsterLevel: function (monID, areaID) {
+    if (me.diff) {
       return AreaData[areaID].Level;
     }
 
-    return MonsterData[monsterID].Level;
+    return MonsterData[monID].Level;
   },
 
-  monsterExp: function (monsterID, areaID) {
+  /**
+   * Calculates the experience awarded for killing a monster.
+   * The experience is based on the monster's level, game difficulty and monster experience modifier.
+   * @param {number} monID - The monster ID.
+   * @param {number} areaID - The area ID in which the monster is located.
+   * @returns {number} The experience gained from killing the monster.
+   */
+  monsterExp: function (monID, areaID) {
     return Experience.monsterExp[
-      this.monsterLevel(monsterID, areaID)
-    ][me.diff] * MonsterData[monsterID].ExperienceModifier / 100;
+      this.monsterLevel(monID, areaID)
+    ][me.diff] * MonsterData[monID].ExperienceModifier / 100;
   },
 
+  /**
+   * Calculates the average monster level of an area.
+   * In Nightmare and Hell difficulty, the area's predefined level is used.
+   * In Normal difficulty, the level is calculated using the weighted average
+   * of the levels and rarity values of all monsters in that area.
+   * @param {number} areaID - The area ID.
+   * @returns {number} The calculated area level.
+   */
   areaLevel: function (areaID) {
+    if (me.diff) {
+      return AreaData[areaID].Level;
+    }
+
     let levels = 0, total = 0;
 
-    if (me.diff) { // levels on nm/hell are determined by area, not by monster data
-      return AreaData[areaID].Level;
-    }
-
-    AreaData[areaID].Monsters.forEach(mon => {
+    AreaData[areaID].Monsters.forEach(function (mon) {
       levels += MonsterData[mon].Level * MonsterData[mon].Rarity;
       total += MonsterData[mon].Rarity;
     });
@@ -167,8 +190,15 @@ var GameData = {
     return Math.round(levels / total);
   },
 
+  /**
+   * Determines all damage types against which monsters in an area are immune.
+   * The calculation includes both monsters that spawn naturally in the area and their possible minions.
+   * A damage type is considered immune if at least one monster or minion has a resistance of 100 or higher.
+   * @param {number} areaID - The area ID.
+   * @returns {string[]} An array containing the names of immune damage types.
+   */
   areaImmunities: function (areaID) {
-    let resists = {
+    const resists = {
       Physical: 0,
       Magic: 0,
       Fire: 0,
@@ -177,62 +207,79 @@ var GameData = {
       Poison: 0
     };
 
-    function checkmon (monID) {
+    function checkMon (monID) {
       // eslint-disable-next-line prefer-const
-      for (let k in resists) {
-        resists[k] = Math.max(resists[k], MonsterData[monID][k]);
+      for (let res in resists) {
+        resists[res] = Math.max(resists[res], MonsterData[monID][res]);
       }
     }
 
-    AreaData[areaID].Monsters.forEach(mon => {
-      checkmon(mon);
-      MonsterData[mon].Minions.forEach(checkmon);
+    AreaData[areaID].Monsters.forEach(function (mon) {
+      checkMon(mon);
+      MonsterData[mon].Minions.forEach(checkMon);
     });
 
-    return Object.keys(resists).filter(key => resists[key] >= 100);
+    return Object.keys(resists).filter(function (key) {
+      return resists[key] >= 100;
+    });
   },
 
-  levelModifier: function (clvl, mlvl) {
-    let bonus;
+  /**
+   * Calculates the experience modifier based on the character's and monster's levels.
+   * The modifier takes the experience curve and experience penalty into account.
+   * @param {number} charLvl - The character's level.
+   * @param {number} monLvl - The monster's level.
+   * @returns {number} The calculated experience modifier.
+   */
+  levelModifier: function (charLvl, monLvl) {
+    const bonus = (charLvl < 25 || monLvl < charLvl)
+      ? Experience.expCurve[Math.min(20, Math.max(0, Math.floor(monLvl - charLvl + 10)))] / 255
+      : charLvl / monLvl;
 
-    if (clvl < 25 || mlvl < clvl) {
-      bonus = Experience.expCurve[Math.min(20, Math.max(0, Math.floor(mlvl - clvl + 10)))] / 255;
-    } else {
-      bonus = clvl / mlvl;
-    }
-
-    return bonus * Experience.expPenalty[Math.min(30, Math.max(0, Math.round(clvl - 69)))] / 1024;
+    return bonus * Experience.expPenalty[Math.min(30, Math.max(0, Math.round(charLvl - 69)))] / 1024;
   },
 
+  /**
+   * Calculates the experience modifier based on the number of players in the game.
+   * @param {number} [count] - The number of players in the game.
+   * @returns {number} The multiplayer experience modifier.
+   */
   multiplayerModifier: function (count) {
     if (!count) {
-      let party = getParty(me);
+      const party = getParty(me);
 
       if (!party) {
-        return 1;
+        return 1; // it's just us
       }
 
       count = 1;
 
       while (party.getNext()) {
-        count++;
+        count += 1;
       }
     }
 
     return (count + 1) / 2;
   },
 
+  /**
+   * Calculates the proportion of total party levels contributed by a player.
+   * Only players belonging to the same party as the current player are considered.
+   * @param {string | number} playerID - The player's name or GID.
+   * @returns {number} The player's share of the total party levels.
+   */
   partyModifier: function (playerID) {
-    let party = getParty(me), partyid = -1, level = 0, total = 0;
+    const party = getParty(me);
 
     if (!party) {
       return 1;
     }
 
-    partyid = party.partyid;
+    const partyID = party.partyid;
+    let level = 0, total = 0;
 
     do {
-      if (party.partyid === partyid) {
+      if (party.partyid === partyID) {
         total += party.level;
 
         if (playerID === party.name || playerID === party.gid) {
@@ -244,21 +291,29 @@ var GameData = {
     return level / total;
   },
 
-  killExp: function (playerID, monsterID, areaID) {
-    let exp = this.monsterExp(monsterID, areaID);
-    let party = getParty(me), partyid = -1;
-    let level = 0, total = 0, gamesize = 0;
+  /**
+   * Calculates the experience gained by a player for killing a monster.
+   * The calculation takes the player's level, monster level, party composition and total game size into account.
+   * @param {string|number} playerID - The player's name or GID.
+   * @param {number} monID - The monster ID.
+   * @param {number} areaID - The area ID in which the monster was killed.
+   * @returns {number} The experience gained by the player.
+   */
+  killExp: function (playerID, monID, areaID) {
+    const exp = this.monsterExp(monID, areaID);
+    const party = getParty(me);
 
     if (!party) {
       return 0;
     }
 
-    partyid = party.partyid;
+    const partyID = party.partyid;
+    let level = 0, total = 0, gameSize = 0;
 
     do {
-      gamesize++;
+      gameSize += 1;
 
-      if (party.partyid === partyid) {
+      if (party.partyid === partyID) {
         total += party.level;
 
         if (playerID === party.name || playerID === party.gid) {
@@ -268,59 +323,70 @@ var GameData = {
     } while (party.getNext());
 
     return Math.floor(exp
-      * this.levelModifier(level, this.monsterLevel(monsterID, areaID))
-      * this.multiplayerModifier(gamesize) * level / total
+      * this.levelModifier(level, this.monsterLevel(monID, areaID))
+      * this.multiplayerModifier(gameSize) * level / total
     );
   },
 
-  // amount of total party exp gained per kill on average
-  areaPartyExp: function (areaID, exclude = null, onlytown = true, ignore = null) {
-    let party = getParty(me), partyid = -1, partylevels = 0, gamesize = 0, exp = 0, playerexp = 0, poolsize = 0;
+  /**
+   * Estimates the average total party experience gained per monster kill in a specified area.
+   * The calculation considers the monster population, champion and unique population ratio,
+   * player levels, party composition and game size.
+   * Players can be excluded from the calculation or ignored when determining the experience pool.
+   * @param {number} areaID - The area ID.
+   * @param {string | number | null} [exclude=null] - Player name or GID to exclude from the calculation.
+   * @param {boolean} [onlyTown=true] - Whether only players currently in town areas should be considered.
+   * @param {string | number | null} [ignore=null] - Player name or GID to ignore when calculating individual exp contributions.
+   * @returns {number} The estimated average party experience per kill.
+   */
+  areaPartyExp: function (areaID, exclude = null, onlyTown = true, ignore = null) {
+    const party = getParty(me);
 
     if (!party) {
       return 0;
     }
 
     // very rough approximation of unique population ratio, could be approved but this works well enough
-    let uniqueratio = parseFloat(Config.ChampionBias)
+    const uniqueRatio = parseFloat(Config.ChampionBias)
       * (AreaData[areaID].ChampionPacks.Min + AreaData[areaID].ChampionPacks.Max + AreaData[areaID].Super * 2)
       / (AreaData[areaID].Size.x * AreaData[areaID].Size.y);
 
-    partyid = party.partyid;
+    const partyID = party.partyid;
+    let partylevels = 0, gameSize = 0, exp = 0, playerExp = 0, poolSize = 0;
 
     do {
-      gamesize++;
+      gameSize += 1;
 
-      if (party.partyid === partyid
+      if (party.partyid === partyID
         && party.name !== exclude
         && party.gid !== exclude
-        && (!onlytown || this.townAreas.indexOf(party.area) > -1)
+        && (!onlyTown || this.townAreas.indexOf(party.area) > -1)
         && (areaID < 128 || party.level >= (1 + me.diff) * 20)
       ) {
         partylevels += party.level;
 
         if (party.name !== ignore && party.gid !== ignore) {
-          poolsize = 0;
-          playerexp = 0;
+          poolSize = 0;
+          playerExp = 0;
 
-          AreaData[areaID].Monsters.forEach(mon => {
+          AreaData[areaID].Monsters.forEach(function (mon) {
             if (MonsterData[mon].Rarity > 0) {
-              playerexp += ((1 - uniqueratio) + (3 * uniqueratio))
+              playerExp += ((1 - uniqueRatio) + (3 * uniqueRatio))
                 * this.monsterExp(mon, areaID)
                 * this.levelModifier(party.level, this.monsterLevel(mon, areaID))
                 * MonsterData[mon].Rarity;
                 
-              poolsize += MonsterData[mon].Rarity;
+              poolSize += MonsterData[mon].Rarity;
             }
-          });
+          }, this);
 
-          if (poolsize) {
-            exp += party.level * playerexp / poolsize;
+          if (poolSize) {
+            exp += party.level * playerExp / poolSize;
           }
         }
       }
     } while (party.getNext());
 
-    return (partylevels ? exp * this.multiplayerModifier(gamesize) / partylevels : 0);
+    return (partylevels ? exp * this.multiplayerModifier(gameSize) / partylevels : 0);
   }
 };
