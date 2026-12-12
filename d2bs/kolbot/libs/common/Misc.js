@@ -1941,7 +1941,7 @@ var Misc = {
 
               if (needHP) {
                 print("We need ÿc1Healing potions");
-
+                me.overhead("We need ÿc1Healing potions");
                 check = true;
               }
             }
@@ -1961,7 +1961,7 @@ var Misc = {
 
               if (needMP) {
                 print("We need ÿc3Mana potions");
-
+                me.overhead("We need ÿc3Mana potions");
                 check = true;
               }
             }

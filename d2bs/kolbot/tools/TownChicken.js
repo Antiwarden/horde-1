@@ -84,29 +84,32 @@ function main () {
   Cubing.init();
 
   while (true) {
-    if (!me.inTown && me.area !== 136 && (
-      townCheck
-        || (Config.TownHP > 0 && me.hp < Math.floor(me.hpmax * Config.TownHP / 100))
-        || (Config.TownMP > 0 && me.mp < Math.floor(me.mpmax * Config.TownMP / 100))
-    )) {
-      this.togglePause();
+    // can't tp from uber-tristram
+    if (!me.inTown && me.area !== 136) {
+      const townHpVisit = Config.TownHP > 0 && me.hp < Math.floor(me.hpmax * Config.TownHP / 100);
+      const townMpVisit = Config.TownMP > 0 && me.hp < Math.floor(me.mpmax * Config.TownMP / 100);
 
-      while (!me.gameReady) {
-        delay(100);
-      }
-
-      try {
-        me.overhead("Going to town");
-        Town.visitTown();
-      } catch (e) {
-        Misc.errorReport(e, "TownChicken.js");
-        scriptBroadcast("quit");
-
-        return;
-      } finally {
+      if (townCheck || townHpVisit || townMpVisit) {
         this.togglePause();
 
-        townCheck = false;
+        while (!me.gameReady) {
+          delay(100);
+        }
+
+        try {
+          townHpVisit && me.overhead("ÿc1TownHP ÿc0triggered");
+          townMpVisit && me.overhead("ÿc3TownMP ÿc0triggered");
+          Town.visitTown();
+        } catch (e) {
+          Misc.errorReport(e, "TownChicken.js");
+          scriptBroadcast("quit");
+
+          return;
+        } finally {
+          this.togglePause();
+
+          townCheck = false;
+        }
       }
     }
 
