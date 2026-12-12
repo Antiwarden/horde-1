@@ -29,7 +29,7 @@ function hellforge (mfRun) {
   print("ÿc2Starting script: ÿc9 :: Hellforge");
   const hellforgeStartTick = getTickCount();
 
-  const leaveParty = false; //me.diff !== 0; // wanna do the quest separately?
+  const leaveParty = me.diff !== 0;
 
   Town.goToTown(4);
 
@@ -94,6 +94,7 @@ function hellforge (mfRun) {
     if (leaveParty) {
       if (Role.isLeader) {
         Party.leaveParty();
+        HordeDebug.logScriptInfo("Hellforge.js", "Leaving party for Hellforge Quest");
       }
     }
 
