@@ -48,7 +48,7 @@ var Farm = {
 
     if (!Role.boChar) {
       print("Got bo");
-      delay(5000);
+      delay(4000);
     } else {
       print("Bo-ed");
     }
