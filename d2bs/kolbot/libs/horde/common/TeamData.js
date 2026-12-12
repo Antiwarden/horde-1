@@ -109,8 +109,16 @@ var TeamData = {
     }
   },
 
+
+  /**
+   * Collects quest progress and level statistics for the entire team.
+   * Quests are grouped by difficulty. A quest is considered uncompleted
+   * if its progress is explicitly set to 0 or if the player's Horde data
+   * is completely unavailable. Missing individual quest entries are ignored.
+   * @returns {Object} Aggregated team quest and level data.
+   */
   getTeamQuestData: function () {
-    const lastQuest = HordeSystem.team.expansion ? 40 : 28; // Baal for LOD - Diablo for classic
+    const lastQuest = HordeSystem.team.expansion ? 40 : 28; // baal in xpac, dia in classic
     const ignoredQuests = [8, 16, 24];
 
     const teamData = {
@@ -119,51 +127,57 @@ var TeamData = {
       lowestLvl: 100
     };
 
-    for (let i = 0; i < HordeSystem.allTeamProfiles.length; i++) {
-      const profile = HordeSystem.allTeamProfiles[i];
+    /**
+     * Adds an uncompleted quest to the team statistics.
+     * The first profile encountered is retained for reference.
+     * @param {number} diff - Difficulty index (0-2).
+     * @param {number} quest - Quest ID.
+     * @param {string} profile - Player profile name.
+     */
+    function addUncompletedQuest (diff, quest, profile) {
+      const quests = teamData.uncompletedQuests[diff];
+
+      if (!quests.hasOwnProperty(quest)) {
+        quests[quest] = {
+          count: 0,
+          firstProfile: profile
+        };
+      }
+
+      quests[quest].count++;
+    }
+
+    // eslint-disable-next-line prefer-const
+    for (let profile of HordeSystem.allTeamProfiles) {
       const profileData = this.getOtherPlayerData(profile);
 
-      if (!!profileData) {
-        if (!!profileData.level) {
-          teamData.avgLvl += profileData.level;
+      if (!profileData) continue;
 
-          if (teamData.lowestLvl > profileData.level) {
-            teamData.lowestLvl = profileData.level;
-          }
+      // missing or invalid levels are treated as level 1
+      const level = profileData.level || 1;
 
-        } else { // No data
-          teamData.avgLvl += 1;
-          teamData.lowestLvl = 1;
-        }
+      teamData.avgLvl += level;
+      teamData.lowestLvl = Math.min(teamData.lowestLvl, level);
 
-        const hordeInfo = !!profileData.hordeInfo ? JSON.parse(profileData.hordeInfo) : undefined;
+      const hordeInfo = profileData.hordeInfo
+        ? JSON.parse(profileData.hordeInfo)
+        : null;
 
-        for (let diff = 0; diff <= 2; diff += 1) {
-          for (let quest = 1; quest <= lastQuest; quest += 1) {
-            if (ignoredQuests.indexOf(quest) === -1) {
-              if (!!hordeInfo) {
-                if (!!hordeInfo[diff] && hordeInfo[diff].hasOwnProperty(quest)) {
-                  if (hordeInfo[diff][quest] === 0) {
-                    if (!teamData.uncompletedQuests[diff].hasOwnProperty(quest)) {
-                      teamData.uncompletedQuests[diff][quest] = {};
-                      teamData.uncompletedQuests[diff][quest].count = 1;
-                      teamData.uncompletedQuests[diff][quest].firstProfile = profile;
-                    } else {
-                      teamData.uncompletedQuests[diff][quest].count += 1;
-                    }
-                  }
-                }
+      for (let diff = 0; diff <= 2; diff += 1) {
+        const difficultyData = hordeInfo && hordeInfo.hasOwnProperty(diff)
+          ? hordeInfo[diff]
+          : null;
 
-              } else { // No data
-                if (!teamData.uncompletedQuests[diff].hasOwnProperty(quest)) {
-                  teamData.uncompletedQuests[diff][quest] = {};
-                  teamData.uncompletedQuests[diff][quest].count = 1;
-                  teamData.uncompletedQuests[diff][quest].firstProfile = profile;
-                } else {
-                  teamData.uncompletedQuests[diff][quest].count += 1;
-                }
-              }
-            }
+        for (let quest = 1; quest <= lastQuest; quest += 1) {
+          if (ignoredQuests.indexOf(quest) !== -1) continue;
+
+          // Missing Horde data means all quests are considered uncompleted.
+          // Missing individual quest entries are ignored.
+          const isUncompleted = !hordeInfo
+            || (difficultyData && difficultyData.hasOwnProperty(quest) && difficultyData[quest] === 0);
+
+          if (isUncompleted) {
+            addUncompletedQuest(diff, quest, profile);
           }
         }
       }
