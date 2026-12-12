@@ -8,21 +8,21 @@
 
 /**
  * Includes a core script with retry functionality.
- * @param {string} path - The path to the libs.
+ * @param {string} script - The script we again try to include.
  * @param {number} retries - How many attempts before throwing the towel.
  * @returns {boolean} Whether we successfully included a script.
  * @throws {Error} Throws (in) the towel and keeps your toons stalling indefinitely.
  */
-function tryIncludingAgain (path, retries) {
+function tryIncludingAgain (script, retries) {
   retries = retries || 3;
 
-  for (let i = 0; i < retries; i++) {
-    if (isIncluded(path)) return true;
-    if (include(path)) return true;
-    print("Retry (" + (i + 1) + "/" + retries + ") loading: " + path);
+  for (let retry = 0; retry < retries; retry += 1) {
+    if (isIncluded(script)) return true;
+    if (include(script)) return true;
+    print("Retry (" + (retry + 1) + "/" + retries + ") loading: " + script);
   }
 
-  throw new Error("Failed to include " + path + " after " + retries + " attempts");
+  throw new Error("Failed to include " + script + " after " + retries + " attempts");
 }
 
 /**
