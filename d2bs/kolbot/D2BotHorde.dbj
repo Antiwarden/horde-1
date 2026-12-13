@@ -142,7 +142,7 @@ function updateCount () {
 let sequence, timeline;
 
 function ScriptMsgEvent (msg) {
-  if (typeof msg !== "string" || !(msg instanceof String)) {
+  if (typeof msg !== "string" && !(msg instanceof String)) {
     return;
   }
 
