@@ -67,10 +67,8 @@ var MuleDispatcher = {
 
   // don't edit
   getMuleObject: function (dispatcherName) {
-    var i, currentDispatchMule;
-
-    for (i = 0 ; i < this.DispatchMules.length ; ++i) {
-      currentDispatchMule = this.DispatchMules[i];
+    for (let i = 0; i < this.DispatchMules.length; i += 1) {
+      const currentDispatchMule = this.DispatchMules[i];
 
       if (currentDispatchMule.name === dispatcherName) {
         return currentDispatchMule;
@@ -81,19 +79,17 @@ var MuleDispatcher = {
   },
 
   getMuleFilename: function (dispatcherName) {
-    var i, mule, jsonObj, jsonStr, file, currentDispatchMule;
-
-    for (i = 0 ; i < this.DispatchMules.length ; ++i) {
-      currentDispatchMule = this.DispatchMules[i];
+    for (let i = 0; i < this.DispatchMules.length; i += 1) {
+      const currentDispatchMule = this.DispatchMules[i];
 
       if (currentDispatchMule.name === dispatcherName) {
-        file = "logs/DispatchMule." + currentDispatchMule.name + ".json";
+        const file = "logs/DispatchMule." + currentDispatchMule.name + ".json";
 
         // If file exists check for valid info
         if (FileTools.exists(file)) {
           try {
-            jsonStr = FileTools.readText(file);
-            jsonObj = JSON.parse(jsonStr);
+            const jsonStr = FileTools.readText(file);
+            const jsonObj = JSON.parse(jsonStr);
 
             // Return filename containing correct mule info
             if (currentDispatchMule.accountPrefix
@@ -120,16 +116,15 @@ var MuleDispatcher = {
   },
 
   getItemDesc: function (unit, logIlvl) {
-    var i, desc, index, stringColor = "";
-
     if (logIlvl === undefined) {
       logIlvl = this.LogItemLevel;
     }
 
-    desc = unit.description.split("\n");
+    let desc = unit.description.split("\n");
+    let stringColor = "";
 
     // Lines are normally in reverse. Add color tags if needed and reverse order.
-    for (i = 0; i < desc.length; i += 1) {
+    for (let i = 0; i < desc.length; i += 1) {
       if (desc[i].indexOf(getLocaleString(3331)) > -1) { // Remove sell value
         desc.splice(i, 1);
 
@@ -141,7 +136,7 @@ var MuleDispatcher = {
         }
 
         // Find and store new color info
-        index = desc[i].lastIndexOf("ÿc");
+        const index = desc[i].lastIndexOf("ÿc");
 
         if (index > -1) {
           stringColor = desc[i].substring(index, index + "ÿ".length + 2);
@@ -161,10 +156,8 @@ var MuleDispatcher = {
   },
 
   pushPickit: function (dispatchInfo) {
-    var i;
-
     // add mule pickits
-    for (i = 0 ; i < dispatchInfo.pickit.length ; ++i) {
+    for (let i = 0; i < dispatchInfo.pickit.length; i += 1) {
       Config.PickitFiles.push(dispatchInfo.pickit[i]);
     }
 
@@ -173,10 +166,8 @@ var MuleDispatcher = {
   },
 
   popPickit: function (dispatchInfo) {
-    var i;
-
     // add mule pickits
-    for (i = 0 ; i < dispatchInfo.pickit.length ; ++i) {
+    for (let i = 0; i < dispatchInfo.pickit.length; i += 1) {
       Config.PickitFiles.splice(Config.PickitFiles.indexOf(dispatchInfo.pickit[i]), 1);
     }
 
@@ -186,10 +177,8 @@ var MuleDispatcher = {
 
   // get a list of items to mule
   getDispatchMuleItems: function () {
-    var item, items;
-
-    item = me.getItem(-1, 0);
-    items = [];
+    const items = [];
+    const item = me.getItem(-1, 0);
 
     // get matching items
     if (item) {
@@ -210,11 +199,11 @@ var MuleDispatcher = {
   },
 
   getDispatchs: function () {
-    var i = 0;
-    var currentDispatchMule, remainingDispatchs = [], itemsToDispatch = [];
+    const remainingDispatchs = [];
+    let itemsToDispatch = [];
 
-    for (i = 0 ; i < this.DispatchMules.length ; ++i) {
-      currentDispatchMule = this.DispatchMules[i];
+    for (let i = 0; i < this.DispatchMules.length; i += 1) {
+      const currentDispatchMule = this.DispatchMules[i];
 
       if (this.filterDispatchMule(currentDispatchMule)) {
         this.pushPickit(currentDispatchMule);
@@ -231,7 +220,7 @@ var MuleDispatcher = {
   },
 
   isDispatcherInGame: function (dispatchInfo) {
-    var party = getParty();
+    const party = getParty();
 
     if (party) {
       do {
@@ -250,7 +239,7 @@ var MuleDispatcher = {
       return false;
     }
 
-    var i, items = this.getDispatchMuleItems();
+    const items = this.getDispatchMuleItems();
 
     if (!items || items.length === 0) {
       return false;
@@ -258,7 +247,7 @@ var MuleDispatcher = {
 
     D2Bot.printToConsole("DispatchMule: Transfering " + items.length + " items to " + dispatchInfo.name, 7);
 
-    for (i = 0; i < items.length; i += 1) {
+    for (let i = 0; i < items.length; i += 1) {
       items[i].drop();
     }
 
@@ -269,12 +258,12 @@ var MuleDispatcher = {
   },
 
   stashItems: function () {
-    var i, items = me.findItems(-1, 0, 3);
+    const items = me.findItems(-1, 0, 3);
 
     // stash large items first by sorting items by size in descending order
     items.sort(function (a, b) {return (b.sizex * b.sizey - a.sizex * a.sizey);});
 
-    for (i = 0; i < items.length; i += 1) {
+    for (let i = 0; i < items.length; i += 1) {
       Storage.Stash.MoveTo(items[i]);
     }
 
@@ -283,13 +272,10 @@ var MuleDispatcher = {
 
   // pick items from ground
   pickItems: function () {
-    var i, items, canFit, item,
-      rval = "fail",
-      list = [];
+    let rval = "fail";
+    let items, item;
 
-    //delay(1000);
-
-    for (i = 0; i < 100; i += 1) {
+    for (let i = 0; i < 100; i += 1) {
       items = me.findItems(-1, 0, 3);
 
       if (items) {
@@ -300,7 +286,7 @@ var MuleDispatcher = {
     }
 
     if (items) {
-      for (i = 0; i < items.length; i += 1) {
+      for (let i = 0; i < items.length; i += 1) {
         if (items[i].mode === 0
           && items[i].location === 3
           && Town.ignoredItemTypes.indexOf(items[i].itemType) > -1 // drop trash (id/tp scroll primarily)
@@ -314,6 +300,8 @@ var MuleDispatcher = {
         }
       }
     }
+
+    const list = [];
 
     while (me.gameReady) {
       item = getUnit(4);
@@ -352,7 +340,7 @@ var MuleDispatcher = {
 
       while (list.length > 0) {
         item = list.shift();
-        canFit = Storage.Inventory.CanFit(item);
+        let canFit = Storage.Inventory.CanFit(item);
 
         if (!canFit) {
           this.stashItems();
@@ -378,8 +366,7 @@ var MuleDispatcher = {
   },
 
   dispatch: function (dispatchInfo) {
-    var i = 0, status = "muling",
-      tick, timeout = 150 * 1000; // Ingame mule timeout
+    let status = "muling";
 
     me.overhead("ÿc2dispatching to ÿc4" + dispatchInfo.name);
 
@@ -402,7 +389,6 @@ var MuleDispatcher = {
 
     // Start mule profile
     D2Bot.start(dispatchInfo.profile);
-
     delay(5000);
 
     // Wait for mule dispatcher info request
@@ -416,18 +402,18 @@ var MuleDispatcher = {
     }
 
     delay(2000);
-
     D2Bot.joinMe(dispatchInfo.profile, me.gamename.toLowerCase(), "", me.gamepassword.toLowerCase(), "yes");
-
     delay(2000);
+
+    let waitTimer = 0;
 
     // Wait for mule to join
     while (!this.isDispatcherInGame(dispatchInfo)) {
-      me.overhead("ÿc2Waiting dispatcher ÿc4Abort in :ÿc0" + (120 - i) + " sec");
+      me.overhead("ÿc2Waiting dispatcher ÿc4Abort in :ÿc0" + (120 - waitTimer) + " sec");
       delay(1000);
-      i++;
+      waitTimer += 1;
 
-      if (i > 120) {
+      if (waitTimer > 120) {
         D2Bot.printToConsole("Mule dispatcher " + dispatchInfo.name + " didn't joined", 9);
         return false;
       }
@@ -447,7 +433,8 @@ var MuleDispatcher = {
     delay(1000);
     sendCopyData(null, dispatchInfo.profile, 12, JSON.stringify({ status: status }));
 
-    tick = getTickCount();
+    const tick = getTickCount();
+    const timeout = 150 * 1000; // Ingame mule timeout
 
     // wait for mule pick completion
     while (true) {
@@ -482,9 +469,9 @@ var MuleDispatcher = {
 
   logGame: function (profilesToDispatch) {
     if (profilesToDispatch.length > 0) {
-      var i, mulesStr = "[";
+      let mulesStr = "[";
 
-      for (i = 0; i < profilesToDispatch.length ; ++i) {
+      for (let i = 0; i < profilesToDispatch.length; i += 1) {
         mulesStr += profilesToDispatch[i].name;
         
         if (i < profilesToDispatch.length - 1) {
@@ -502,11 +489,15 @@ var MuleDispatcher = {
   },
 
   inGameCheck: function () {
-    var tick, nextDispatchTick, remainingDispatchs = [];
-
-    if (getScript("D2BotMuleDispatcher.dbj") && this.LogGame[0] && me.gamename.match(this.LogGame[0], "i")) {
+    if (getScript("D2BotMuleDispatcher.dbj")
+      && this.LogGame[0]
+      && me.gamename.match(this.LogGame[0], "i")
+    ) {
       print("ÿc4MuleDispatcherÿc0: Logging items on " + me.account + " - " + me.name + ".");
       this.logChar();
+
+      let remainingDispatchs = [];
+      let nextDispatchTick;
 
       if (this.UseDispatch) {
         if (Town.goToTown(1)) {
@@ -524,7 +515,7 @@ var MuleDispatcher = {
 
       this.logGame(remainingDispatchs);
 
-      tick = getTickCount() + rand(1500, 1750) * 1000; // trigger anti-idle every ~30 minutes
+      let tick = getTickCount() + rand(1500, 1750) * 1000; // trigger anti-idle every ~30 minutes
 
       while ((getTickCount() - me.gamestarttime) < this.IngameTime * 1000 || remainingDispatchs.length > 0) {
         if (remainingDispatchs.length > 0) {
@@ -564,7 +555,7 @@ var MuleDispatcher = {
   },
 
   load: function (hash) {
-    var filename = "data/secure/" + hash + ".txt";
+    const filename = "data/secure/" + hash + ".txt";
 
     if (!FileTools.exists(filename)) {
       throw new Error("File " + filename + " does not exist!");
@@ -574,7 +565,7 @@ var MuleDispatcher = {
   },
 
   save: function (hash, data) {
-    var filename = "data/secure/" + hash + ".txt";
+    const filename = "data/secure/" + hash + ".txt";
     FileTools.writeText(filename, data);
   },
 
@@ -588,25 +579,23 @@ var MuleDispatcher = {
       logIlvl = this.LogItemLevel;
     }
 
-    var i, code, desc, sock,
-      header = "",
-      color = -1,
-      name = unit.itemType + "_"
-        + unit.fname
-          .split("\n")
-          .reverse()
-          .join(" ")
-          .replace(/(y|ÿ)c[0-9!"+<:;.*]|\/|\\/g, "")
-          .trim();
+    const name = unit.itemType + "_" + unit.fname
+      .split("\n")
+      .reverse()
+      .join(" ")
+      .replace(/(y|ÿ)c[0-9!"+<:;.*]|\/|\\/g, "")
+      .trim();
 
-    desc = this.getItemDesc(unit, logIlvl) + "$"
+    let desc = this.getItemDesc(unit, logIlvl) + "$"
       + unit.gid + ":"
       + unit.classid + ":"
       + unit.location + ":"
       + unit.x + ":"
       + unit.y + (unit.getFlag(0x400000) ? ":eth" : "");
 
-    color = unit.getColor();
+    const color = unit.getColor();
+
+    let code;
 
     switch (unit.quality) {
     case 5: // Set
@@ -725,7 +714,7 @@ var MuleDispatcher = {
 
       break;
     case 7: // Unique
-      for (i = 0; i < 401; i += 1) {
+      for (let i = 0; i < 401; i += 1) {
         if (unit.code === getBaseStat(17, i, 4).trim()
           && unit.fname.split("\n").reverse()[0].indexOf(getLocaleString(getBaseStat(17, i, 2))) > -1
         ) {
@@ -752,10 +741,10 @@ var MuleDispatcher = {
       }
     }
 
-    sock = unit.getItems();
+    const sock = unit.getItems();
 
     if (sock) {
-      for (i = 0; i < sock.length; i += 1) {
+      for (let i = 0; i < sock.length; i += 1) {
         if (sock[i].itemType === 58) {
           desc += "\n\n";
           desc += this.getItemDesc(sock[i]);
@@ -768,39 +757,40 @@ var MuleDispatcher = {
       image: code,
       title: name,
       description: desc,
-      header: header,
+      header: "",
       sockets: Misc.getItemSockets(unit)
     };
   },
 
   addInProgressDispatch: function (account, realm, password, character) {
-    var obj;
-
     if (FileTools.exists("logs/MuleLogDispatcher.json")) {
-      obj = JSON.parse(FileTools.readText("logs/MuleLogDispatcher.json"));
+      const obj = JSON.parse(FileTools.readText("logs/MuleLogDispatcher.json"));
 
       if (!this.hasCharInProgress(obj, account, realm, character)) {
         if (!obj.inProgress) {
-          obj.inProgress = [{ acc: account, realm: realm, pass: password, charname: character }];
-        } else {
-          obj.inProgress.push({ acc: account, realm: realm, pass: password, charname: character });
+          obj.inProgress = [];
         }
-
+        
+        obj.inProgress.push({
+          acc: account,
+          realm: realm,
+          pass: password,
+          charname: character
+        });
+        
         FileTools.writeText("logs/MuleLogDispatcher.json", JSON.stringify(obj));
       }
     }
   },
 
   removeInProgressDispatch: function (account, realm, character) {
-    var obj, i;
-
     D2Bot.printToConsole("remove " + account + ":" + realm + ":" + character);
 
     if (FileTools.exists("logs/MuleLogDispatcher.json")) {
-      obj = JSON.parse(FileTools.readText("logs/MuleLogDispatcher.json"));
+      const obj = JSON.parse(FileTools.readText("logs/MuleLogDispatcher.json"));
 
       if (this.hasCharInProgress(obj, account, realm, character)) {
-        for (i = 0 ; i < obj.inProgress.length ; ++i) {
+        for (let i = 0; i < obj.inProgress.length; i += 1) {
           if (obj.inProgress[i].acc === account
             && obj.inProgress[i].charname === character
             && obj.inProgress[i].realm.toLowerCase() === realm.toLowerCase()
@@ -816,10 +806,8 @@ var MuleDispatcher = {
   },
 
   hasCharInProgress: function (obj, account, realm, character) {
-    var i;
-
     if (obj.inProgress) {
-      for (i = 0 ; i < obj.inProgress.length ; ++i) {
+      for (let i = 0; i < obj.inProgress.length; i += 1) {
         if (obj.inProgress[i].acc === account
           && obj.inProgress[i].charname === character
           && obj.inProgress[i].realm.toLowerCase() === realm.toLowerCase()
@@ -837,33 +825,22 @@ var MuleDispatcher = {
       delay(100);
     }
 
-    if (logIlvl === undefined) {
-      logIlvl = this.LogItemLevel;
-    }
+    logIlvl === undefined && (logIlvl = this.LogItemLevel);
+    logName === undefined && (logName = this.LogNames);
+    saveImg === undefined && (saveImg = this.SaveScreenShot);
 
-    if (logName === undefined) {
-      logName = this.LogNames;
-    }
+    let items = me.getItems();
+    const realm = me.realm || "Single Player";
 
-    if (saveImg === undefined) {
-      saveImg = this.SaveScreenShot;
-    }
-
-    var i, folder, string, parsedItem,
-      items = me.getItems(),
-      realm = me.realm || "Single Player",
-      merc,
-      finalString = "";
+    let folder;
 
     if (!FileTools.exists("mules/" + realm)) {
       folder = dopen("mules");
-
       folder.create(realm);
     }
 
     if (!FileTools.exists("mules/" + realm + "/" + me.account)) {
       folder = dopen("mules/" + realm);
-
       folder.create(me.account);
     }
 
@@ -877,7 +854,10 @@ var MuleDispatcher = {
 
     items.sort(itemSort);
 
-    for (i = 0; i < items.length; i += 1) {
+    let parsedItem;
+    let string, finalString = "";
+
+    for (let i = 0; i < items.length; i += 1) {
       if ((this.LogEquipped || items[i].mode === 0)
         && (items[i].quality !== 2 || !Misc.skipItem(items[i].classid))
       ) {
@@ -910,7 +890,9 @@ var MuleDispatcher = {
     }
 
     if (this.LogMerc) {
-      for (i = 0; i < 3; i += 1) {
+      let merc;
+
+      for (let i = 0; i < 3; i += 1) {
         merc = me.getMerc();
 
         if (merc) {
@@ -923,7 +905,7 @@ var MuleDispatcher = {
       if (merc) {
         items = merc.getItems();
 
-        for (i = 0; i < items.length; i += 1) {
+        for (let i = 0; i < items.length; i += 1) {
           parsedItem = this.logItem(items[i]);
           parsedItem.title += " (merc)";
           string = JSON.stringify(parsedItem);

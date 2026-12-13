@@ -32,14 +32,12 @@ var MuleLogger = {
 
   // don't edit
   getItemDesc: function (unit, logIlvl) {
-    var i, desc, index,
-      stringColor = "";
-
     if (logIlvl === undefined) {
       logIlvl = this.LogItemLevel;
     }
 
     //desc = unit.description.split("\n");
+    let desc;
 
     if (!!unit.description) {
       desc = unit.description.split("\n");
@@ -47,8 +45,10 @@ var MuleLogger = {
       return "unknown";
     }
 
+    let stringColor = "";
+
     // Lines are normally in reverse. Add color tags if needed and reverse order.
-    for (i = 0; i < desc.length; i += 1) {
+    for (let i = 0; i < desc.length; i += 1) {
       if (desc[i].indexOf(getLocaleString(3331)) > -1) { // Remove sell value
         desc.splice(i, 1);
 
@@ -60,7 +60,7 @@ var MuleLogger = {
         }
 
         // Find and store new color info
-        index = desc[i].lastIndexOf("ÿc");
+        const index = desc[i].lastIndexOf("ÿc");
 
         if (index > -1) {
           stringColor = desc[i].substring(index, index + "ÿ".length + 2);
@@ -76,8 +76,8 @@ var MuleLogger = {
 
     desc = desc.reverse().join("\\n");
 
-    var tier = NTIP.GetTier(unit);
-    var mercTier = NTIP.GetMercTier(unit);
+    const tier = NTIP.GetTier(unit);
+    const mercTier = NTIP.GetMercTier(unit);
 
     if (tier > 0) {
       desc += "\n\n";
@@ -88,6 +88,7 @@ var MuleLogger = {
       if (tier <= 0) {
         desc += "\n";
       }
+
       desc += "\n";
       desc += "\\xffc0Merc Tier : " + mercTier;
     }
@@ -96,14 +97,15 @@ var MuleLogger = {
   },
 
   inGameCheck: function () {
-    var tick;
-
-    if (getScript("D2BotMuleLog.dbj") && this.LogGame[0] && me.gamename.match(this.LogGame[0], "i")) {
+    if (getScript("D2BotMuleLog.dbj")
+      && this.LogGame[0]
+      && me.gamename.match(this.LogGame[0], "i")
+    ) {
       print("ÿc4MuleLoggerÿc0: Logging items on " + me.account + " - " + me.name + ".");
       D2Bot.printToConsole("MuleLogger: Logging items on " + me.account + " - " + me.name + ".", 7);
       this.logChar();
 
-      tick = getTickCount() + rand(1500, 1750) * 1000; // trigger anti-idle every ~30 minutes
+      let tick = getTickCount() + rand(1500, 1750) * 1000; // trigger anti-idle every ~30 minutes
 
       while ((getTickCount() - me.gamestarttime) < this.IngameTime * 1000) {
         me.overhead("ÿc2Log items done. ÿc4Stay in " + "ÿc4game more:ÿc0 " + Math.floor(this.IngameTime - (getTickCount() - me.gamestarttime) / 1000) + " sec");
@@ -125,7 +127,7 @@ var MuleLogger = {
   },
 
   load: function (hash) {
-    var filename = "data/secure/" + hash + ".txt";
+    const filename = "data/secure/" + hash + ".txt";
 
     if (!FileTools.exists(filename)) {
       throw new Error("File " + filename + " does not exist!");
@@ -135,7 +137,7 @@ var MuleLogger = {
   },
 
   save: function (hash, data) {
-    var filename = "data/secure/" + hash + ".txt";
+    const filename = "data/secure/" + hash + ".txt";
     FileTools.writeText(filename, data);
   },
 
@@ -149,24 +151,22 @@ var MuleLogger = {
       logIlvl = this.LogItemLevel;
     }
 
-    var i, code, desc, sock,
-      header = "",
-      color = -1,
-      name = unit.itemType + "_"
-        + unit.fname.split("\n")
-          .reverse()
-          .join(" ")
-          .replace(/(y|ÿ)c[0-9!"+<:;.*]|\/|\\/g, "")
-          .trim();
+    const name = unit.itemType + "_" + unit.fname.split("\n")
+      .reverse()
+      .join(" ")
+      .replace(/(y|ÿ)c[0-9!"+<:;.*]|\/|\\/g, "")
+      .trim();
 
-    desc = this.getItemDesc(unit, logIlvl) + "$"
+    let desc = this.getItemDesc(unit, logIlvl) + "$"
       + unit.gid + ":"
       + unit.classid + ":"
       + unit.location + ":"
       + unit.x + ":"
       + unit.y + (unit.getFlag(0x400000) ? ":eth" : "");
 
-    color = unit.getColor();
+    const color = unit.getColor();
+
+    let code;
 
     switch (unit.quality) {
     case 5: // Set
@@ -285,7 +285,7 @@ var MuleLogger = {
 
       break;
     case 7: // Unique
-      for (i = 0; i < 401; i += 1) {
+      for (let i = 0; i < 401; i += 1) {
         if (unit.code === getBaseStat(17, i, 4).trim()
           && unit.fname.split("\n").reverse()[0].indexOf(getLocaleString(getBaseStat(17, i, 2))) > -1
         ) {
@@ -312,10 +312,10 @@ var MuleLogger = {
       }
     }
 
-    sock = unit.getItems();
+    const sock = unit.getItems();
 
     if (sock) {
-      for (i = 0; i < sock.length; i += 1) {
+      for (let i = 0; i < sock.length; i += 1) {
         if (sock[i].itemType === 58) {
           desc += "\n\n";
           desc += this.getItemDesc(sock[i]);
@@ -328,7 +328,7 @@ var MuleLogger = {
       image: code,
       title: name,
       description: desc,
-      header: header,
+      header: "",
       sockets: Misc.getItemSockets(unit)
     };
   },
@@ -338,33 +338,22 @@ var MuleLogger = {
       delay(100);
     }
 
-    if (logIlvl === undefined) {
-      logIlvl = this.LogItemLevel;
-    }
+    logIlvl === undefined && (logIlvl = this.LogItemLevel);
+    logName === undefined && (logName = this.LogNames);
+    saveImg === undefined && (saveImg = this.SaveScreenShot);
 
-    if (logName === undefined) {
-      logName = this.LogNames;
-    }
+    let items = me.getItems();
+    const realm = me.realm || "Single Player";
 
-    if (saveImg === undefined) {
-      saveImg = this.SaveScreenShot;
-    }
-
-    var i, folder, string, parsedItem,
-      items = me.getItems(),
-      realm = me.realm || "Single Player",
-      merc,
-      finalString = "";
+    let folder;
 
     if (!FileTools.exists("mules/" + realm)) {
       folder = dopen("mules");
-
       folder.create(realm);
     }
 
     if (!FileTools.exists("mules/" + realm + "/" + me.account)) {
       folder = dopen("mules/" + realm);
-
       folder.create(me.account);
     }
 
@@ -378,8 +367,8 @@ var MuleLogger = {
       }
 
       if (b.itemType === a.itemType) {
-        var titleA = a.fname.split("\n").reverse().join(" ").replace(/(y|ÿ)c[0-9!"+<:;.*]|\/|\\/g, "").trim();
-        var titleB = b.fname.split("\n").reverse().join(" ").replace(/(y|ÿ)c[0-9!"+<:;.*]|\/|\\/g, "").trim();
+        const titleA = a.fname.split("\n").reverse().join(" ").replace(/(y|ÿ)c[0-9!"+<:;.*]|\/|\\/g, "").trim();
+        const titleB = b.fname.split("\n").reverse().join(" ").replace(/(y|ÿ)c[0-9!"+<:;.*]|\/|\\/g, "").trim();
 
         if (titleA < titleB) {
           return -1;
@@ -393,7 +382,10 @@ var MuleLogger = {
 
     items.sort(itemSort);
 
-    for (i = 0; i < items.length; i += 1) {
+    let parsedItem;
+    let string, finalString = "";
+
+    for (let i = 0; i < items.length; i += 1) {
       if ((this.LogEquipped || items[i].mode === 0) && (items[i].quality !== 2 || !Misc.skipItem(items[i].classid))) {
         parsedItem = this.logItem(items[i], logIlvl);
 
@@ -424,7 +416,9 @@ var MuleLogger = {
     }
 
     if (this.LogMerc) {
-      for (i = 0; i < 3; i += 1) {
+      let merc;
+
+      for (let i = 0; i < 3; i += 1) {
         merc = me.getMerc();
 
         if (merc) {
@@ -437,7 +431,7 @@ var MuleLogger = {
       if (merc) {
         items = merc.getItems();
 
-        for (i = 0; i < items.length; i += 1) {
+        for (let i = 0; i < items.length; i += 1) {
           parsedItem = this.logItem(items[i]);
           parsedItem.title += " (merc - tier : " + NTIP.GetMercTier(items[i]) + ")";
           string = JSON.stringify(parsedItem);

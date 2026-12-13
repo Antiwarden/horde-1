@@ -38,15 +38,14 @@ var Gambling = {
   inGame: false,
 
   getInfo: function (profile) {
-    var i, j;
-
     if (!profile) {
       profile = me.profile;
     }
 
-    for (i in this.Teams) {
+    // eslint-disable-next-line prefer-const
+    for (let i in this.Teams) {
       if (this.Teams.hasOwnProperty(i)) {
-        for (j = 0; j < this.Teams[i].goldFinders.length; j += 1) {
+        for (let j = 0; j < this.Teams[i].goldFinders.length; j += 1) {
           if (this.Teams[i].goldFinders[j].toLowerCase() === profile.toLowerCase()) {
             this.Teams[i].goldFinder = true;
             this.Teams[i].gambler = false;
@@ -55,7 +54,7 @@ var Gambling = {
           }
         }
 
-        for (j = 0; j < this.Teams[i].gamblers.length; j += 1) {
+        for (let j = 0; j < this.Teams[i].gamblers.length; j += 1) {
           if (this.Teams[i].gamblers[j].toLowerCase() === profile.toLowerCase()) {
             this.Teams[i].goldFinder = false;
             this.Teams[i].gambler = true;
@@ -70,10 +69,10 @@ var Gambling = {
   },
 
   inGameCheck: function () {
-    var i, info = this.getInfo();
+    const info = this.getInfo();
 
     if (info && info.goldFinder) {
-      for (i = 0; i < info.gambleGames.length; i += 1) {
+      for (let i = 0; i < info.gambleGames.length; i += 1) {
         if (info.gambleGames[i] && me.gamename.match(info.gambleGames[i], "i")) {
           this.dropGold();
           DataFile.updateStats("gold");
@@ -90,7 +89,7 @@ var Gambling = {
   },
 
   dropGold: function () {
-    var info = this.getInfo();
+    const info = this.getInfo();
 
     if (info && info.goldFinder) {
       Town.goToTown(1);
@@ -112,10 +111,10 @@ var Gambling = {
   },
 
   outOfGameCheck: function () {
-    var game, info = this.getInfo();
+    const info = this.getInfo();
 
     if (info && info.goldFinder && DataFile.getStats().gold >= info.goldTrigger) {
-      game = this.getGame();
+      const game = this.getGame();
 
       if (game) {
         D2Bot.printToConsole("Joining gold drop game.", 7);
@@ -127,7 +126,6 @@ var Gambling = {
         joinGame(game[0], game[1]);
 
         me.blockMouse = false;
-
         delay(5000);
 
         while (me.ingame) {
@@ -144,17 +142,17 @@ var Gambling = {
   },
 
   getGame: function () {
-    var i, game, info = this.getInfo();
+    const info = this.getInfo();
 
     if (!info || !info.goldFinder) {
       return false;
     }
 
-    function CheckEvent (mode, msg) {
-      var i;
+    let game;
 
+    function CheckEvent (mode, msg) {
       if (mode === 4) {
-        for (i = 0; i < info.gambleGames.length; i += 1) {
+        for (let i = 0; i < info.gambleGames.length; i += 1) {
           if (info.gambleGames[i] && msg.match(info.gambleGames[i], "i")) {
             game = msg.split("/");
 
@@ -168,7 +166,7 @@ var Gambling = {
 
     game = null;
 
-    for (i = 0; i < info.gamblers.length; i += 1) {
+    for (let i = 0; i < info.gamblers.length; i += 1) {
       sendCopyData(null, info.gamblers[i], 0, me.profile);
       delay(100);
 

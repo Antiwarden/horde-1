@@ -34,57 +34,64 @@ var GameAction = {
 
     D2Bot.printToConsole(data);
 
-    var tag = JSON.parse(JSON.stringify(this.task)); // deep copy
+    const tag = JSON.parse(JSON.stringify(this.task)); // deep copy
     tag.action = action;
     tag.data = data;
     D2Bot.setTag(tag);
   },
 
   gameInfo: function () {
-    var gi = { gameName: null, gamePass: null };
+    let gameInfo = {
+      gameName: null,
+      gamePass: null
+    };
 
     switch (this.task.action) {
     case "doMule":
-      gi = null;
+      gameInfo = null;
 
       break; // create random game
     case "doDrop":
-      gi.gameName = this.task.data.gameName;
-      gi.gamePass = this.task.data.gamePass;
+      gameInfo.gameName = this.task.data.gameName;
+      gameInfo.gamePass = this.task.data.gamePass;
 
       break; // join game
     default:
-      gi = null;
+      gameInfo = null;
 
       break;
     }
 
-    return gi;
+    return gameInfo;
   },
 
   getLogin: function () {
-    var li = { realm: null, account: null, password: null };
+    const loginInfo = {
+      realm: null,
+      account: null,
+      password: null
+    };
 
     if (this.task && this.task.data) {
-      li.password = this.load(this.task.hash);
+      loginInfo.password = this.load(this.task.hash);
     }
 
     // drop specific object
     if (this.task.data["items"] && this.task.data.items.length > 0) {
-      li.realm = this.task.data.items[0].realm;
-      li.account = this.task.data.items[0].account;
+      loginInfo.realm = this.task.data.items[0].realm;
+      loginInfo.account = this.task.data.items[0].account;
     }
 
     // mule log specific objects
     if (this.task.data["realm"]) {
-      li.realm = this.task.data.realm;
+      loginInfo.realm = this.task.data.realm;
     }
 
     if (this.task.data["account"]) {
-      li.account = this.task.data.account;
+      loginInfo.account = this.task.data.account;
     }
 
-    if (!li.password || !li.account || !li.realm) {
+    if (!loginInfo.password || !loginInfo.account || !loginInfo.realm) {
       this.update("done", "Realm, Account, or Password was invalid!");
       D2Bot.stop();
       delay(500);
@@ -94,12 +101,11 @@ var GameAction = {
   },
 
   getCharacters: function () {
-    var i = 0;
-    var chars = [];
+    let chars = [];
 
     // drop specific object
     if (this.task.data["items"]) {
-      for (i = 0; i < this.task.data.items.length; i += 1) {
+      for (let i = 0; i < this.task.data.items.length; i += 1) {
         if (chars.indexOf(this.task.data.items[i].character) === -1) {
           chars.push(this.task.data.items[i].character);
         }
@@ -115,16 +121,15 @@ var GameAction = {
   },
 
   getItemDesc: function (unit, logIlvl) {
-    var i, desc, index, stringColor = "";
-
     if (logIlvl === undefined) {
       logIlvl = this.LogItemLevel;
     }
 
-    desc = unit.description.split("\n");
+    let desc = unit.description.split("\n");
+    let stringColor = "";
 
     // Lines are normally in reverse. Add color tags if needed and reverse order.
-    for (i = 0; i < desc.length; i += 1) {
+    for (let i = 0; i < desc.length; i += 1) {
       if (desc[i].indexOf(getLocaleString(3331)) > -1) { // Remove sell value
         desc.splice(i, 1);
 
@@ -136,7 +141,7 @@ var GameAction = {
         }
 
         // Find and store new color info
-        index = desc[i].lastIndexOf("ÿc");
+        const index = desc[i].lastIndexOf("ÿc");
 
         if (index > -1) {
           stringColor = desc[i].substring(index, index + "ÿ".length + 2);
@@ -189,7 +194,7 @@ var GameAction = {
   },
 
   load: function (hash) {
-    var filename = "data/secure/" + hash + ".txt";
+    const filename = "data/secure/" + hash + ".txt";
 
     if (!FileTools.exists(filename)) {
       this.update("done", "File " + filename + " does not exist!");
@@ -204,7 +209,7 @@ var GameAction = {
   },
 
   save: function (hash, data) {
-    var filename = "data/secure/" + hash + ".txt";
+    const filename = "data/secure/" + hash + ".txt";
     FileTools.writeText(filename, data);
   },
 
@@ -217,28 +222,24 @@ var GameAction = {
       delay(100);
     }
 
-    var i, items = me.getItems();
+    const items = me.getItems();
 
     if (!items || !items.length) {
       return;
     }
 
-    for (i = 0; i < droplist.length; i += 1) {
+    for (let i = 0; i < droplist.length; i += 1) {
       if (droplist[i].character !== me.charname) {
         continue;
       }
 
-      var info = droplist[i].itemid.split(":");//":" + unit.classid + ":" + unit.location + ":" + unit.x + ":" + unit.y;
-
-      var classid = info[1];
-      var loc = info[2];
-      var unitX = info[3];
-      var unitY = info[4];
+      const info = droplist[i].itemid.split(":"); //":" + unit.classid + ":" + unit.location + ":" + unit.x + ":" + unit.y;
+      const [/**/, classid, loc, unitX, unitY] = info;
 
       // for debug purposes
       print("classid: " + classid + " location: " + loc + " X: " + unitX + " Y: " + unitY);
 
-      for (var j = 0; j < items.length; j += 1) {
+      for (let j = 0; j < items.length; j += 1) {
         if (items[j].classid.toString() === classid
           && items[j].location.toString() === loc
           && items[j].x.toString() === unitX
@@ -260,19 +261,16 @@ var GameAction = {
       logIlvl = this.LogItemLevel;
     }
 
-    var i, code, desc, sock,
-      header = "",
-      color = -1,
-      name = unit.itemType + "_" + unit.fname.split("\n").reverse().join(" ").replace(/(y|ÿ)c[0-9!"+<:;.*]|\/|\\/g, "").trim();
+    const name = unit.itemType + "_" + unit.fname.split("\n").reverse().join(" ").replace(/(y|ÿ)c[0-9!"+<:;.*]|\/|\\/g, "").trim();
 
-    desc = this.getItemDesc(unit, logIlvl) + "$"
+    let desc = this.getItemDesc(unit, logIlvl) + "$"
       + unit.gid + ":"
       + unit.classid + ":"
       + unit.location + ":"
       + unit.x + ":"
       + unit.y + (unit.getFlag(0x400000) ? ":eth" : "");
 
-    color = unit.getColor();
+    const color = unit.getColor();
 
     switch (unit.quality) {
     case 5: // Set
@@ -391,7 +389,7 @@ var GameAction = {
 
       break;
     case 7: // Unique
-      for (i = 0; i < 401; i += 1) {
+      for (let i = 0; i < 401; i += 1) {
         if (unit.code === getBaseStat(17, i, 4).trim()
           && unit.fname.split("\n").reverse()[0].indexOf(getLocaleString(getBaseStat(17, i, 2))) > -1
         ) {
@@ -418,10 +416,10 @@ var GameAction = {
       }
     }
 
-    sock = unit.getItems();
+    const sock = unit.getItems();
 
     if (sock) {
-      for (i = 0; i < sock.length; i += 1) {
+      for (let i = 0; i < sock.length; i += 1) {
         if (sock[i].itemType === 58) {
           desc += "\n\n";
           desc += this.getItemDesc(sock[i]);
@@ -434,7 +432,7 @@ var GameAction = {
       image: code,
       title: name,
       description: desc,
-      header: header,
+      header: "",
       sockets: Misc.getItemSockets(unit)
     };
   },
@@ -444,33 +442,22 @@ var GameAction = {
       delay(100);
     }
 
-    if (logIlvl === undefined) {
-      logIlvl = this.LogItemLevel;
-    }
+    logIlvl === undefined && (logIlvl = this.LogItemLevel);
+    logName === undefined && (logName = this.LogNames);
+    saveImg === undefined && (saveImg = this.SaveScreenShot);
 
-    if (logName === undefined) {
-      logName = this.LogNames;
-    }
+    let items = me.getItems();
+    const realm = me.realm || "Single Player";
 
-    if (saveImg === undefined) {
-      saveImg = this.SaveScreenShot;
-    }
-
-    var i, folder, string, parsedItem,
-      items = me.getItems(),
-      realm = me.realm || "Single Player",
-      merc,
-      finalString = "";
+    let folder;
 
     if (!FileTools.exists("mules/" + realm)) {
       folder = dopen("mules");
-
       folder.create(realm);
     }
 
     if (!FileTools.exists("mules/" + realm + "/" + me.account)) {
       folder = dopen("mules/" + realm);
-
       folder.create(me.account);
     }
 
@@ -478,9 +465,14 @@ var GameAction = {
       return;
     }
 
-    items.sort(function (a, b) { return b.itemType - a.itemType; });
+    items.sort(function (a, b) {
+      return b.itemType - a.itemType;
+    });
 
-    for (i = 0; i < items.length; i += 1) {
+    let parsedItem;
+    let string, finalString = "";
+
+    for (let i = 0; i < items.length; i += 1) {
       if (this.LogEquipped || (!this.LogEquipped && items[i].mode === 0)) {
         parsedItem = this.logItem(items[i], logIlvl);
 
@@ -511,7 +503,9 @@ var GameAction = {
     }
 
     if (this.LogMerc) {
-      for (i = 0; i < 3; i += 1) {
+      let merc;
+      
+      for (let i = 0; i < 3; i += 1) {
         merc = me.getMerc();
 
         if (merc) {
@@ -524,7 +518,7 @@ var GameAction = {
       if (merc) {
         items = merc.getItems();
 
-        for (i = 0; i < items.length; i += 1) {
+        for (let i = 0; i < items.length; i += 1) {
           parsedItem = this.logItem(items[i]);
           parsedItem.title += " (merc)";
           string = JSON.stringify(parsedItem);
