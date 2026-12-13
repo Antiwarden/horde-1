@@ -115,8 +115,8 @@ const Sequences = {
 
       // Act 4
       "izual": {}, // optional
-      "hellforge": { skipIf: "!Party.hasReachedLevel(80)" }, // optional
-      "diablo": { stopAfterIf: "!Party.hasReachedLevel(80)" },
+      "hellforge": { skipIf: "!Party.hasReachedLevel(78)" }, // optional
+      "diablo": { stopAfterIf: "!Party.hasReachedLevel(78)" },
 
       // Act 5
       "shenk": {}, // optional
