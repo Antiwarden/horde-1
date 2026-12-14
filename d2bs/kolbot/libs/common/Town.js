@@ -191,27 +191,26 @@ var Town = {
 
   /**
    * Checks whether an item is a quest item or otherwise must not be sold.
-   * Selling certain unsellable items can cause game timeouts.
+   * Selling certain unsellable items can cause timeouts and game crashes.
    * @param {ItemUnit} item - Item to check.
    * @returns {boolean} Whether the item must be kept.
    */
   isQuestItem: function (item) {
     if (!item) return false;
 
-    // Known quest/important item classids (kept in clearInventory previously)
-    const questIds = [
+    const unsellables = [
       524, // Scroll of Inifuss
       525, // Key to Cairn Stones
       88, // Wirt's Leg
-      549, // Horadric Cube
-      92,  // Staff of Kings
-      521, // Viper Amulet
-      89,  // Horadric Malus
-      90,  // Hellforge Hammer
-      91,  // Horadric Staff
+      89, // Horadric Malus
       552, // Book of Skill
+      549, // Horadric Cube
+      92, // Staff of Kings
+      521, // Viper Amulet
+      91, // Horadric Staff
       545, // Potion of Life
       546, // A Jade Figurine
+      86, // The Gidbinn
       547, // The Golden Bird
       548, // Lam Esen's Tome
       553, // Khalim's Eye
@@ -220,14 +219,27 @@ var Town = {
       173, // Khalim's Flail
       174, // Khalim's Will
       551, // Mephisto's Soulstone
+      90, // Hellforge Hammer
       644, // Malah's Potion
-      646  // Scroll of Resistance
+      646, // Scroll of Resistance
+      647, // Key of Terror
+      648, // Key of Hate
+      649, // Key of Destruction
+      653, // Token of Absolution
+      654, // Twisted Essence of Suffering
+      655, // Charged Essence of Hatred
+      656, // Burning Essence of Terror
+      650, // Diablo's Horn
+      651, // Baal's Eye
+      652, // Mephisto's Brain
+      657, // Festering Essence of Destruction
+      658, // Standard of Heroes
     ];
 
-    if (questIds.indexOf(item.classid) > -1) return true;
+    if (unsellables.indexOf(item.classid) > -1) return true;
 
-    // Keys and quest-like item types should not be sold
-    if (item.itemType === 41) return true; // Key
+    // in case user forgot to add torch to pickit
+    if (item.classid === 527) return true;
 
     return false;
   },
