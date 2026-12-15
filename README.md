@@ -30,6 +30,7 @@ The team configuration is stored in [Reset.js](https://github.com/Antiwarden/hor
     * [Prepare Your Characters](#step-5-prepare-your-characters)
 * [FAQ](#faq)
     * [Multiple Classes Assigned to the Same Profile](#multiple-classes-assigned-to-the-same-profile)
+    * [Reusing the Same Builds Multiple Times](#reusing-the-same-builds-multiple-times)
 * [Usage and Safety](#usage-and-safety)
 
 ---
@@ -121,6 +122,20 @@ Create the four characters, as specified in the D2Bot# profiles and your team co
 **Q:** I get the error, "There are multiple classes assigned to the same profile. This is not supported."
 
 **A:** Check your character configuration files in `horde-1/d2bs/kolbot/libs/config/`. Every character configuration file (**format:** `classname.profilename.js`) must have a unique profile name.
+
+#### Resusing the Same Builds Multiple Times
+
+**Q:** Can I use the same build for multiple characters?
+
+**A:** Yes. You can reuse the same build as many times as needed by creating separate copies of its AutoBuild files.
+
+1. Navigate to `horde-1/d2bs/kolbot/libs/config/Builds/`.
+2. Duplicate the AutoBuild file you want to reuse and give the copy a unique name that differs from the original.
+3. Navigate to the corresponding class directory in `horde-1/d2bs/kolbot/libs/horde/builds/` and locate the matching AutoBuild pointer file. For example, the pointer file for `Paladin.HammerConcentration.js` is located at `../Paladin/hammerconcentration.js`.
+4. Rename the AutoBuild pointer file to match the name of your duplicated AutoBuild file.
+5. Add the new build name to your team configuration file.
+
+Repeat these steps for every additional character that should use the same build. Each character must reference its own uniquely named build file and corresponding pointer file.
 
 ---
 
