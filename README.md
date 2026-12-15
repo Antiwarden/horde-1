@@ -123,7 +123,7 @@ Create the four characters, as specified in the D2Bot# profiles and your team co
 
 **A:** Check your character configuration files in `horde-1/d2bs/kolbot/libs/config/`. Every character configuration file (**format:** `classname.profilename.js`) must have a unique profile name.
 
-#### Resusing the Same Builds Multiple Times
+#### Reusing the Same Builds Multiple Times
 
 **Q:** Can I use the same build for multiple characters?
 
