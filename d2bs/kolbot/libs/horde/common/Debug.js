@@ -17,44 +17,33 @@ var HordeDebug = {
    */
   logInternal: function (level, caller, msg, color) {
     const stack = new Error().stack;
-    let callerLine;
 
     if (stack) {
       const stackFrames = stack.split("\n");
-      const frameOffset = stackFrames[0].indexOf("@") === -1
-        && stackFrames[0].indexOf(" at ") === -1
-        && stackFrames[0].indexOf("at ") !== 0 ? 1 : 0;
+      const firstFrame = stackFrames[0];
+      const frameOffset = firstFrame.indexOf("@") === -1
+        && firstFrame.indexOf(" at ") === -1
+        && firstFrame.indexOf("at ") !== 0 ? 1 : 0;
+
       const callerFrame = stackFrames[frameOffset + 2];
       const lineMatch = callerFrame && callerFrame.match(/:(\d+)(?::\d+)?$/);
-
-      if (lineMatch) {
-        callerLine = lineMatch[1];
-      }
+      
+      lineMatch && (caller += " :: " + lineMatch[1]);
     }
 
-    if (callerLine) {
-      caller += " :: " + callerLine;
-    }
+    const str = msg === undefined
+      ? level + ": " + caller
+      : "[" + level + ": " + caller + "]: " + msg;
 
-    if (msg === undefined) {
-      if (color === undefined) {
-        D2Bot.printToConsole(level + ": " + caller);
-      } else {
-        D2Bot.printToConsole(level + ": " + caller, color);
-      }
-
-      print(level + ": " + caller);
-
+    if (color === undefined) {
+      D2Bot.printToConsole(str);
     } else {
-      if (color === undefined) {
-        D2Bot.printToConsole("[" + level + ": " + caller + "]: " + msg);
-      } else {
-        D2Bot.printToConsole("[" + level + ": " + caller + "]: " + msg, color);
-      }
-
-      print("[" + level + ": " + caller + "]: " + msg);
+      D2Bot.printToConsole(str, color);
     }
+
+    print(str);
   },
+
 
   /**
    * Logs an informational message from a script.
