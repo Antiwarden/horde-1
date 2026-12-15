@@ -19,6 +19,21 @@ The team configuration is stored in [Reset.js](https://github.com/Antiwarden/hor
 
 ---
 
+## Table of Contents
+* [About Horde](#about-horde)
+* [Dependencies](#dependencies)
+* [Getting Started](#getting-started)
+    * [Install Dependencies](#step-1-install-dependencies)
+    * [Configure Character Files](#step-2-configure-character-files)
+    * [Configure the Team](#step-3-configure-the-team)
+    * [Configure Profiles and CD-Keys](#step-4-configure-profiles-and-cd-keys)
+    * [Prepare Your Characters](#step-5-prepare-your-characters)
+* [FAQ](#faq)
+    * [Multiple Classes Assigned to the Same Profile](#multiple-classes-assigned-to-the-same-profile)
+* [Usage and Safety](#usage-and-safety)
+
+---
+
 ## About Horde
 
 Horde is a team-oriented automation framework originally created by [Adpist](https://github.com/Adpist/) and built on top of [Kolbot](https://github.com/blizzhackers/kolbot).
@@ -97,7 +112,19 @@ Alternatively, copy your existing `profiles.json` and/or `cdkeys.json` into:
 
 Create the four characters, as specified in the D2Bot# profiles and your team configuration file, on separate accounts, all on the same realm.
 
-## Usage and Safety
+---
+
+## FAQ
+
+#### Multiple Classes Assigned to the Same Profile
+
+**Q:** I get the error, "There are multiple classes assigned to the same profile. This is not supported."
+
+**A:** Check your character configuration files in `horde-1/d2bs/kolbot/libs/config/`. Every character configuration file (**format:** `classname.profilename.js`) must have a unique profile name.
+
+---
+
+### Usage and Safety
 
 D2BS, D2Bot#, and Kolbot are intended for educational purposes, offline play, or private servers where their use is explicitly permitted.
 
